@@ -1,4 +1,4 @@
-// 베인 노트: useful fan sites, each drawn like the in-game character profile card
+// 저널 tab: useful fan sites, each drawn like the in-game character profile card
 // (picture area on top, dark title ribbon, centered serif text on dark brown). Static: nothing is saved.
 (function (root) {
   const { h } = root.GBF_UI;
@@ -39,7 +39,7 @@
   const SECTIONS = [{ id: 'sites', title: '사이트', banner: 'img/notes/banner-sites.webp' }];
 
   function toc() {
-    return h('nav', { class: 'rc-toc', 'aria-label': '베인 노트 목차' }, SECTIONS.map(sec =>
+    return h('nav', { class: 'rc-toc', 'aria-label': '저널 목차' }, SECTIONS.map(sec =>
       h('button', {
         type: 'button', class: 'rc-banner', dataset: { target: `rc-sec-${sec.id}` }, 'aria-label': `${sec.title}로 이동`,
         onclick: () => {

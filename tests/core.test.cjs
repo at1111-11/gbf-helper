@@ -209,7 +209,7 @@ test('검색기: search words like 그랑블루 검색 도우미', () => {
 test('extension never contacts the game or any website', () => {
   const root = path.join(__dirname, '..');
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.name, '그랑블루 도우미', 'manifest Korean text is intact (not broken by a non-UTF-8 save)');
+  assert.equal(manifest.name, '베인 노트', 'manifest Korean text is intact (not broken by a non-UTF-8 save)');
   assert.ok(/^[가-힣]/.test(manifest.description));
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.content_scripts, undefined);
@@ -218,5 +218,18 @@ test('extension never contacts the game or any website', () => {
   for (const file of files) {
     const text = fs.readFileSync(path.join(root, file), 'utf8');
     assert.ok(!/granbluefantasy|fetch\(|XMLHttpRequest|WebSocket|https?:\/\/(?!www\.w3\.org|www\.youtube\.com\/results|www\.google\.com\/search|x\.com\/search)/i.test(text.replace(/\/\/.*$/gm, '')), `${file} must not reach the network`);
+  }
+});
+
+test('status icons are the full-size 64px wiki originals, saved lossless (lossy / shrunk copies looked soft)', () => {
+  const dir = path.join(__dirname, '..', 'img', 'icons');
+  const status = fs.readdirSync(dir).filter(f => /^(t|v|z)-.*\.webp$|^(fc|hp-lock|debuffs)\.webp$/.test(f) && f !== 'v-gauge.webp');
+  assert.ok(status.length >= 50, 'icon count ' + status.length);
+  for (const f of status) {
+    const b = fs.readFileSync(path.join(dir, f));
+    assert.ok(b.includes('VP8L'), f + ' is lossless');
+    const v = b.readUInt32LE(b.indexOf('VP8L') + 9); // VP8L header: 14-bit width-1, 14-bit height-1
+    const w = (v & 0x3fff) + 1, h = ((v >> 14) & 0x3fff) + 1;
+    assert.deepEqual([w, h], f === 'debuffs.webp' ? [1408, 64] : [64, 64], f + ' size');
   }
 });

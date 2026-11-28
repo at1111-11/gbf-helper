@@ -96,7 +96,8 @@
         l.n ? h('b', null, rich(l.n)) : null,
         l.c ? h('span', { class: 'pt-sub-cond' }, h('i', { text: '해제' }), h('span', { class: 'pt-rich' }, rich(l.c))) : null),
       l.t ? h('div', { class: 'pt-sub-hard', title: '타화자재가 붙었을 때의 해제 조건' }, h('i', { text: '타화자재' }), h('span', { class: 'pt-rich' }, rich(l.t))) : null,
-      l.e ? h('div', { class: 'pt-sub-eff' }, rich(l.e)) : null);
+      l.e ? h('div', { class: 'pt-sub-eff' }, rich(l.e)) : null,
+      l.note ? h('div', { class: 'pt-sub-note' }, rich(l.note)) : null);
   }
 
   function card(row) {

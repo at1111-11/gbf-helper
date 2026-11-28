@@ -25,16 +25,16 @@
     hplockL: { img: I('hp-lock'), name: 'HP 하한 (10%)', lines: ['HP가 10%보다 낮아지지 않음', '20%에서 자기 속성 시련(제7~12절)을 클리어하면 해제'] },
     hplockV: { img: I('hp-lock'), name: 'HP 하한 (15%)', lines: ['HP가 15%보다 낮아지지 않음', 'G100 정토에서 해제'] },
     skytrial: { img: I('t-trial'), name: '하늘 용들의 시련', lines: ['주는 피해 상한 100만 · 턴 종료 시 아군 HP 10% 감소 + 랜덤 약체', '해제: 6턴 안에 TA 18회 또는 오의 18회'] },
-    pearl1: { img: I('t-pearl1'), name: '주홍 구슬 (화)', lines: ['보스 화 공격 UP · 통상공격에 화 추가 피해', '화 파티가 시련을 풀면 사라짐'] },
-    pearl2: { img: I('t-pearl2'), name: '청람 구슬 (수)', lines: ['보스 수 공격 UP · 통상공격에 수 추가 피해', '수 파티가 시련을 풀면 사라짐'] },
-    pearl3: { img: I('t-pearl3'), name: '황금 구슬 (토)', lines: ['보스 토 공격 UP · 통상공격에 토 추가 피해', '토 파티가 시련을 풀면 사라짐'] },
-    pearl4: { img: I('t-pearl4'), name: '비취 구슬 (풍)', lines: ['보스 풍 공격 UP · 통상공격에 풍 추가 피해', '풍 파티가 시련을 풀면 사라짐'] },
-    pearl5: { img: I('t-pearl5'), name: '순백 구슬 (광)', lines: ['보스 광 공격 UP · 통상공격에 광 추가 피해', '광 파티가 시련을 풀면 사라짐'] },
-    pearl6: { img: I('t-pearl6'), name: '칠흑 구슬 (암)', lines: ['보스 암 공격 UP · 통상공격에 암 추가 피해', '암 파티가 시련을 풀면 사라짐'] },
+    pearl1: { img: I('t-pearl1'), name: '주홍 구슬 (화)', lines: ['보스 화 공격 UP · 통상공격에 화 추가 피해', '화 파티가 시련을 풀면 소거'] },
+    pearl2: { img: I('t-pearl2'), name: '청람 구슬 (수)', lines: ['보스 수 공격 UP · 통상공격에 수 추가 피해', '수 파티가 시련을 풀면 소거'] },
+    pearl3: { img: I('t-pearl3'), name: '황금 구슬 (토)', lines: ['보스 토 공격 UP · 통상공격에 토 추가 피해', '토 파티가 시련을 풀면 소거'] },
+    pearl4: { img: I('t-pearl4'), name: '비취 구슬 (풍)', lines: ['보스 풍 공격 UP · 통상공격에 풍 추가 피해', '풍 파티가 시련을 풀면 소거'] },
+    pearl5: { img: I('t-pearl5'), name: '순백 구슬 (광)', lines: ['보스 광 공격 UP · 통상공격에 광 추가 피해', '광 파티가 시련을 풀면 소거'] },
+    pearl6: { img: I('t-pearl6'), name: '칠흑 구슬 (암)', lines: ['보스 암 공격 UP · 통상공격에 암 추가 피해', '암 파티가 시련을 풀면 소거'] },
     // 루시제로
     appleRed: { img: I('z-apple-red'), name: '빨간 사과', lines: ['효과: 오의게이지 상승량 DOWN', '해제: 대미지 어빌 사용', '→ 재행동 / 대신 오의게이지 100% 감소 · 받는 피해 UP'] },
     appleBlue: { img: I('z-apple-blue'), name: '파란 사과', lines: ['효과: 매 턴 랜덤 약체', '해제: 약체 어빌 사용', '→ 난격 / 대신 어빌 봉인 2턴'] },
-    appleYellow: { img: I('z-apple-yellow'), name: '노란 사과 (바로 해제)', lines: ['효과: 명중률 DOWN', '해제: 강화 어빌 사용', '→ 오의 재발동 / 대신 언데드 3턴'] },
+    appleYellow: { img: I('z-apple-yellow'), name: '노란 사과 (빠른 해제 권장)', lines: ['효과: 명중률 DOWN', '해제: 강화 어빌 사용', '→ 오의 재발동 / 대신 언데드 3턴'] },
     appleGreen: { img: I('z-apple-green'), name: '초록 사과', lines: ['효과: 매 턴 무속성 5000', '해제: 회복 어빌 사용', '→ 어빌 재사용 3턴 단축 / 대신 암흑 2턴'] },
     repud: { img: I('z-repud'), name: '절대부정', lines: ['한 턴에 25hit 미만이면 턴 종료 시 아군 오의게이지 감소 + 보스 피해 고정', 'CT 해제: 오의 4회'] },
     renun: { img: I('z-renun'), name: '영원거절', lines: ['한 턴에 TA 2회 미만이면 턴 종료 시 보스 반사 + 피해 고정', 'CT 해제: TA 3회'] },
@@ -44,25 +44,25 @@
     t4: { img: I('z-t4'), name: '제4절', lines: ['약체 지속시간 1턴 단축', '해제: 약체 10회'] },
     t5: { img: I('z-t5'), name: '제5절', lines: ['보스 TA 확률 UP', '해제: 페이탈 체인'] },
     t6: { img: I('z-t6'), name: '제6절', lines: ['보스 받는 피해 감소', '해제: 60hit'] },
-    t7: { img: I('z-t7'), name: '제7절', lines: ['보스 공격력 · TA 확률 UP', '배정된 속성의 참전자가 안티바실레이아를 풀면 해제'] },
+    t7: { img: I('z-t7'), name: '제7절', lines: ['보스 공격력 · TA 확률 UP', '배정된 속성의 참전자가 안티바실레이아를 풀면 소거'] },
     t8: { img: I('z-t8'), name: '제8절', lines: ['보스 방어력 UP · 약체내성 대폭 UP'] },
     t9: { img: I('z-t9'), name: '제9절', lines: ['보스 hit 수 UP · CT 증가량 UP'] },
     t10: { img: I('z-t10'), name: '제10절', lines: ['매 턴 종료 시 아군 최대 HP 감소'] },
     t11: { img: I('z-t11'), name: '제11절', lines: ['보스 공격에 랜덤 2속성 추가 피해'] },
     t12: { img: I('z-t12'), name: '제12절', lines: ['보스 공격·약체가 암흑·회피·약체 무효 등을 무시하고 필중', '턴 종료 시 아군에게 랜덤 약체'] },
     stamp: { img: 'img/icons/stamp-ok.png', name: 'OK콘 · 전조', lines: ['전조가 뜨면 스탬프를 찍고 전원 확인 후 전조 클리어'] },
-    stampMandate: { img: 'img/icons/stamp-ok.png', name: 'OK콘 · 법등 해제', lines: ['법등 해제 후 자기 속성 스탬프 찍기'] },
-    stampHalo: { img: 'img/icons/stamp-ok.png', name: 'OK콘 · 광배 해제', lines: ['광배 해제 후 자기 속성 스탬프 찍기'] },
+    stampMandate: { img: 'img/icons/stamp-ok.png', name: 'OK콘 · 법등 소거', lines: ['법등 소거 후 자기 속성 스탬프 찍기'] },
+    stampHalo: { img: 'img/icons/stamp-ok.png', name: 'OK콘 · 광배 소거', lines: ['광배 소거 후 자기 속성 스탬프 찍기'] },
     // 베르수시아
-    mandate: { img: I('v-mandate'), name: '6속성의 법등', lines: ['해당 속성 보스 공격 UP', '주는 피해 상한: 400만에서 남은 법등 1개당 50만 DOWN', '해당 속성 파티가 파괴의 시련을 풀면 해제', '6속성을 모두 풀어야 파괴의 법등(게이지 상승 3배)도 사라짐'] },
+    mandate: { img: I('v-mandate'), name: '6속성의 법등', lines: ['해당 속성 보스 공격 UP', '주는 피해 상한: 400만에서 남은 법등 1개당 50만 DOWN', '해당 속성 파티가 파괴의 시련을 풀면 소거', '6속성을 모두 풀어야 파괴의 법등(게이지 상승 3배)도 사라짐'] },
     vtrial: { img: I('v-trial'), name: '파괴의 시련', lines: ['주는 피해 상한 100만 · 턴 종료 시 아군 HP 10% 감소 + 랜덤 약체 2개', '해제: 150hit + 오의 10회 (또는 10턴 경과)'] },
     destroy: { img: I('v-destroy'), name: '파괴의 신의 (빨강)', lines: ['보스 유리속성 추가 피해 · 아군 속성 컷 무시', '한 턴에 2만 이상 맞은 캐릭터 어빌 재사용 +2턴', '타화자재 조건: 공격 6회 미만이고 어빌 5회 미만'] },
     rebirth: { img: I('v-rebirth'), name: '재생의 신의 (파랑)', lines: ['보스 방어력 대폭 UP · 걸리는 약체 1턴 단축 (1턴 약체는 안 걸림)', '타화자재 조건: 50hit 미만이고 오의 6회 미만'] },
     gauge: { img: I('v-gauge'), name: '파괴의 힘 (제네시스 게이지)', lines: ['누가 턴을 넘길 때마다 +0.5% (파괴의 법등·광등 동안 +1.5%) · 전조 실패 시 +1%', 'G50(HP 51%)에 정토 · G100(HP 16%)에 정토(MAX)', 'G100 때 HP 50% 이상이거나 광등이 남아 있으면 전원 사망'] },
-    mandateD: { img: I('v-mandate-destroy'), name: '파괴의 법등', lines: ['제네시스 게이지 상승 가속', '6속성 법등을 모두 풀면 해제'] },
-    halo6: { img: I('v-halo6'), name: '6속성의 광배', lines: ['해당 속성 보스 공격 UP', '해당 속성 파티가 전조를 하나 풀면 해제', '6속성을 모두 풀어야 파괴의 광등도 사라짐'] },
+    mandateD: { img: I('v-mandate-destroy'), name: '파괴의 법등', lines: ['제네시스 게이지 상승 가속', '6속성 법등을 모두 풀면 소거'] },
+    halo6: { img: I('v-halo6'), name: '6속성의 광배', lines: ['해당 속성 보스 공격 UP', '해당 속성 파티가 전조를 하나 풀면 소거', '6속성을 모두 풀어야 파괴의 광등도 사라짐'] },
     dominion: { img: I('v-dominion'), name: '타화자재', lines: ['보스 공격·약체가 필중 · 파괴 추가 피해', '전조 해제 조건 증가', '특수기 때 소모되며 추가 피해'] },
-    halo: { img: I('v-halo'), name: '파괴의 광등', lines: ['제네시스 게이지 상승 가속', '6속성 광배를 모두 풀면 해제'] },
+    halo: { img: I('v-halo'), name: '파괴의 광등', lines: ['제네시스 게이지 상승 가속', '6속성 광배를 모두 풀면 소거'] },
     wing: { img: I('v-wing'), name: '창세의 일익', lines: ['보스 공격·방어 UP · 주는 피해 증가', '통상공격이 파괴속성 + 파괴 추가 피해'] },
     k1: { img: I('v-k1'), name: '사왕천', lines: ['턴 종료시 전체공격 후 HP 20% × Lv 이하인 캐릭터 사망', '해제: 공격행동 5 / 6 / 7회 (Lv1 / 2 / 3)'] },
     k2: { img: I('v-k2'), name: '도리천', lines: ['통상공격시 인원 수 × Lv의 어빌 쿨타임 +2턴', '해제: 오의 4 / 5 / 6회 (Lv1 / 2 / 3)'] },
@@ -154,7 +154,7 @@
               { k: '3번 실패', v: '서브까지 HP 100% 무속성 피해' }] },
             { hp: null, kind: 'hp', when: '리베라티오 다음 턴', name: '하늘 용들의 시련', cond: '6턴 안에 TA 18회 또는 오의 18회', icons: ['skytrial', 'pearl1', 'pearl2', 'pearl3', 'pearl4', 'pearl5', 'pearl6'], lines: [
               '시련 동안 보스 공격 없음',
-              '해제 시 자기 속성 구슬 해제', '시에테 등 강제 해제 X',
+              '해제 시 자기 속성 구슬 소거', '시에테 등 강제 해제 X',
               '남은 구슬 1개 이상: 보스 공격 UP · 4개 이상: 방어 UP',
               '주는 피해 상한: 400만에서 남은 구슬 1개당 60만 DOWN'] },
             { hp: null, kind: 'note', name: '광륜 (시련이 끝난 뒤)', icons: ['thalo'], lines: [
@@ -199,7 +199,7 @@
         {
           range: '100 – 81%', tone: 'red', summary: '사과 · 디 엔드',
           rows: [
-            { hp: 100, at: '개막', kind: 'hp', danger: true, name: '파라다이스 로스트', icons: ['appleRed', 'appleBlue', 'appleYellow', 'appleGreen'], lines: [{ reset: '9분', start: true }, '전체 무속성 5만 + 사과 2개', '노란 사과 {@appleYellow}는 바로 해제'] },
+            { hp: 100, at: '개막', kind: 'hp', danger: true, name: '파라다이스 로스트', icons: ['appleRed', 'appleBlue', 'appleYellow', 'appleGreen'], lines: [{ reset: '9분', start: true }, '전체 무속성 5만 + 사과 2개', '{@appleYellow}는 빠른 해제 권장'] },
             { hp: 100, when: '다음 턴', kind: 'hp', danger: true, name: '디 엔드', cond: '3000만 대미지', lines: ['해제 실패시 서브를 포함해 전원 사망'] },
             { hp: null, kind: 'ct', name: '100~81%', note: '포스포로스·이브리스를 해제하면 확률로 바로 이어서 테세라 전조 (테세라도 해제 필요)', lines: [
               { n: '포스포로스', c: '약체 7회', e: '랜덤 5hit 20배 + 전체 6000 · {강압}{암흑}' },
@@ -286,34 +286,33 @@
         {
           range: '100 – 81%', tone: 'red', summary: '파괴의 시련',
           rows: [
-            { hp: 100, at: '개막', kind: 'hp', stamp: 'stampMandate', name: '파괴의 시련', cond: '150hit + 오의 10회', icons: ['vtrial', 'mandate'], lines: ['턴 종료 시 아군 HP 10% 감소 + 랜덤 약체 2개', '해제 시 자기 속성 {@mandate} 해제', '시에테 등 강제 해제 X'] },
+            { hp: 100, at: '개막', kind: 'hp', stamp: 'stampMandate', name: '파괴의 시련', cond: '150hit + 오의 10회', icons: ['vtrial', 'mandate'], lines: ['턴 종료 시 아군 HP 10% 감소 + 랜덤 약체 2개', '해제 시 자기 속성 {@mandate} 소거', '시에테 등 강제 해제 X'] },
             { hp: null, kind: 'ct', name: '100~81%', lines: [
               { n: '신광', c: '약체 10회', e: '전체 30배 · {@fc} 게이지 -30% · 보스 어빌·오의 댐컷 70%' },
               { n: '윤회', c: '50hit', e: '랜덤 6hit 60배 · {공격 DOWN}{방어 DOWN} · 보스 유리속성 추가 피해' }] },
-            { hp: 90, at: '90%', kind: 'hp', danger: true, name: '신광', cond: '9999만 9999 대미지', lines: ['전체 30배 · {@fc} 게이지 -30% · 보스 어빌·오의 댐컷', '신광·윤회를 못 풀면 다음 전조 없음'] },
-            { hp: null, when: '다음 턴', kind: 'hp', name: '윤회', cond: '오의 6회', lines: ['랜덤 6hit 60배 · {공격 DOWN}{방어 DOWN}'] },
+            { hp: 90, at: '90%', kind: 'hp', danger: true, name: '신광', cond: '9999만 9999 대미지', lines: ['전체 30배 · {@fc} 게이지 -30% · 보스 어빌·오의 댐컷'] },
+            { hp: null, when: '다음 턴', kind: 'hp', name: '윤회', cond: '오의 6회', lines: ['랜덤 6hit 60배 · {공격 DOWN}{방어 DOWN}', '신광·윤회 중 하나라도 못 풀면 황천은 안 나옴'] },
             { hp: null, when: '다음 턴', kind: 'hp', name: '황천', cond: '80hit + {@fc}', lines: ['전체 10hit 40배 · {강압}{참격} · 강화 5턴 단축'] }
           ]
         },
         {
           range: '80% – 형태 변화', tone: 'blue', summary: '파랑 / 빨강 루트',
           rows: [
-            { hp: 80, at: '80%', kind: 'note', name: '루트 갈림 — 타화자재 주의', icons: ['rebirth', 'destroy'], lines: [
+            { hp: 80, at: '80%', kind: 'note', name: '루트 분기', icons: ['rebirth', 'destroy'], lines: [
               '자기 팀 색에 따라 {@rebirth} 재생(파랑) / {@destroy} 파괴(빨강)',
-              '매 턴 아래를 못 채우면 {@dominion} (해제 조건 증가 · 보스 필중 · 특수기 후 추가 피해)',
+              '매 턴 아래 조건을 못 채우면 {@dominion}',
               { k: '파랑', v: '50hit 또는 오의 6회 + 일정 피해' },
-              { k: '빨강', v: '공격 6회 또는 어빌 5회 + 일정 피해' },
-              '①·②를 못 풀면 다음 전조 없음'] },
+              { k: '빨강', v: '공격 6회 또는 어빌 5회 + 일정 피해' }] },
             { hp: 70, at: '70%', kind: 'route-b', name: '파랑 루트', icons: ['rebirth'], lines: [
               { n: '① 신광', c: '어빌 6회', t: '어빌 7회', e: '전체 30배 · {@fc} 게이지 -30% · 보스 어빌·오의 댐컷 70%' },
-              { n: '② 무상', c: '디스펠 5회 + 공격 5회', t: '디스펠 6회 + 공격 6회', e: '랜덤 4hit 60배 · {DA DOWN}{TA DOWN}{회복성능 DOWN}' },
+              { n: '② 무상', c: '디스펠 5회 + 공격 5회', t: '디스펠 6회 + 공격 6회', e: '랜덤 4hit 60배 · {DA DOWN}{TA DOWN}{회복성능 DOWN}', note: '①·② 중 하나라도 못 풀면 ③ 황천은 안 나옴' },
               { n: '③ 황천', c: '50hit + 300만 이상 대미지 5회', t: '70hit + 300만 이상 대미지 7회', e: '전체 10hit 40배 · {강압}{참격}' },
               { ct: '80% ~ G50' },
               { n: '신광', c: '약체 15회 + TA 4회', t: '약체 18회 + TA 5회', e: '전체 30배 · {@fc} 게이지 -30% · 보스 어빌·오의 댐컷 70%' },
               { n: '무상', c: '디스펠 5회 + 200만 이상 대미지 7회', t: '디스펠 6회 + 200만 이상 대미지 8회', e: '랜덤 4hit 60배 · {DA DOWN}{TA DOWN}{회복성능 DOWN}' }] },
             { hp: null, kind: 'route-r', name: '빨강 루트', icons: ['destroy'], lines: [
               { n: '① 천개', c: '오의 5회', t: '오의 6회', e: '전체 2hit 24배 · 오의게이지 크게 감소 · 보스 추가 피해' },
-              { n: '② 윤회', c: 'TA 4회 + 디스펠 3회', t: 'TA 5회 + 디스펠 4회', e: '랜덤 6hit 60배 · {공격 DOWN}{방어 DOWN}' },
+              { n: '② 윤회', c: 'TA 4회 + 디스펠 3회', t: 'TA 5회 + 디스펠 4회', e: '랜덤 6hit 60배 · {공격 DOWN}{방어 DOWN}', note: '①·② 중 하나라도 못 풀면 ③ 황천은 안 나옴' },
               { n: '③ 황천', c: '800만 이상 대미지 3회 + {@fc}', t: '800만 이상 대미지 5회 + {@fc}', e: '전체 10hit 40배 · {강압}{참격}' },
               { ct: '80% ~ G50' },
               { n: '윤회', c: '50hit + 약체 12회', t: '60hit + 약체 15회', e: '랜덤 6hit 60배 · {공격 DOWN}{방어 DOWN}' },
@@ -344,7 +343,7 @@
           rows: [
             { hp: 20, at: 'G100', kind: 'hp', danger: true, name: '정토 (G100 또는 HP 16%)', icons: ['gauge', 'wing'], lines: [
               '전체 랜덤 속성 16hit 64배',
-              '해제: {@hplockV} HP 15% 하한 · {@k1}{@k2}{@k3}{@k4}{@k5} · {@dominion}',
+              '소거: {@hplockV} HP 15% 하한 · {@k1}{@k2}{@k3}{@k4}{@k5} · {@dominion}',
               '보스 강화: {@wing} 창세의 일익 · 댐컷 무효',
               '이때 HP 50% 이상이거나 {@halo} 남아 있으면 전원 사망',
               '진입에 방어 DC를 사용하는 걸 고려'] },

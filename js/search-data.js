@@ -15,6 +15,7 @@
     { id: 'special', ko: '시련', stars: 7, img: R('martial') },
     { id: 'hard', ko: '금주 하렙', stars: 7, img: R('belmervolk-hard') },
     { id: 'lucizero', ko: '고난이도', stars: 9, img: R('lucizero') },
+    { id: 'sandbox', ko: '샌드박스', stars: 0, img: R('sandbox-world') },
     { id: 'event', ko: '고전장', stars: 0, img: R('hell-150') }
   ];
 
@@ -101,6 +102,12 @@
     B('lucizero', 'lucizero', '루시퍼 제로', 'ルシゼロ', 'Dark Rapture Zero'),
     B('hexachromatic', 'lucizero', '천원', '天元', 'Hexachromatic Hierarch'),
     B('versusia', 'lucizero', '베르수시아', 'ヴェルサシア', 'Versusia Genesis'),
+    // Replicard Sandbox, Zone Mundus: the four Defenders (Militis) and the area boss. Solo fights, so no chest rows.
+    B('prometheus-militis', 'sandbox', '프로메테우스 미레스', 'プロメテウス・ミーレス', 'Prometheus Militis'),
+    B('caong-militis', 'sandbox', '카온 미레스', 'カーオン・ミーレス', 'Ca Ong Militis'),
+    B('gilgamesh-militis', 'sandbox', '길가메시 미레스', 'ギルガメッシュ・ミーレス', 'Gilgamesh Militis'),
+    B('morrigna-militis', 'sandbox', '바이브카하 미레스', 'バイヴカハ・ミーレス', 'Morrigna Militis'),
+    B('sandbox-world', 'sandbox', '더 월드', 'サンドボックス ザ・ワールド', 'Replicard Sandbox The World'),
     B('gw', 'event', '고전장', '古戦場', 'GW', 'hell-150')
   ];
 

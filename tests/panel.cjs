@@ -98,11 +98,12 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual(broken, []);
     assert.equal(await page.locator('.tile-monthly .tile-icons img').evaluateAll(els => els.filter(e => getComputedStyle(e).display !== 'none').length), 3, '월간교환 tab shows 골드문 · 반홍 · 시드');
     assert.equal(await page.locator('.tile-pattern .tile-icons img').getAttribute('src'), 'img/raids/versusia.webp');
-    assert.deepEqual(await page.locator('.tile .tile-text').allInnerTexts().then(t => t.map(x => x.replace(/s+/g, ' ').trim())), ['월간교환', '레이드 탐색기', '고전장', '극성기 계산기', '패턴표', '베인 노트']);
+    assert.deepEqual(await page.locator('.tile .tile-text').allInnerTexts().then(t => t.map(x => x.replace(/s+/g, ' ').trim())), ['월간교환', '레이드 탐색기', '고전장', '극성기 계산기', '패턴표', '저널']);
     await expect(page.locator('.tile-search .tile-icons.yt')).toHaveCount(1); // YouTube-style icon
     assert.equal(await page.locator('.tile-recommend .tile-icons img').getAttribute('src'), 'icons/icon48.png'); // the extension's own icon
     await expect(page.locator('#tab-monthly .note')).toHaveCount(0); // usage note removed
-    await page.getByRole('tab', { name: '베인 노트' }).click();
+    assert.equal(await page.title(), '베인 노트'); // the extension / site name; the old 베인 노트 tab is now 저널
+    await page.getByRole('tab', { name: '저널' }).click();
     // One profile-style card per site: picture, title ribbon (★ except GBFAL), centered text. No page header.
     await expect(page.locator('#tab-recommend .rc-card')).toHaveCount(3);
     await expect(page.locator('#tab-recommend .rc-hero img[src="img/vane.webp"]')).toHaveCount(0);
@@ -410,8 +411,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // ---- 검색기 tab ----
     await page.getByRole('tab', { name: '레이드 탐색기' }).click();
     await expect(page.locator('#tab-search')).toBeVisible();
-    await expect(page.locator('#tab-search .sr-card')).toHaveCount(12);
-    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '별 7 아스트랄', '레반스', '시련', '금주 하렙', '고난이도', '고전장']);
+    await expect(page.locator('#tab-search .sr-card')).toHaveCount(13);
+    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '별 7 아스트랄', '레반스', '시련', '금주 하렙', '고난이도', '샌드박스', '고전장']);
     await page.locator('.sr-card[data-cat="lucizero"]').click();
     assert.deepEqual(await page.locator('.sr-card[data-boss]').evaluateAll(els => els.map(e => e.dataset.boss)), ['subaha', 'lucizero', 'hexachromatic', 'versusia']); // 슈퍼 바하무트·베르수시아 sit in 고난이도
     const rowsOf = id => page.locator(`.sr-card[data-boss="${id}"] .sr-loot-row`).evaluateAll(rs => rs.map(r => [...r.querySelectorAll('img')].map(i => i.getAttribute('src').replace(/^img\/icons\/|\.webp$/g, '')).join('+') + ':' + r.textContent));
@@ -446,6 +447,15 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     const brokenSearch = await page.locator('#tab-search img').evaluateAll(imgs => imgs.filter(i => !i.complete || !i.naturalWidth).map(i => i.src));
     assert.deepEqual(brokenSearch, []);
     await expect(page.locator('#srQuery')).toHaveText('グラブル スパバハ');
+    // 샌드박스: Zone Mundus defenders + area boss, solo fights so no chest rows.
+    await page.locator('.sr-card[data-cat="sandbox"]').click();
+    await expect(page.locator('.sr-card.boss .sr-name')).toHaveText(['프로메테우스 미레스', '카온 미레스', '길가메시 미레스', '바이브카하 미레스', '더 월드']);
+    await expect(page.locator('.sr-card.boss .sr-loot-row')).toHaveCount(0);
+    await expect(page.locator('.sr-legend')).toHaveCount(0);
+    assert.deepEqual(await page.locator('.sr-card.boss img').evaluateAll(imgs => imgs.filter(i => !i.complete || !i.naturalWidth).map(i => i.src)), []);
+    await page.locator('.sr-card[data-boss="morrigna-militis"]').click();
+    await expect(page.locator('#srQuery')).toHaveText('グラブル バイヴカハ・ミーレス');
+    await page.getByRole('button', { name: '← 전체' }).click();
     await page.locator('.sr-card[data-cat="dragons"]').click();
     await page.locator('.sr-card[data-boss="wilnas"]').click();
     const cardH = await page.locator('.sr-card img').first().evaluate(e => e.getBoundingClientRect().height);
@@ -510,7 +520,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('.pt-opening')).toContainText('40% 이후에 들어오면 서브 포함 전원 사망');
     await expect(page.locator('.pt-card', { hasText: '비콜로르 리베라티오' })).not.toContainText('모두 건너뛰었으면'); // the fail-count table already covers it
     await expect(page.locator('.pt-card', { hasText: '비콜로르 리베라티오' }).locator('.pt-kv', { hasText: '2번 실패' })).toHaveText('2번 실패60% 컷 무효'); // source sheet wording
-    await expect(page.locator('.pt-card', { hasText: '하늘 용들의 시련' }).first()).toContainText('해제 시 자기 속성 구슬 해제');
+    await expect(page.locator('.pt-card', { hasText: '하늘 용들의 시련' }).first()).toContainText('해제 시 자기 속성 구슬 소거');
     await page.locator('.pt-card', { hasText: '인텐시스 플레임' }).locator('.tip-icon.pt-inline').hover();
     await expect(page.locator('.float-tip.show')).toContainText('윌나스의 기운');
     await page.mouse.move(2, 2);
@@ -534,10 +544,10 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('.float-tip.show')).toHaveText('허탈매 턴 오의게이지 감소');
     assert.ok(!/[{}]/.test(await page.locator('#tab-pattern').innerText()), 'no raw {debuff} tokens left in the text');
     assert.ok(await page.locator('.pt-debuff').count() >= 15, 'boss debuffs show as icons');
-    // Icons are drawn from 2x pictures so they stay sharp on high-DPI screens (debuff sprite: 22 cells of 32px, FC 32px+).
+    // Icons use the full-size 64px wiki originals so they stay sharp at any screen scale (debuff sprite: 22 cells of 64px).
     const res = await page.evaluate(async () => { const load = async s => { const i = new Image(); i.src = s; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }; return [await load('img/icons/debuffs.webp'), await load('img/icons/fc.webp')]; });
-    assert.deepEqual(res[0], [704, 32], 'debuff sprite is 2x: ' + res[0]);
-    assert.ok(res[1][0] >= 32, 'FC icon is 2x: ' + res[1]);
+    assert.deepEqual(res[0], [1408, 64], 'debuff sprite is full size: ' + res[0]);
+    assert.deepEqual(res[1], [64, 64], 'FC icon is full size: ' + res[1]);
     await page.mouse.move(2, 2);
     const tops = await page.evaluate(() => [...document.querySelectorAll('.pt-cell[data-at]')].filter(e => e.dataset.at).map(e => [e.dataset.at, Math.round(e.getBoundingClientRect().top)]));
     for (let i = 1; i < tops.length; i++) assert.ok(tops[i][1] >= tops[i - 1][1], 'patterns follow the HP order down the bar');
@@ -654,7 +664,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.ok(halo.includes('전조 한 개 해제 시 자기 속성') && halo.includes('소거'), '광배 wording: 전조 한 개 해제 시 자기 속성 [광배] 소거');
     // G100: what is removed and what the boss gains are on separate lines; 댐컷 wording; HP floors and FC are icons.
     const g100Lines = await page.locator('.pt-card', { hasText: '정토 (G100' }).locator('li').allTextContents();
-    assert.ok(g100Lines.some(l => l.startsWith('해제: ') && l.includes('HP 15% 하한')) && g100Lines.some(l => l.startsWith('보스 강화: ') && l.includes('창세의 일익')), 'G100 splits 해제 / 보스 강화: ' + g100Lines);
+    assert.ok(g100Lines.some(l => l.startsWith('소거: ') && l.includes('HP 15% 하한')) && g100Lines.some(l => l.startsWith('보스 강화: ') && l.includes('창세의 일익')), 'G100 splits 소거 / 보스 강화: ' + g100Lines);
     await expect(page.locator('#tab-pattern')).not.toContainText('피해 컷');
     await expect(page.locator('#tab-pattern')).not.toContainText('페이탈 체인');
     assert.ok(await page.locator('#tab-pattern .tip-icon.pt-inline img[src$="fc.webp"]').count() >= 3, 'FC shown as an icon in cancel conditions');
@@ -694,12 +704,27 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.ok((await page.locator('.pt-sub-hard').allInnerTexts()).every(t => /회|hit|체인/.test(t)), 'every 타화자재 line spells out the full condition');
     await expect(page.locator('.pt-card.k-ct').last().locator('.pt-sub-eff')).toHaveCount(3);
     await page.locator('.pt-card', { hasText: '파괴의 시련' }).locator('.pt-stamp').hover();
-    await expect(page.locator('.float-tip.show')).toContainText('법등 해제 후 자기 속성 스탬프 찍기');
+    await expect(page.locator('.float-tip.show')).toContainText('법등 소거 후 자기 속성 스탬프 찍기');
     await page.mouse.move(2, 2);
     const k3 = page.locator('.pt-card', { hasText: '상시 효과 변화' }).locator('.tip-icon').nth(3);
     await k3.hover();
     await expect(page.locator('.float-tip.show')).toContainText('야마천');
     await page.mouse.move(2, 2);
+    // 80% card: short 타화자재 wording (the icon explains it); the chain note sits under ② of each route.
+    const route = page.locator('.pt-card.k-note', { hasText: '루트 분기' });
+    await expect(route).toContainText('매 턴 아래 조건을 못 채우면');
+    await expect(route).not.toContainText('해제 조건 증가');
+    await expect(route).not.toContainText('다음 전조 없음');
+    for (const k of ['route-b', 'route-r']) await expect(page.locator(`.pt-card.k-${k} .pt-sub`).nth(1).locator('.pt-sub-note')).toHaveText('①·② 중 하나라도 못 풀면 ③ 황천은 안 나옴');
+    await expect(page.locator('.pt-card', { hasText: '파괴의 시련' }).first()).toContainText('해제 시 자기 속성 소거');
+    // A cancel condition that is only the FC icon: square icon, no green label style on it (it looked squashed in a green box).
+    for (const boss of ['tengen', 'lucizero']) {
+      await page.locator(`.pt-tab[data-boss="${boss}"]`).click();
+      const fcs = await page.locator('.pt-cond .pt-rich').evaluateAll(els => els.map(e => { const i = e.querySelector('.tip-icon'); const r = i ? i.getBoundingClientRect() : null; return { bg: getComputedStyle(e).backgroundColor, pad: getComputedStyle(i || e).paddingLeft, w: r && r.width, h: r && r.height }; }));
+      assert.ok(fcs.length && fcs.every(f => f.bg === 'rgba(0, 0, 0, 0)' && f.pad === '0px' && (f.w === null || (f.w === 16 && f.h === 16))), boss + ' condition icons are plain 16px squares: ' + JSON.stringify(fcs));
+    }
+    await expect(page.locator('.pt-card', { hasText: '파라다이스 로스트' }).first()).toContainText('는 빠른 해제 권장');
+    await page.locator('.pt-tab[data-boss="versusia"]').click();
     for (const boss of ['tengen', 'lucizero', 'versusia']) {
       await page.locator(`.pt-tab[data-boss="${boss}"]`).click();
       await expect(page.locator('#tab-pattern')).not.toContainText('한 방');
@@ -741,7 +766,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.setViewportSize({ width: 360, height: 760 });
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
-      for (const tab of ['고전장', '레이드 탐색기', '패턴표', '베인 노트']) {
+      for (const tab of ['고전장', '레이드 탐색기', '패턴표', '저널']) {
         await page.getByRole('tab', { name: tab }).click();
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.ok(over <= 0, `${tab} overflows by ${over}px at ${width}px`);

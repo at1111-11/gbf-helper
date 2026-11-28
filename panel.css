@@ -606,7 +606,7 @@ button.chip-item:hover { filter: brightness(1.08); }
 .k-ct .pt-tag, .pt-lines .pt-tag.is-ct { background: #3b74b8; } .k-special .pt-tag { background: #8550c0; } .k-route-b .pt-tag { background: #2f7cc4; } .k-route-r .pt-tag { background: #c23a4a; }
 .pt-name { font-size: 14px; letter-spacing: -.3px; line-height: 1.3; }
 .pt-cond { display: flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 6px; border-radius: 4px; font-size: 12.5px; font-weight: 900; color: #5a1608; background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px rgba(63, 143, 106, .45); }
-.pt-cond span { flex: none; padding: 0 5px; border-radius: 3px; font-size: 10.5px; color: #fff; background: #3f8f6a; }
+.pt-cond > span:first-child { flex: none; padding: 0 5px; border-radius: 3px; font-size: 10.5px; color: #fff; background: #3f8f6a; }
 .pt-lines { margin: 5px 0 0; padding-left: 15px; color: #3b2215; }
 .pt-lines li { margin: 2px 0; }
 .pt-lines li::marker { color: #a0784a; }
@@ -624,6 +624,8 @@ button.chip-item:hover { filter: brightness(1.08); }
 .pt-lines li.pt-lhead:first-child { margin-top: 0; }
 .pt-sub-cond i { flex: none; white-space: nowrap; font-style: normal; padding: 0 4px; border-radius: 3px; font-size: 10px; color: #fff; background: #3f8f6a; }
 .pt-sub-eff { font-size: 11.5px; color: #3b2215; }
+.pt-sub-note { margin-top: 1px; word-break: keep-all; font-size: 11px; font-weight: 800; color: #8a3418; }
+.pt-sub-note::before { content: '※ '; }
 .pt-sub-hard { display: flex; align-items: center; gap: 4px; margin-top: 1px; font-weight: 900; color: #7a1d2a; }
 .pt-sub-hard i { flex: none; white-space: nowrap; font-style: normal; padding: 0 4px; border-radius: 3px; font-size: 10px; color: #fff; background: #a83a4a; }
 
@@ -712,7 +714,7 @@ button.chip-item:hover { filter: brightness(1.08); }
 .tip-icon.pt-inline { display: inline-block; width: 16px; height: 16px; margin: 0 1px; vertical-align: -3px; }
 .pt-keep { white-space: nowrap; } /* the word before an icon stays on the icon's line */
 
-/* ---- 베인 노트: each site is an in-game character profile card ---- */
+/* ---- 저널: each site is an in-game character profile card ---- */
 /* Gowun Batang (SIL OFL 1.1, fonts/OFL-GowunBatang.txt), cut down to the letters used on these cards
    (Google Fonts text subset). If the card text changes, the subset has to be made again (see CLAUDE.md). */
 @font-face { font-family: "Gowun Batang Note"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/gowun-batang-400.woff2") format("woff2"); }
