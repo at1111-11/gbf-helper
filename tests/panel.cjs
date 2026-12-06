@@ -129,11 +129,25 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://gbf.wiki/', 'https://lyria-note-korean.com/', 'https://mizagbf.github.io/GBFAL/index.html']);
     // 유튜버 (2026-12-07): same card look, the four channels in the user's order, each icon opens the channel.
     const yt = page.locator('#tab-recommend .rc-list[data-section="youtubers"]');
-    assert.deepEqual(await yt.locator('.rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['쿠와트로', '헤카테', '덴가쿠', '레몬']);
+    assert.deepEqual(await yt.locator('.rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ 쿠와트로', '★ 헤카테', '★ 덴가쿠', '레몬']);
+    assert.deepEqual(await yt.locator('.rc-desc').allInnerTexts(), ['편성을 폭 넓게 전문적으로 다룸', '상급자용 최속 편성을 주로 갱신함', '각종 컨텐츠의 최신 반영이 빠름', '정통파 종합채널']); // the user's words
+    // Half-size cards, two per row in both sections (an odd last card centered at the same width); a gap before 유튜버.
+    const layout = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('#tab-recommend .rc-list')].map(l => [...l.children].map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));
+      const list = document.querySelector('#tab-recommend .rc-list').getBoundingClientRect();
+      const sites = rows[0], tubes = rows[1];
+      const gap = document.getElementById('rc-sec-youtubers').getBoundingClientRect().top - list.bottom;
+      return { sites, tubes, half: list.width / 2, mid: list.left + list.width / 2, gap };
+    });
+    assert.ok(layout.tubes[0][1] === layout.tubes[1][1] && layout.tubes[2][1] === layout.tubes[3][1] && layout.tubes[2][1] > layout.tubes[0][1], 'YouTubers: two per row ' + JSON.stringify(layout.tubes));
+    assert.ok(layout.sites[0][1] === layout.sites[1][1] && layout.sites.every(c => c[2] <= layout.half), 'sites: two per row, half width ' + JSON.stringify(layout.sites));
+    assert.ok(Math.abs(layout.sites[2][0] + layout.sites[2][2] / 2 - layout.mid) <= 1, 'the third site card is centered');
+    assert.ok(layout.gap >= 24, `room before 유튜버 (${layout.gap}px)`);
     assert.deepEqual(await yt.locator('a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://www.youtube.com/@gbfquwatoro32', 'https://www.youtube.com/@hecate_mk2', 'https://www.youtube.com/channel/UCQ5YkZwjrkHNu93QVJOxDKw', 'https://www.youtube.com/@lemoooon']);
     await expect(yt.locator('a.rc-portrait').first()).toHaveAttribute('aria-label', '쿠와트로 채널 열기');
     // one or two lines of text per card at 360px
     assert.ok(await yt.locator('.rc-desc').evaluateAll(d => d.every(x => x.getBoundingClientRect().height <= parseFloat(getComputedStyle(x).lineHeight) * 2 + 1)), 'YouTuber notes are one or two lines');
+    assert.ok(await page.locator('#tab-recommend .rc-ribbon').evaluateAll(rs => rs.every(r => r.scrollWidth <= r.clientWidth + 1)), 'names fit their ribbons');
     // The picture area is shorter than before (150 → 112px) so the text gets more of the card.
     assert.ok(await page.locator('#tab-recommend .rc-hero').evaluateAll(hs => hs.every(x => x.getBoundingClientRect().height <= 112)), 'short picture area');
     await expect(page.locator('#tab-recommend .rc-ribbon a')).toHaveCount(0);
@@ -169,7 +183,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(fontOk.loaded && fontOk.used && fontOk.check, 'Gowun Batang is loaded and covers the card text: ' + JSON.stringify(fontOk));
     assert.equal(await page.locator('#tab-recommend .rc-body').first().evaluate(e => getComputedStyle(e).textAlign), 'center');
-    await expect(page.locator('#tab-recommend .rc-desc em')).toHaveText(['엄청나게', '편성 이론', '풀오토 편성', '가장 빠른', '정통파']);
+    await expect(page.locator('#tab-recommend .rc-desc em')).toHaveText(['엄청나게']);
     await page.getByRole('tab', { name: '월간교환' }).click();
     checks.push('First open: no title sign, 8 shops with pictures (데일리 보너스 [누락 확인] last), exchanged counts start at 0 of 골드문 2 · 반홍 710 · 시드 1,700, reset on the 1st at 05:00');
 

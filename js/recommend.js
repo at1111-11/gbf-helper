@@ -16,17 +16,16 @@
   ];
 
   // Japanese GBF YouTubers the user picked (2026-12-07), in the user's order. Picture = the channel icon, also shown
-  // blurred behind it. desc: one or two lines summing up what viewers say (Japanese boards, 2025-2026); 헤카테 has no
-  // such talk online, so its line describes the channel's videos.
+  // blurred behind it. ★ and the one-line notes are the user's own words (2026-12-07).
   const YOUTUBERS = [
-    { name: '쿠와트로', url: 'https://www.youtube.com/@gbfquwatoro32', img: 'img/notes/yt-quwatoro.webp', bg: 'img/notes/yt-quwatoro.webp', fit: 'art', theme: 'sky',
-      desc: '데이터와 실전 검증으로 *편성 이론*을 깊게 파고드는 분석 채널, 상위권 유저에게 특히 호평' },
-    { name: '헤카테', url: 'https://www.youtube.com/@hecate_mk2', img: 'img/notes/yt-hecate.webp', bg: 'img/notes/yt-hecate.webp', fit: 'art', theme: 'sky',
-      desc: '고전장 고헬·솔로 *풀오토 편성*을 꾸준히 기록하는 채널, 편성 참고용으로 좋음' },
-    { name: '덴가쿠', url: 'https://www.youtube.com/channel/UCQ5YkZwjrkHNu93QVJOxDKw', img: 'img/notes/yt-dengaku.webp', bg: 'img/notes/yt-dengaku.webp', fit: 'art', theme: 'sky',
-      desc: '신규 캐릭터·무기 해설이 *가장 빠른* 편, 직설적인 말투는 호불호가 갈림' },
+    { name: '쿠와트로', star: true, url: 'https://www.youtube.com/@gbfquwatoro32', img: 'img/notes/yt-quwatoro.webp', bg: 'img/notes/yt-quwatoro.webp', fit: 'art', theme: 'sky',
+      desc: '편성을 폭 넓게 전문적으로 다룸' },
+    { name: '헤카테', star: true, url: 'https://www.youtube.com/@hecate_mk2', img: 'img/notes/yt-hecate.webp', bg: 'img/notes/yt-hecate.webp', fit: 'art', theme: 'sky',
+      desc: '상급자용 최속 편성을 주로 갱신함' },
+    { name: '덴가쿠', star: true, url: 'https://www.youtube.com/channel/UCQ5YkZwjrkHNu93QVJOxDKw', img: 'img/notes/yt-dengaku.webp', bg: 'img/notes/yt-dengaku.webp', fit: 'art', theme: 'sky',
+      desc: '각종 컨텐츠의 최신 반영이 빠름' },
     { name: '레몬', url: 'https://www.youtube.com/@lemoooon', img: 'img/notes/yt-lemon.webp', bg: 'img/notes/yt-lemon.webp', fit: 'art', theme: 'sky',
-      desc: '업데이트 소식과 신캐 평가를 차분히 짚는 *정통파* 실황 채널, 누구나 보기 무난' }
+      desc: '정통파 종합채널' }
   ];
 
   function desc(text) {
