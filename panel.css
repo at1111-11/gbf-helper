@@ -733,11 +733,11 @@ button.chip-item:hover { filter: brightness(1.08); }
   border: 1px solid #1a0e07; box-shadow: 0 0 0 1px rgba(217, 183, 122, .35), 0 6px 14px rgba(0, 0, 0, .45);
   --serif: "Gowun Batang Note", "Gowun Batang", "Nanum Myeongjo", "Batang", "AppleMyungjo", serif;
 }
-.rc-hero { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.rc-hero { position: relative; height: 112px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .rc-bg { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); object-fit: cover; filter: blur(5px) saturate(1.1) brightness(.92); }
 /* Round frame like the in-game profile portrait: gold rim, cream ring, soft shadow. */
 .rc-portrait {
-  position: relative; z-index: 1; width: 118px; height: 118px; border-radius: 50%; overflow: hidden;
+  position: relative; z-index: 1; width: 90px; height: 90px; border-radius: 50%; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   border: 3px solid #b08850; box-shadow: 0 0 0 3px #f6ecd6, 0 5px 12px rgba(40, 20, 5, .5);
   background: #fff;
@@ -785,7 +785,7 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .rc-banner { display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); transition: transform .12s, filter .12s; }
 .rc-banner img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .rc-banner:hover, .rc-banner:focus-visible { filter: brightness(1.06); transform: translateY(-1px); outline: none; box-shadow: 0 0 0 2px var(--gold), 0 4px 10px rgba(0, 0, 0, .5); }
-#rc-sec-sites { scroll-margin-top: calc(var(--top-h) + 8px); }
+[id^="rc-sec-"] { scroll-margin-top: calc(var(--top-h) + 8px); }
 .rc-star { color: var(--gold); font-size: 13px; }
 .rc-body {
   padding: 12px 14px 14px; text-align: center; color: #f3ead8; font-family: var(--serif); line-height: 1.6;

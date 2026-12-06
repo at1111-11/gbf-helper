@@ -14,6 +14,7 @@
     { id: 'revans', ko: '레반스', stars: 7, img: R('mugen') },
     { id: 'special', ko: '시련', stars: 7, img: R('martial') },
     { id: 'hard', ko: '금주 하렙', stars: 7, img: R('belmervolk-hard') },
+    { id: 'subaha', ko: '슈퍼 바하무트', stars: 0, img: R('subaha') }, // one boss: the card picks it directly (2026-12-07)
     { id: 'lucizero', ko: '고난이도', stars: 9, img: R('lucizero') },
     { id: 'sandbox', ko: '샌드박스', stars: 0, img: R('sandbox-banner') },
     { id: 'babyl', ko: '바브탑', stars: 0, img: R('babyl') },
@@ -100,7 +101,7 @@
     B('belmervolk-hard', 'hard', '벨메르볼크 하렙', 'ベルメルヴォルクHARD', 'Belmervolk (Hard)'),
     B('nihuyvintae-hard', 'hard', '니후이빈테 하렙', 'ニフイヴィンテHARD', 'Nihuyvintae Hard'),
     B('zamalvoch-hard', 'hard', '자마르보치 하렙', 'ザマルヴォッチHARD', 'Zamalvoch Hard'),
-    B('subaha', 'lucizero', '슈퍼 바하무트', 'スパバハ', 'Super Ultimate Bahamut'),
+    B('subaha', 'subaha', '슈퍼 바하무트', 'スパバハ', 'Super Ultimate Bahamut'),
     B('lucizero', 'lucizero', '루시퍼 제로', 'ルシゼロ', 'Dark Rapture Zero'),
     B('hexachromatic', 'lucizero', '천원', '天元', 'Hexachromatic Hierarch'),
     B('versusia', 'lucizero', '베르수시아', 'ヴェルサシア', 'Versusia Genesis'),
@@ -110,7 +111,9 @@
     B('gilgamesh-militis', 'sandbox', '길가메시 미레스', 'ギルガメッシュ・ミーレス', 'Gilgamesh Militis'),
     B('morrigna-militis', 'sandbox', '바이브카하 미레스', 'バイヴカハ・ミーレス', 'Morrigna Militis'),
     B('sandbox-world', 'sandbox', '더 월드', 'サンドボックス ザ・ワールド', 'Replicard Sandbox The World'),
-    // バブ・イールの塔 top floor 100-1 (final layer added 2026-10-16); its boss is ワン・トゥルー・キング (kamigame).
+    // バブ・イールの塔 (バブ塔): the tower itself, and its top floor 100-1 (final layer added 2026-10-16) whose boss is
+    // ワン・トゥルー・キング (kamigame). Both pictures get the blue raid-banner frame (tools/frame-banners.cjs).
+    B('babyl', 'babyl', '바브탑', 'バブ塔', 'Tower of Babyl'),
     B('babyl-100', 'babyl', '원 트루 킹', 'バブ塔 100-1', 'Tower of Babyl 100-1'),
     B('gw', 'event', '고전장', '古戦場', 'GW', 'hell-150')
   ];

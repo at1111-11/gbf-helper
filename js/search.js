@@ -99,7 +99,9 @@
       const single = S.BOSSES.filter(b => b.category === c.id);
       const on = boss() && boss().category === c.id;
       return h('button', {
-        type: 'button', class: 'sr-card' + (on ? ' on' : ''), title: c.ko, dataset: { cat: c.id },
+        type: 'button', class: 'sr-card' + (on ? ' on' : ''), dataset: { cat: c.id },
+        // a one-boss card shows its chests in the hover text (a chest line would leave gaps in the other cards of its row)
+        title: single.length === 1 ? [c.ko, lootTip(single[0].loot)].filter(Boolean).join('\n') : c.ko,
         onclick: () => {
           if (single.length === 1) { selectBoss(single[0].id); return; }
           s.cat = c.id; s.view = 'bosses'; save(); render();

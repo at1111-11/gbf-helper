@@ -72,7 +72,7 @@
       // check: the chip shows only its name and adds nothing to the totals (qty 0).
       id: 'dailybonus', name: '데일리 보너스', sub: '로그인 보너스 달력', img: 'img/shop-dailybonus.webp',
       items: [
-        { id: 'dailybonus-check', kind: 'other', qty: 0, name: '확인', check: true, cost: '이번 달 로그인 보너스 달력 확인' }
+        { id: 'dailybonus-check', kind: 'other', qty: 0, name: '누락 확인', check: true, cost: '이번 달 로그인 보너스를 빠짐없이 받았는지 확인' }
       ]
     }
   ];

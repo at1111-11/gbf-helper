@@ -97,7 +97,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     const bonus = page.locator('#tab-monthly .shop[data-group="dailybonus"]');
     await expect(bonus.locator('.shop-thumb img')).toHaveAttribute('src', 'img/shop-dailybonus.webp');
     await expect(bonus.locator('.shop-title b')).toHaveText('데일리 보너스');
-    await expect(bonus.locator('.chip-item')).toHaveText(['확인']);
+    await expect(bonus.locator('.chip-item')).toHaveText(['누락 확인']);
     await expect(bonus.locator('.chip-item .item-ico, .chip-item .chip-qty')).toHaveCount(0);
     const totalsBefore = await page.locator('#tab-monthly > .status:not(.status-week) .stock-cur').allInnerTexts();
     const size = async () => { const b = await bonus.locator('.chip-item').boundingBox(); return [b.width, b.height]; }; // the click may scroll the page
@@ -121,32 +121,45 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.equal(await page.title(), '베인 노트'); // the extension / site name; the old 베인 노트 tab is now 저널
     await page.getByRole('tab', { name: '저널' }).click();
     // One profile-style card per site: picture, title ribbon (★ except GBFAL), centered text. No page header.
-    await expect(page.locator('#tab-recommend .rc-card')).toHaveCount(3);
+    await expect(page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-card')).toHaveCount(3);
     await expect(page.locator('#tab-recommend .rc-hero img[src="img/vane.webp"]')).toHaveCount(0);
-    assert.deepEqual(await page.locator('#tab-recommend .rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ GBF.WIKI', '★ 루리아노트', 'GBFAL']);
-    await expect(page.locator('#tab-recommend > .ribbon')).toHaveText('사이트'); // section line like the other tabs
+    assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ GBF.WIKI', '★ 루리아노트', 'GBFAL']);
+    await expect(page.locator('#tab-recommend > .ribbon')).toHaveText(['사이트', '유튜버']); // section lines like the other tabs
     // The round picture is the link (2026-11-27 request); the name is plain text.
-    assert.deepEqual(await page.locator('#tab-recommend a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://gbf.wiki/', 'https://lyria-note-korean.com/', 'https://mizagbf.github.io/GBFAL/index.html']);
+    assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://gbf.wiki/', 'https://lyria-note-korean.com/', 'https://mizagbf.github.io/GBFAL/index.html']);
+    // 유튜버 (2026-12-07): same card look, the four channels in the user's order, each icon opens the channel.
+    const yt = page.locator('#tab-recommend .rc-list[data-section="youtubers"]');
+    assert.deepEqual(await yt.locator('.rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['쿠와트로', '헤카테', '덴가쿠', '레몬']);
+    assert.deepEqual(await yt.locator('a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://www.youtube.com/@gbfquwatoro32', 'https://www.youtube.com/@hecate_mk2', 'https://www.youtube.com/channel/UCQ5YkZwjrkHNu93QVJOxDKw', 'https://www.youtube.com/@lemoooon']);
+    await expect(yt.locator('a.rc-portrait').first()).toHaveAttribute('aria-label', '쿠와트로 채널 열기');
+    // one or two lines of text per card at 360px
+    assert.ok(await yt.locator('.rc-desc').evaluateAll(d => d.every(x => x.getBoundingClientRect().height <= parseFloat(getComputedStyle(x).lineHeight) * 2 + 1)), 'YouTuber notes are one or two lines');
+    // The picture area is shorter than before (150 → 112px) so the text gets more of the card.
+    assert.ok(await page.locator('#tab-recommend .rc-hero').evaluateAll(hs => hs.every(x => x.getBoundingClientRect().height <= 112)), 'short picture area');
     await expect(page.locator('#tab-recommend .rc-ribbon a')).toHaveCount(0);
     await expect(page.locator('#tab-recommend .rc-url')).toHaveCount(0); // no address line
     // Contents on top (above the 사이트 line): Journal-style section banners; "사이트" scrolls to that section.
-    assert.deepEqual(await page.locator('#tab-recommend > *').evaluateAll(els => els.slice(0, 3).map(e => e.classList[0])), ['rc-toc', 'ribbon', 'rc-list']);
-    await expect(page.locator('#tab-recommend .rc-banner img')).toHaveAttribute('alt', '사이트');
-    assert.ok(await page.locator('#tab-recommend .rc-banner img').evaluate(i => i.complete && i.naturalWidth > 0), 'banner picture loads');
+    assert.deepEqual(await page.locator('#tab-recommend > *').evaluateAll(els => els.map(e => e.classList[0])), ['rc-toc', 'ribbon', 'rc-list', 'ribbon', 'rc-list']);
+    assert.deepEqual(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.map(x => x.alt)), ['사이트', '유튜버']);
+    assert.ok(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.every(x => x.complete && x.naturalWidth === 720)), 'banner pictures load');
     await page.setViewportSize({ width: 360, height: 400 });
     await page.evaluate(() => window.scrollTo(0, 400));
     await page.locator('.rc-banner[data-target="rc-sec-sites"]').evaluate(b => b.click());
     await page.waitForTimeout(700);
     const landed = await page.evaluate(() => { const c = document.getElementById('rc-sec-sites').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return c.top >= top - 1 && c.top < window.innerHeight; });
     assert.ok(landed, '사이트 section is scrolled into view under the tabs');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('.rc-banner[data-target="rc-sec-youtubers"]').evaluate(b => b.click());
+    await page.waitForTimeout(700);
+    assert.ok(await page.evaluate(() => { const c = document.getElementById('rc-sec-youtubers').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return c.top >= top - 1 && c.top < window.innerHeight; }), '유튜버 section is scrolled into view');
     await page.setViewportSize({ width: 360, height: 760 });
     await page.evaluate(() => window.scrollTo(0, 0));
     assert.ok(await page.locator('#tab-recommend .rc-desc').allInnerTexts().then(t => t.every(x => !x.trim().endsWith('.'))), 'no trailing period');
     assert.ok(await page.locator('#tab-recommend .rc-desc').evaluateAll(d => d.every(x => getComputedStyle(x).textAlign === 'center')), 'descriptions are centered');
     assert.ok(await page.locator('#tab-recommend .rc-hero img').evaluateAll(a => a.every(i => i.complete && i.naturalWidth > 0)), 'site pictures load');
     // Each picture sits in a round frame (the user preferred circles to pictures filling the whole box).
-    assert.ok(await page.locator('#tab-recommend .rc-portrait').evaluateAll(p => p.length === 3 && p.every(x => { const r = x.getBoundingClientRect(); return getComputedStyle(x).borderRadius === '50%' && Math.abs(r.width - r.height) < 1 && r.width < x.parentElement.getBoundingClientRect().width / 2; })), 'round picture frames');
-    await expect(page.locator('#tab-recommend .rc-desc em')).toHaveCSS('font-style', 'normal'); // bold, not italic
+    assert.ok(await page.locator('#tab-recommend .rc-portrait').evaluateAll(p => p.length === 7 && p.every(x => { const r = x.getBoundingClientRect(); return getComputedStyle(x).borderRadius === '50%' && Math.abs(r.width - r.height) < 1 && r.width < x.parentElement.getBoundingClientRect().width / 2; })), 'round picture frames');
+    await expect(page.locator('#tab-recommend .rc-desc em').first()).toHaveCSS('font-style', 'normal'); // bold, not italic
     // Card text uses the bundled Gowun Batang (fonts/, OFL) and every letter on the cards is in the cut-down font file.
     const fontOk = await page.evaluate(async () => {
       await document.fonts.load('700 16px "Gowun Batang Note"'); await document.fonts.load('400 16px "Gowun Batang Note"');
@@ -156,9 +169,9 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(fontOk.loaded && fontOk.used && fontOk.check, 'Gowun Batang is loaded and covers the card text: ' + JSON.stringify(fontOk));
     assert.equal(await page.locator('#tab-recommend .rc-body').first().evaluate(e => getComputedStyle(e).textAlign), 'center');
-    await expect(page.locator('#tab-recommend .rc-desc em')).toHaveText('엄청나게');
+    await expect(page.locator('#tab-recommend .rc-desc em')).toHaveText(['엄청나게', '편성 이론', '풀오토 편성', '가장 빠른', '정통파']);
     await page.getByRole('tab', { name: '월간교환' }).click();
-    checks.push('First open: no title sign, 8 shops with pictures (데일리 보너스 [확인] last), exchanged counts start at 0 of 골드문 2 · 반홍 710 · 시드 1,700, reset on the 1st at 05:00');
+    checks.push('First open: no title sign, 8 shops with pictures (데일리 보너스 [누락 확인] last), exchanged counts start at 0 of 골드문 2 · 반홍 710 · 시드 1,700, reset on the 1st at 05:00');
 
     // Nothing may move when items get checked.
     const watched = '.status, .stock, .status-reset, #tab-monthly .shop, #tab-monthly .shop-thumb, #tab-monthly .shop-title, .chip-item, #tab-monthly .count, .kinds, .kinds-in, .kinds-ok';
@@ -427,16 +440,23 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // ---- 검색기 tab ----
     await page.getByRole('tab', { name: '레이드 탐색기' }).click();
     await expect(page.locator('#tab-search')).toBeVisible();
-    await expect(page.locator('#tab-search .sr-card')).toHaveCount(14);
-    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '별 7 아스트랄', '레반스', '시련', '금주 하렙', '고난이도', '샌드박스', '바브탑', '고전장']);
+    await expect(page.locator('#tab-search .sr-card')).toHaveCount(15);
+    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '별 7 아스트랄', '레반스', '시련', '금주 하렙', '슈퍼 바하무트', '고난이도', '샌드박스', '바브탑', '고전장']);
+    // 슈퍼 바하무트 has its own card (picked without going in); its chest info moves to the hover text so the grid rows stay even.
+    await expect(page.locator('.sr-card[data-cat="subaha"]')).toHaveAttribute('title', '슈퍼 바하무트\n금상: 모래시계 1.0%');
+    await expect(page.locator('.sr-grid > .sr-card .sr-loot-row')).toHaveCount(0);
+    // Wiki banners are framed like the raid pictures: 144×101 with the blue bottom bar.
+    for (const id of ['sandbox', 'babyl']) {
+      const px = await page.locator(`.sr-card[data-cat="${id}"] img`).evaluate(i => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [i.naturalWidth, i.naturalHeight, ...g.getImageData(72, 99, 1, 1).data.slice(0, 3)]; });
+      assert.ok(px[0] === 144 && px[1] === 101 && px[4] > px[2] + 60, `${id} banner has the raid frame: ${px}`);
+    }
     assert.equal(await page.locator('.sr-card[data-cat="sandbox"] img').getAttribute('src'), 'img/raids/sandbox-banner.webp'); // Replicard Sandbox banner, not a boss picture
     assert.equal(await page.locator('.sr-card[data-cat="babyl"] img').getAttribute('src'), 'img/raids/babyl.webp');
     await page.locator('.sr-card[data-cat="lucizero"]').click();
-    assert.deepEqual(await page.locator('.sr-card[data-boss]').evaluateAll(els => els.map(e => e.dataset.boss)), ['subaha', 'lucizero', 'hexachromatic', 'versusia']); // 슈퍼 바하무트·베르수시아 sit in 고난이도
+    assert.deepEqual(await page.locator('.sr-card[data-boss]').evaluateAll(els => els.map(e => e.dataset.boss)), ['lucizero', 'hexachromatic', 'versusia']); // 베르수시아 sits in 고난이도
     const rowsOf = id => page.locator(`.sr-card[data-boss="${id}"] .sr-loot-row`).evaluateAll(rs => rs.map(r => [...r.querySelectorAll('img')].map(i => i.getAttribute('src').replace(/^img\/icons\/|\.webp$/g, '')).join('+') + ':' + r.textContent));
     assert.deepEqual(await rowsOf('versusia'), ['chest-gold+item-sand:1.0%']); // 금상 모래시계
     assert.deepEqual(await rowsOf('lucizero'), ['chest-gold+item-sand:1.0%']);
-    assert.deepEqual(await rowsOf('subaha'), ['chest-gold+item-sand:1.0%']);
     await page.getByRole('button', { name: '← 전체' }).click();
     await page.locator('.sr-card[data-cat="normal"]').click();
     assert.deepEqual(await rowsOf('huanglong-and-qilin'), ['chest-red+item-hihi:2.0%']);
@@ -480,11 +500,19 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.locator('.sr-card[data-boss="morrigna-militis"]').click();
     await expect(page.locator('#srQuery')).toHaveText('グラブル バイヴカハ・ミーレス');
     await page.getByRole('button', { name: '← 전체' }).click();
-    // 바브탑: one boss (top floor 100-1, ワン・トゥルー・キング), so the category card picks it directly.
+    await page.locator('.sr-card[data-cat="subaha"]').click();
+    await expect(page.locator('.sr-card[data-cat="subaha"]')).toHaveClass('sr-card on');
+    await expect(page.locator('#srQuery')).toHaveText('グラブル スパバハ');
+    // 바브탑 opens: the tower banner searches the tower, the top-floor card (ワン・トゥルー・キング) searches 100-1.
     await page.locator('.sr-card[data-cat="babyl"]').click();
-    await expect(page.locator('.sr-card[data-cat="babyl"]')).toHaveClass('sr-card on');
+    await expect(page.locator('.sr-card.boss .sr-name')).toHaveText(['바브탑', '원 트루 킹']);
+    assert.deepEqual(await page.locator('.sr-card.boss img').evaluateAll(i => i.map(x => x.getAttribute('src'))), ['img/raids/babyl.webp', 'img/raids/babyl-100.webp']);
+    assert.ok(await page.locator('.sr-card.boss img').evaluateAll(i => i.every(x => x.complete && x.naturalWidth === 144 && x.naturalHeight === 101)), 'babyl pictures load in the raid-picture size');
+    await page.locator('.sr-card[data-boss="babyl"]').click();
+    await expect(page.locator('#srQuery')).toHaveText('グラブル バブ塔');
+    await page.locator('.sr-card[data-boss="babyl-100"]').click();
     await expect(page.locator('#srQuery')).toHaveText('グラブル バブ塔 100-1');
-    assert.ok(await page.locator('.sr-card[data-cat="babyl"] img').evaluate(i => i.complete && i.naturalWidth > 0), 'babyl banner loads');
+    await page.getByRole('button', { name: '← 전체' }).click();
     await page.locator('.sr-card[data-cat="dragons"]').click();
     await page.locator('.sr-card[data-boss="wilnas"]').click();
     const cardH = await page.locator('.sr-card img').first().evaluate(e => e.getBoundingClientRect().height);
