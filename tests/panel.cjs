@@ -459,11 +459,13 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // 슈퍼 바하무트 has its own card (picked without going in); its chest info moves to the hover text so the grid rows stay even.
     await expect(page.locator('.sr-card[data-cat="subaha"]')).toHaveAttribute('title', '슈퍼 바하무트\n금상: 모래시계 1.0%');
     await expect(page.locator('.sr-grid > .sr-card .sr-loot-row')).toHaveCount(0);
-    // Wiki banners are framed like the raid pictures: 144×101 with the blue bottom bar.
-    for (const id of ['sandbox', 'babyl']) {
-      const px = await page.locator(`.sr-card[data-cat="${id}"] img`).evaluate(i => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [i.naturalWidth, i.naturalHeight, ...g.getImageData(72, 99, 1, 1).data.slice(0, 3)]; });
-      assert.ok(px[0] === 144 && px[1] === 101 && px[4] > px[2] + 60, `${id} banner has the raid frame: ${px}`);
-    }
+    // Wiki banners are framed like the raid pictures at twice the size (288×202, sharper), with a rim colour that suits each
+    // banner (2026-12-07): violet for the lavender sandbox teaser, red for the dark-red tower. Checked on the bright bottom line.
+    const rim = id => page.locator(`.sr-card[data-cat="${id}"] img`).evaluate(i => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [i.naturalWidth, i.naturalHeight, ...g.getImageData(144, 198, 1, 1).data.slice(0, 3)]; });
+    const [sw, sh, sr, sg, sb] = await rim('sandbox');
+    assert.ok(sw === 288 && sh === 202 && sb > sg + 40 && sr > sg, `sandbox banner has a violet rim: ${[sw, sh, sr, sg, sb]}`);
+    const [bw, bh, br, , bb] = await rim('babyl');
+    assert.ok(bw === 288 && bh === 202 && br > bb + 60, `tower banner has a red rim: ${[bw, bh, br, bb]}`);
     assert.equal(await page.locator('.sr-card[data-cat="sandbox"] img').getAttribute('src'), 'img/raids/sandbox-banner.webp'); // Replicard Sandbox banner, not a boss picture
     assert.equal(await page.locator('.sr-card[data-cat="babyl"] img').getAttribute('src'), 'img/raids/babyl.webp');
     await page.locator('.sr-card[data-cat="lucizero"]').click();
@@ -521,7 +523,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.locator('.sr-card[data-cat="babyl"]').click();
     await expect(page.locator('.sr-card.boss .sr-name')).toHaveText(['바브탑', '원 트루 킹']);
     assert.deepEqual(await page.locator('.sr-card.boss img').evaluateAll(i => i.map(x => x.getAttribute('src'))), ['img/raids/babyl.webp', 'img/raids/babyl-100.webp']);
-    assert.ok(await page.locator('.sr-card.boss img').evaluateAll(i => i.every(x => x.complete && x.naturalWidth === 144 && x.naturalHeight === 101)), 'babyl pictures load in the raid-picture size');
+    assert.ok(await page.locator('.sr-card.boss img').evaluateAll(i => i.every(x => x.complete && x.naturalWidth === 288 && x.naturalHeight === 202)), 'babyl pictures load at twice the raid-picture size');
     await page.locator('.sr-card[data-boss="babyl"]').click();
     await expect(page.locator('#srQuery')).toHaveText('グラブル バブ塔');
     await page.locator('.sr-card[data-boss="babyl-100"]').click();
