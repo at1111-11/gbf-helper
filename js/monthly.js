@@ -100,6 +100,7 @@
   }
 
   function chip(i) {
+    if (i.check) return checkChip(i);
     const kind = kindOf(i);
     const qtyText = `×${num(i.perKind ? i.perQty : i.qty, 0)}`;
     const tip = `${i.name} ${num(i.qty, 0)}개${i.cost ? ' · ' + i.cost : ''}`;
@@ -111,6 +112,16 @@
     }, i.label ? h('span', { class: 'chip-label', text: i.label }) : null,
       i.label ? h('span', { class: 'ico-wrap' }, itemIcon(kind)) : itemIcon(kind),
       kind === 'other' ? h('span', { class: 'chip-name', text: i.name }) : null, h('span', { class: 'chip-qty', text: qtyText }));
+  }
+
+  // A plain [확인] chip for things to look at once a month (데일리 보너스); no icon or number.
+  function checkChip(i) {
+    return h('button', {
+      type: 'button', class: 'chip-item chip-check' + (i.complete ? ' done' : ''), title: i.cost || i.name,
+      'aria-pressed': i.complete ? 'true' : 'false', 'aria-label': `${i.name} ${i.complete ? '완료' : '전'}`,
+      dataset: { id: i.id },
+      onclick: () => { setProgress(i.id, i.complete ? 0 : 1); commit(); }
+    }, h('span', { class: 'chip-name', text: i.name }));
   }
 
   // Treasure chips hold their own number field; Enter applies it, leaving the field puts back the saved number.
@@ -222,7 +233,7 @@
     return h('div', { class: 'edit-item' + (i.hidden ? ' is-hidden' : ''), dataset: { id: i.id } },
       itemIcon(kind),
       h('input', { class: 'in name', value: i.name, maxlength: 30, 'aria-label': '이름', onchange: e => { setField(i, g.id, 'name', e.target.value.trim()); commit(); } }),
-      h('input', { class: 'in qty', type: 'number', min: 0, max: 99999, value: String(i.perKind ? i.perQty : i.qty), 'aria-label': i.perKind ? '종류당 수량' : '수량', onchange: e => { setField(i, g.id, 'qty', Math.max(0, Math.min(99999, Number(e.target.value) || 0))); commit(); } }),
+      i.check ? null : h('input', { class: 'in qty', type: 'number', min: 0, max: 99999, value: String(i.perKind ? i.perQty : i.qty), 'aria-label': i.perKind ? '종류당 수량' : '수량', onchange: e => { setField(i, g.id, 'qty', Math.max(0, Math.min(99999, Number(e.target.value) || 0))); commit(); } }),
       action);
   }
 

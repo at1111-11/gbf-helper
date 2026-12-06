@@ -246,6 +246,14 @@ button.chip-item:hover { filter: brightness(1.08); }
   content: "✓"; position: absolute; left: 4px; top: 50%; transform: translateY(-50%);
   font-size: 15px; font-weight: 900; color: var(--ok); text-shadow: 0 0 2px #000, 0 0 2px #000;
 }
+/* [☐ 확인] check chip: an empty box on the left that the ✓ covers, so the chip keeps its width when ticked. */
+.chip-item.chip-check { padding: 0 9px 0 22px; }
+.chip-item.chip-check::before {
+  content: ""; position: absolute; left: 6px; top: 50%; width: 11px; height: 11px; transform: translateY(-50%);
+  border: 1.5px solid #5a3a1f; border-radius: 2px; background: #fffaf0; box-sizing: border-box;
+}
+.chip-item.chip-check.done::before { border-color: #2a1c12; background: #3a2c20; }
+.chip-item.chip-check .chip-name { max-width: none; }
 .step-btn {
   width: 18px; height: 18px; padding: 0; border-radius: 3px; line-height: 1;
   border: 1px solid #5a3a1f; background: #fffaf0; color: var(--ink); font-weight: 900;

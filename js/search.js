@@ -34,14 +34,14 @@
 
   // Chest rows under a boss picture: [파상] honor cut, then what 모래시계 / 히히 can come out of 파상 · 금상 · 빨상.
   const CHEST = { blue: { img: 'img/icons/chest-blue.webp', name: '파상' }, gold: { img: 'img/icons/chest-gold.webp', name: '금상' }, red: { img: 'img/icons/chest-red.webp', name: '빨상' } };
-  const ITEM = { sand: { img: 'img/icons/item-sand.webp', name: '모래시계' }, hihi: { img: 'img/icons/item-hihi.webp', name: '히히' } };
+  const ITEM = { sand: { img: 'img/icons/item-sand.webp', name: '모래시계' }, hihi: { img: 'img/icons/item-hihi.webp', name: '히히' }, infinito: { img: 'img/icons/item-infinito.webp', name: '인피니토 크레아레' } };
   const icon = (o, cls) => h('img', { class: cls, src: o.img, alt: o.name });
   const rateText = r => r === '?' ? '확률 정보 없음' : r;
 
   function lootTip(loot) {
     return loot.map(l => {
       const c = CHEST[l.chest].name + (l.who ? `(${l.who})` : '');
-      const inside = l.item ? `${ITEM[l.item].name} ${rateText(l.rate)}` : '';
+      const inside = [l.item ? `${ITEM[l.item].name} ${rateText(l.rate)}` : '', ...(l.more || []).map(([k, r]) => `${ITEM[k].name} ${rateText(r)}`)].filter(Boolean).join(', ');
       if (l.chest !== 'blue') return `${c}: ${inside}`;
       const cut = `${l.pre ? l.pre : '확정'} 공헌도 ${l.cut}`;
       return `${c}: ${cut}` + (inside ? ` · 안에 ${inside}` : '');
@@ -53,20 +53,21 @@
     if (!loot.length) return h('span', { class: 'sr-loot empty' });
     return h('span', { class: 'sr-loot' }, loot.map(l => {
       const item = l.item ? h('span', { class: 'sr-loot-item' }, icon(ITEM[l.item], 'item'), h('em', { text: l.rate })) : null;
+      const more = (l.more || []).map(([k, r]) => h('span', { class: 'sr-loot-item' }, icon(ITEM[k], 'item'), h('em', { text: r })));
       if (l.chest === 'blue') {
         return h('span', { class: 'sr-loot-row is-blue' },
-          h('span', { class: 'sr-loot-item' }, icon(CHEST.blue, 'chest'), h('b', { text: (l.pre ? l.pre + ' ' : '') + l.cut })), item);
+          h('span', { class: 'sr-loot-item' }, icon(CHEST.blue, 'chest'), h('b', { text: (l.pre ? l.pre + ' ' : '') + l.cut })), item, ...more);
       }
       return h('span', { class: `sr-loot-row is-${l.chest}` }, h('span', { class: 'sr-loot-item' }, icon(CHEST[l.chest], 'chest'), item));
     }));
   }
 
-  function lootLegend(unknown) {
+  function lootLegend(unknown, extra) {
     return h('div', { class: 'sr-legend' },
       h('span', null, icon(CHEST.blue, 'chest'), '파상 공헌도'),
       h('span', null, icon(CHEST.gold, 'chest'), '금상'),
       h('span', null, icon(CHEST.red, 'chest'), '빨상(호스트)'),
-      h('span', null, icon(ITEM.sand, 'item'), icon(ITEM.hihi, 'item'), unknown ? '나올 확률 (? = 확률 정보 없음)' : '나올 확률'));
+      h('span', null, icon(ITEM.sand, 'item'), icon(ITEM.hihi, 'item'), ...extra.map(k => icon(ITEM[k], 'item')), unknown ? '나올 확률 (? = 확률 정보 없음)' : '나올 확률'));
   }
 
   function selectBoss(id) {
@@ -86,7 +87,8 @@
         h('div', { class: 'sr-picker-head' },
           h('button', { type: 'button', class: 'btn tiny', text: '← 전체', onclick: () => { s.view = 'categories'; save(); render(); } }),
           h('b', { text: cat.ko }), stars(cat.stars)),
-        bosses.some(b => b.loot.length) ? lootLegend(bosses.some(b => b.loot.some(l => l.rate === '?'))) : null,
+        bosses.some(b => b.loot.length) ? lootLegend(bosses.some(b => b.loot.some(l => l.rate === '?')),
+          [...new Set(bosses.flatMap(b => b.loot.flatMap(l => (l.more || []).map(m => m[0]))))]) : null,
         h('div', { class: 'sr-grid' }, bosses.map(b =>
           h('button', {
             type: 'button', class: 'sr-card boss' + (s.boss === b.id ? ' on' : ''), 'aria-pressed': s.boss === b.id ? 'true' : 'false',

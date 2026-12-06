@@ -66,6 +66,14 @@
         { id: 'sandbox-trade', kind: 'quartz', qty: 20, label: '상점', cost: '디나스 교환소 2곳 × 10개' },
         { id: 'sandbox-half', kind: 'half', qty: 300, cost: '디나스 교환소 2곳 × 150개' }
       ]
+    },
+    {
+      // Login bonus calendar (changes every month since August 2025): nothing to count, just a check that it was looked at.
+      // check: the chip shows only its name and adds nothing to the totals (qty 0).
+      id: 'dailybonus', name: '데일리 보너스', sub: '로그인 보너스 달력', img: 'img/shop-dailybonus.webp',
+      items: [
+        { id: 'dailybonus-check', kind: 'other', qty: 0, name: '확인', check: true, cost: '이번 달 로그인 보너스 달력 확인' }
+      ]
     }
   ];
 

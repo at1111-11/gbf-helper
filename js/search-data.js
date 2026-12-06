@@ -15,7 +15,8 @@
     { id: 'special', ko: '시련', stars: 7, img: R('martial') },
     { id: 'hard', ko: '금주 하렙', stars: 7, img: R('belmervolk-hard') },
     { id: 'lucizero', ko: '고난이도', stars: 9, img: R('lucizero') },
-    { id: 'sandbox', ko: '샌드박스', stars: 0, img: R('sandbox-world') },
+    { id: 'sandbox', ko: '샌드박스', stars: 0, img: R('sandbox-banner') },
+    { id: 'babyl', ko: '바브탑', stars: 0, img: R('babyl') },
     { id: 'event', ko: '고전장', stars: 0, img: R('hell-150') }
   ];
 
@@ -25,6 +26,7 @@
   // blue: 파상 — cut = honor that guarantees it (wiki % of total honor × HP/100); pre '권장' = recommended honor where it is never guaranteed (user's numbers).
   // gold / red: 금상 / 빨상(호스트) that can hold 모래시계(sand) or 히히(hihi). Sand rates for 마리스·마3·육룡 (0.1%) and
   // 시련·슈바하·고난이도 (1%) are the user's numbers (2026-11-26); rate '?' = unknown.
+  // extra.more = further items in the same 파상, e.g. 시에테's 인피니토 크레아레 1% (user's number, 2026-12-07).
   const blue = (cut, item, rate, extra) => Object.assign({ chest: 'blue', cut, item: item || '', rate: rate || '' }, extra);
   const gold = (item, rate) => ({ chest: 'gold', item, rate });
   const host = (item, rate) => ({ chest: 'red', item, rate, who: '호스트' });
@@ -44,7 +46,7 @@
     belmervolk: ODIOUS, nihuyvintae: ODIOUS, narophirmidas: ODIOUS, macutanmacar: ODIOUS, papahlukruva: ODIOUS, zamalvoch: ODIOUS,
     'the-world': [blue('141만', 'sand', '0.6%')],
     mugen: [blue('360만', 'sand', '1.0%')], diaspora: [blue('400만', 'sand', '1.0%')], siegfried: [blue('400만', 'sand', '1.0%')],
-    siete: [blue('400만', 'sand', '1.0%')], cosmos: [blue('400만', 'sand', '1.0%')], agastia: [blue('400만', 'sand', '1.0%')],
+    siete: [blue('400만', 'sand', '1.0%', { more: [['infinito', '1%']] })], cosmos: [blue('400만', 'sand', '1.0%')], agastia: [blue('400만', 'sand', '1.0%')],
     martial: [blue('500만', 'sand', '1.0%')], esoteric: [blue('500만', 'sand', '1.0%')], virtuosic: [blue('500만', 'sand', '1.0%')],
     'belmervolk-hard': [blue('580만', 'sand', '1.0%')], 'nihuyvintae-hard': [blue('564만', 'sand', '1.0%')], 'zamalvoch-hard': [blue('552만', 'sand', '1.0%')],
     subaha: [gold('sand', '1.0%')], lucizero: [gold('sand', '1.0%')], hexachromatic: [gold('sand', '1.0%')], versusia: [gold('sand', '1.0%')]
@@ -108,6 +110,8 @@
     B('gilgamesh-militis', 'sandbox', '길가메시 미레스', 'ギルガメッシュ・ミーレス', 'Gilgamesh Militis'),
     B('morrigna-militis', 'sandbox', '바이브카하 미레스', 'バイヴカハ・ミーレス', 'Morrigna Militis'),
     B('sandbox-world', 'sandbox', '더 월드', 'サンドボックス ザ・ワールド', 'Replicard Sandbox The World'),
+    // バブ・イールの塔 top floor 100-1 (final layer added 2026-10-16); its boss is ワン・トゥルー・キング (kamigame).
+    B('babyl-100', 'babyl', '원 트루 킹', 'バブ塔 100-1', 'Tower of Babyl 100-1'),
     B('gw', 'event', '고전장', '古戦場', 'GW', 'hell-150')
   ];
 
