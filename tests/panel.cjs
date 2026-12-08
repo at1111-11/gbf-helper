@@ -333,7 +333,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
       ['img/item-crystal.webp', 'img/item-crystal.webp', 'img/item-stellar.jpg', 'img/item-stellar.jpg']);
     assert.deepEqual(await page.locator('.gc-card-head').allInnerTexts(), ['보유 연차', '획득 확률']);
     // banners from the fewest 보정석 up, 10연 티켓 (서프라이즈, shown as 보정석 3,000) always last
-    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['90엔 단챠', '월초 플래티넘', '프리미엄 프라이데이', '신멸전', '십천중전기', '시나복각', '사상강림', '시나리오', '고전장', '10연티켓']); // first three added 2026-12-09
+    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['단챠', '월초 플래티넘', '프리미엄 프라이데이', '신멸전', '십천중전기', '시나복각', '사상강림', '시나리오', '고전장', '10연티켓']); // first three added 2026-12-09
     assert.deepEqual(await page.locator('.gc-ev-amt').allInnerTexts(), ['300', '500', '600', '750', '1,250', '2,300', '3,900', '5,100', '16,600', '3,000']);
     assert.ok(await page.locator('.gc-ev-amt img').evaluateAll(i => i.every(x => x.getAttribute('src') === 'img/item-crystal.webp')), 'every amount has the 보정석 icon');
     assert.deepEqual(await page.locator('.gc-ev-more').allInnerTexts(), Array(10).fill('+1'));
