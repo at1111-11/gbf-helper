@@ -262,11 +262,25 @@
   // g = { crystals, singles, tens, events: { id: count } }.
   function gachaDraws(g, events, perDraw) {
     const whole = v => Math.max(0, Math.floor(Number(v) || 0));
-    const eventCrystals = events.reduce((sum, e) => sum + e.crystals * whole((g.events || {})[e.id]), 0);
+    const times = e => whole((g.events || {})[e.id]);
+    const eventCrystals = events.reduce((sum, e) => sum + (e.crystals || 0) * times(e), 0);
+    const eventTickets = events.reduce((sum, e) => sum + (e.draws || 0) * times(e), 0);
     const crystals = whole(g.crystals) + eventCrystals;
     const fromCrystals = Math.floor(crystals / perDraw);
-    const tickets = whole(g.singles) + whole(g.tens) * 10;
-    return { eventCrystals, crystals, fromCrystals, leftover: crystals % perDraw, tickets, total: fromCrystals + tickets };
+    const tickets = whole(g.singles) + whole(g.tens) * 10 + eventTickets;
+    return { eventCrystals, eventTickets, crystals, fromCrystals, leftover: crystals % perDraw, tickets, total: fromCrystals + tickets };
+  }
+
+  // Chance of getting the item at least k times in n draws at ratePct % each (binomial). Terms are built one
+  // from the last so huge n just underflows the small terms to 0 (the answer is then 1, as it should be).
+  function gachaAtLeast(ratePct, draws, k) {
+    const p = Number(ratePct) / 100, n = Math.max(0, Math.floor(Number(draws) || 0));
+    if (k <= 0) return 1;
+    if (!(p > 0) || n < k) return 0;
+    if (p >= 1) return 1;
+    let term = Math.exp(n * Math.log1p(-p)), below = term;
+    for (let i = 1; i < k; i++) { term *= (n - i + 1) / i * p / (1 - p); below += term; }
+    return Math.min(1, Math.max(0, 1 - below));
   }
 
   // Chance (0~1) of getting the wanted one at least once in n draws at rate% each.
@@ -286,7 +300,7 @@
   }
 
   const core = {
-    gachaDraws, gachaChance, drawsForChance,
+    gachaDraws, gachaChance, gachaAtLeast, drawsForChance,
     TOTAL_CAP, periodKey, nextReset, weekKey, nextWeeklyReset, normalizeWeekly, applyWeeklyReset, jstParts, formatLeft, emptyMonthly, normalizeMonthly,
     applyMonthlyReset, resolveGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, remaining, calcDrop, runsForChance, round4, findOption
   };

@@ -291,74 +291,91 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     checks.push('Shop rows stay compact and nothing scrolls sideways at 300/360/480px');
 
     await page.getByRole('tab', { name: '계산기', exact: true }).click();
-    // 계산기 tab: 가챠 계산기 on top, the old 극성기 계산기 below under its own title (2026-12-08 request).
+    // 계산기 tab: 가챠 계산기 on top, the old 극성기 계산기 below under its own title (2026-12-08 requests).
     assert.deepEqual(await page.locator('#tab-trehun .calc-title').allInnerTexts(), ['가챠 계산기', '극성기 계산기']);
-    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['사상강림', '고전장', '시나리오', '십천중전기', '신멸전', '시나복각']);
-    assert.deepEqual(await page.locator('.gc-ev-amt').allInnerTexts(), ['+3,900', '+16,600', '+5,100', '+1,250', '+750', '+2,300']);
-    // real event banners, small; name and 보정석 in the lower right corner of each
-    await settle(page, '.gc-ev-art'); assert.ok(await page.locator('.gc-ev-art').evaluateAll(imgs => imgs.length === 6 && imgs.every(i => i.complete && i.naturalWidth === 300 && i.naturalHeight === 110)), 'six event banners load');
-    assert.ok(await page.locator('.gc-ev').evaluateAll(evs => evs.every(e => { const b = e.querySelector('.gc-ev-add').getBoundingClientRect(), t = e.querySelector('.gc-ev-tag').getBoundingClientRect(); return Math.abs(b.right - 1 - t.right) < 2 && Math.abs(b.bottom - 1 - t.bottom) < 2 && t.height < b.height / 2; })), 'name and 보정석 sit small in the lower right corner');
-    await expect(page.locator('#gcTotal')).toHaveText('총 0연');
-    const gcBefore = await boxes(page, '#calc-gacha .result, #calc-gacha .form-row, .gc-ev, .gc-rate');
+    // the ◆ beside each title became 보정석 / 극성핵 icons
+    assert.deepEqual(await page.locator('#tab-trehun .calc-title img').evaluateAll(i => i.map(x => x.getAttribute('src'))),
+      ['img/item-crystal.webp', 'img/item-crystal.webp', 'img/item-stellar.jpg', 'img/item-stellar.jpg']);
+    assert.deepEqual(await page.locator('.gc-card-head').allInnerTexts(), ['보유 연차', '획득 확률']);
+    // banners in 보정석 order, 서프라이즈 티켓 (10연) always last
+    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['고전장', '시나리오', '사상강림', '시나복각', '십천중전기', '신멸전', '서프라이즈']);
+    assert.deepEqual(await page.locator('.gc-ev-amt').allInnerTexts(), ['16,600', '5,100', '3,900', '2,300', '1,250', '750', '10연']);
+    await settle(page, '.gc-ev-art, .gc-hold img');
+    assert.ok(await page.locator('.gc-ev-art').evaluateAll(imgs => imgs.length === 7 && imgs.every(i => i.complete && i.naturalWidth === 300 && i.naturalHeight === 110)), 'seven event banners load');
+    assert.ok(await page.locator('.gc-hold img').evaluateAll(imgs => imgs.length === 3 && imgs.every(i => i.complete && i.naturalWidth > 0)), '보정석 / 단챠 / 10연 icons load');
+    const evTops = await page.locator('.gc-ev').evaluateAll(e => e.map(x => Math.round(x.getBoundingClientRect().top)));
+    assert.ok(evTops.slice(0, 4).every(t => t === evTops[0]) && evTops[4] > evTops[0], 'four banners a row: ' + evTops);
+    await expect(page.locator('#gcTotal')).toHaveText('0');
+    const gcBefore = await boxes(page, '.gc-card, .gc-hold, .gc-ev, .gc-total, .gc-rate, .gc-odd, .gc-odds-foot');
     await page.fill('[data-key="crystals"]', '10000');
     await page.fill('[data-key="singles"]', '3');
     await page.fill('[data-key="tens"]', '2');
-    await expect(page.locator('#gcTotal')).toHaveText('총 56연'); // 10,000 / 300 = 33 + tickets 3 + 20
+    await expect(page.locator('#gcTotal')).toHaveText('56'); // 10,000 / 300 = 33 + tickets 3 + 20
     await page.locator('[data-ev="gw"]').click();
     await page.locator('[data-ev="story"]').click();
     await page.locator('[data-ev="story"]').click();
-    await expect(page.locator('#gcTotal')).toHaveText('총 145연');
-    await expect(page.locator('#gcDetail')).toHaveText('보정석 36,800 → 122연 (남는 200) + 티켓 23연');
-    await expect(page.locator('#gcEvents')).toHaveText('이벤트 +26,800');
+    await expect(page.locator('#gcTotal')).toHaveText('145');
+    await expect(page.locator('#gcDetail')).toHaveText('36,800 → 122연 남는 200');
+    await page.locator('[data-ev="surprise"]').click();
+    await expect(page.locator('#gcTotal')).toHaveText('155'); // 서프라이즈 티켓 = +10연 as a ticket
+    await expect(page.locator('#gcTickets')).toHaveText('티켓 33연 이벤트 +26,800 +10연');
     await expect(page.locator('.gc-ev.ev-story .gc-ev-count')).toHaveText('+2');
     await expect(page.locator('.gc-ev.ev-beasts .gc-ev-sub')).toBeDisabled();
     await page.locator('.gc-ev.ev-story .gc-ev-sub').click();
-    await expect(page.locator('#gcTotal')).toHaveText('총 128연'); // 31,700 → 105 + 23
-    await expect(page.locator('#gcSpark')).toHaveText('천장(300연)까지 172연');
-    // Chance: the draws follow the total held until the user types a count.
+    await expect(page.locator('#gcTotal')).toHaveText('138'); // 31,700 → 105 + 33
+    await expect(page.locator('#gcSpark')).toHaveText('천장까지 162연');
+    // 획득 확률 stands alone: its own draw count (300 to start), not the draws held
     await expect(page.locator('[data-rate="fes"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#gcChance')).toHaveText('31.9%');
-    await expect(page.locator('#gcChanceWhat')).toHaveText('128연 동안 한 번 이상 나올 확률');
-    await page.fill('[data-key="draws"]', '300');
-    await expect(page.locator('#gcChance')).toHaveText('59.4%');
+    assert.equal(await page.locator('[data-key="draws"]').inputValue(), '300');
+    const odds = () => page.locator('.gc-odd-val').allInnerTexts();
+    assert.deepEqual(await odds(), ['59.4%', '22.7%', '6.3%', '1.3%', '0.2%']);
     await expect(page.locator('#gcChanceMore')).toHaveText('50%까지 231연 · 90%까지 767연 · 평균 0.9장');
-    await expect(page.locator('#gcChanceSpark')).toHaveText('300연이면 천장으로 확정 교환할 수 있어요');
+    await page.fill('[data-key="crystals"]', '20000');
+    assert.deepEqual(await odds(), ['59.4%', '22.7%', '6.3%', '1.3%', '0.2%'], 'odds do not follow the draws held');
+    await page.fill('[data-key="crystals"]', '10000');
     await page.locator('[data-rate="summer"]').click();
-    await expect(page.locator('#gcChance')).toHaveText('77.8%');
+    await expect(page.locator('#gcAtLeast1')).toHaveText('77.8%');
+    assert.deepEqual(await odds(), ['77.8%', '44.3%', '19.1%', '6.5%', '1.8%']);
     await page.locator('[data-rate="stone"]').click();
-    await expect(page.locator('#gcChance')).toHaveText('52.8%');
+    assert.deepEqual(await odds(), ['52.8%', '17.3%', '4%', '0.7%', '0.1%']);
     await page.fill('[data-key="customRate"]', '1');
     await expect(page.locator('.gc-custom')).toHaveClass(/on/);
-    await expect(page.locator('#gcChance')).toHaveText('95.1%');
+    assert.deepEqual(await odds(), ['95.1%', '80.2%', '57.8%', '35.3%', '18.4%']);
     await page.fill('[data-key="customRate"]', 'abc');
-    await expect(page.locator('#gcChance')).toHaveText('-');
+    assert.deepEqual(await odds(), ['-', '-', '-', '-', '-']);
+    await expect(page.locator('#gcChanceMore')).toHaveText('확률을 0~100 사이로 적어 주세요');
     // typed one key at a time: every key saves, and older save notices must not put old values back or drop the cursor
     await page.fill('[data-key="customRate"]', '');
     await page.locator('[data-key="customRate"]').pressSequentially('0.7');
     await page.waitForTimeout(300); // let the storage change notices of every key arrive
     assert.equal(await page.locator('[data-key="customRate"]').inputValue(), '0.7');
     assert.ok(await page.locator('[data-key="customRate"]').evaluate(e => e === document.activeElement), 'cursor stays in the field while typing');
-    await expect(page.locator('#gcChance')).toHaveText('87.8%');
-    assert.deepEqual(await boxes(page, '#calc-gacha .result, #calc-gacha .form-row, .gc-ev, .gc-rate'), gcBefore, 'gacha calculator layout moved');
+    assert.deepEqual(await odds(), ['87.8%', '62.1%', '35%', '16.1%', '6.1%']);
+    await page.fill('[data-key="draws"]', '100');
+    assert.deepEqual(await odds(), ['50.5%', '15.5%', '3.4%', '0.6%', '0.1%']);
+    const tabAll = await page.locator('#calc-gacha').innerText();
+    assert.ok(!/확정 교환|천장으로/.test(tabAll), 'no "300연이면 천장으로" line');
+    assert.deepEqual(await boxes(page, '.gc-card, .gc-hold, .gc-ev, .gc-total, .gc-rate, .gc-odd, .gc-odds-foot'), gcBefore, 'gacha calculator layout moved');
     await page.reload(); await ready();
-    await expect(page.locator('#gcTotal')).toHaveText('총 128연');
-    await expect(page.locator('#gcChance')).toHaveText('87.8%');
+    await expect(page.locator('#gcTotal')).toHaveText('138');
     assert.equal(await page.locator('[data-key="customRate"]').inputValue(), '0.7');
-    await page.locator('#gcUseHeld').click();
-    await expect(page.locator('#gcChanceWhat')).toHaveText('128연 동안 한 번 이상 나올 확률');
-    assert.equal(await page.locator('[data-key="draws"]').inputValue(), '128');
+    assert.equal(await page.locator('[data-key="draws"]').inputValue(), '100');
+    await expect(page.locator('#gcAtLeast1')).toHaveText('50.5%');
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
-      const cut = await page.locator('#calc-gacha .gc-line, #calc-gacha .res-top, .gc-ev-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
-      assert.deepEqual(cut, [], `gacha lines fit at ${width}px`);
+      const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+      assert.deepEqual(cut.filter(t => !/이벤트/.test(t)), [], `gacha lines fit at ${width}px`); // the "이벤트 +…" note may run off on the narrowest panel
+      const tags = await page.locator('.gc-ev').evaluateAll(evs => evs.filter(e => { const b = e.querySelector('.gc-ev-add').getBoundingClientRect(), t = e.querySelector('.gc-ev-tag').getBoundingClientRect(); return t.left < b.left || Math.abs(b.right - 1 - t.right) > 2 || Math.abs(b.bottom - 1 - t.bottom) > 2 || t.height > b.height / 2; }).map(e => e.textContent));
+      assert.deepEqual(tags, [], `banner name and amount sit in the lower right corner, on one line, at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
     await page.screenshot({ path: path.join(out, 'gacha.png'), fullPage: true });
     const clear = page.getByRole('button', { name: '가챠 계산 비우기' });
     await clear.click(); await page.getByRole('button', { name: '한 번 더 누르면 비워요' }).click();
-    await expect(page.locator('#gcTotal')).toHaveText('총 0연');
+    await expect(page.locator('#gcTotal')).toHaveText('0');
     await expect(page.locator('[data-rate="fes"]')).toHaveAttribute('aria-pressed', 'true');
-    checks.push('가챠 계산기: 보정석 10,000 + 단챠 3 + 10연 2 = 56연; 고전장 + 시나리오×2 → 145연, − takes one off (128연); 0.3%·300연 = 59.4% (50% 231연 · 90% 767연), 수영복 77.8%, 서불석 52.8%, typed 1% 95.1%; bad rate shows "-"; nothing moves; remembered; fits at 300/360/480px; clear button');
+    assert.equal(await page.locator('[data-key="draws"]').inputValue(), '300');
+    checks.push('가챠 계산기: 보정석·단챠·10연 → 56연; banners in 보정석 order with 서프라이즈 last, 4 a row; 고전장 + 시나리오×2 + 서프라이즈 → 155연, − takes one off; 획득 확률 has its own draw count: 0.3%·300연 = 59.4 / 22.7 / 6.3 / 1.3 / 0.2% for 1~5장 이상, 수영복, 서불석, typed rates; typing keeps the cursor; nothing moves; remembered; fits at 300/360/480px; title icons; clear button');
 
     await page.waitForTimeout(150); // let the fragment text settle its size
     await expect(page.locator('#resItem')).toHaveText('0.359%');

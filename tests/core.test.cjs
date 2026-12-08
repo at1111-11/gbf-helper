@@ -236,11 +236,14 @@ test('status icons are the full-size 64px wiki originals, saved lossless (lossy 
 
 test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at least one in n draws', () => {
   const r = C.gachaDraws({ crystals: 10000, singles: 3, tens: 2, events: { gw: 1, story: 2 } }, D.GACHA_EVENTS, D.GACHA.crystalsPerDraw);
-  assert.deepEqual(r, { eventCrystals: 26800, crystals: 36800, fromCrystals: 122, leftover: 200, tickets: 23, total: 145 });
+  assert.deepEqual(r, { eventCrystals: 26800, eventTickets: 0, crystals: 36800, fromCrystals: 122, leftover: 200, tickets: 23, total: 145 });
+  // 서프라이즈 티켓 adds a 10연 ticket
+  assert.equal(C.gachaDraws({ events: { surprise: 2 } }, D.GACHA_EVENTS, 300).total, 20);
   assert.equal(C.gachaDraws({}, D.GACHA_EVENTS, 300).total, 0);
   assert.equal(C.gachaDraws({ crystals: -5, singles: 'x', events: { nope: 3 } }, D.GACHA_EVENTS, 300).total, 0);
-  assert.deepEqual(D.GACHA_EVENTS.map(e => [e.name, e.crystals]),
-    [['사상강림', 3900], ['고전장', 16600], ['시나리오', 5100], ['십천중전기', 1250], ['신멸전', 750], ['시나복각', 2300]]);
+  // most 보정석 first, 서프라이즈 last (2026-12-08 request)
+  assert.deepEqual(D.GACHA_EVENTS.map(e => [e.name, e.crystals || e.draws + '연']),
+    [['고전장', 16600], ['시나리오', 5100], ['사상강림', 3900], ['시나복각', 2300], ['십천중전기', 1250], ['신멸전', 750], ['서프라이즈', '10연']]);
   assert.deepEqual(D.GACHA_RATES.map(r => r.rate), [0.3, 0.5, 0.25]);
   assert.ok(Math.abs(C.gachaChance(0.3, 300) - 0.59398) < 1e-4);
   assert.ok(Math.abs(C.gachaChance(0.5, 300) - 0.77771) < 1e-4);
@@ -249,4 +252,12 @@ test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at l
   assert.equal(C.drawsForChance(0.3, 0.5), 231);
   assert.equal(C.drawsForChance(0.3, 0.9), 767);
   assert.ok(C.gachaChance(0.3, 231) >= 0.5 && C.gachaChance(0.3, 230) < 0.5);
+  // at least k copies (binomial), checked against a plain sum
+  const plain = (p, n, k) => { let below = 0; for (let i = 0; i < k; i++) { let c = 1; for (let j = 0; j < i; j++) c = c * (n - j) / (j + 1); below += c * p ** i * (1 - p) ** (n - i); } return 1 - below; };
+  for (const [rate, n] of [[0.3, 300], [0.5, 120], [0.25, 1000], [3, 50]]) for (const k of [1, 2, 3, 4, 5]) assert.ok(Math.abs(C.gachaAtLeast(rate, n, k) - plain(rate / 100, n, k)) < 1e-9, rate + '% ' + n + ' ' + k);
+  assert.ok(Math.abs(C.gachaAtLeast(0.3, 300, 1) - C.gachaChance(0.3, 300)) < 1e-12);
+  assert.equal(C.gachaAtLeast(0.3, 2, 3), 0);
+  assert.equal(C.gachaAtLeast(0.3, 9999999, 5), 1);
+  assert.equal(C.gachaAtLeast(100, 3, 3), 1);
+  assert.equal(C.gachaAtLeast(0, 300, 1), 0);
 });

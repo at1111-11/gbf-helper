@@ -180,14 +180,17 @@
   };
   // 가챠 계산기 (2026-12-07 request). One draw = 300 보정석, a 10연 ticket = 10 draws, 천장 (spark) = 300 draws.
   // GACHA_EVENTS: 보정석 each event gives, as the user gave them; pressing a banner adds one more of that event.
+  // Order: most 보정석 first, 서프라이즈 티켓 always last (2026-12-08 request). 서프라이즈 티켓 is a 10연 ticket
+  // (worth 3,000 보정석), so it adds 10 draws as tickets rather than 보정석.
   const GACHA = { crystalsPerDraw: 300, spark: 300 };
   const GACHA_EVENTS = [
-    { id: 'beasts', name: '사상강림', crystals: 3900 },
     { id: 'gw', name: '고전장', crystals: 16600 },
     { id: 'story', name: '시나리오', crystals: 5100 },
+    { id: 'beasts', name: '사상강림', crystals: 3900 },
+    { id: 'rerun', name: '시나복각', crystals: 2300 },
     { id: 'eternals', name: '십천중전기', crystals: 1250 },
     { id: 'shinmetsu', name: '신멸전', crystals: 750 },
-    { id: 'rerun', name: '시나복각', crystals: 2300 }
+    { id: 'surprise', name: '서프라이즈', draws: 10, worth: 3000 }
   ];
   // Rate presets for one wanted character (%), plus a box for any other rate.
   const GACHA_RATES = [

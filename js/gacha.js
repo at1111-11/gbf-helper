@@ -1,5 +1,7 @@
-// 가챠 계산기 (top of the 계산기 tab): what the user holds as draws, events they expect added on top,
-// and the chance to get one wanted character in that many draws.
+// 가챠 계산기 (top of the 계산기 tab), two cards:
+// 1) 보유 연차: 보정석 and tickets held plus events still to come (real event banners, 4 a row) become draws.
+// 2) 획득 확률: its own draw count (not tied to card 1, 2026-12-08 request) and rate; the chance to get the
+//    wanted one at least 1, 2, 3, 4, 5 times.
 (function (root) {
   const { h, num, confirmButton } = root.GBF_UI;
   const D = root.GBF_DATA;
@@ -7,20 +9,21 @@
   let app = null;
   let syncs = [];
 
-  // draws: null = follow the total held; a number = the user's own count.
-  const DEFAULTS = { crystals: 0, singles: 0, tens: 0, events: {}, rate: 'fes', customRate: '', draws: null };
+  const DEFAULTS = { crystals: 0, singles: 0, tens: 0, events: {}, rate: 'fes', customRate: '', draws: 300 };
   const MAX = 9999999;
+  const KS = [1, 2, 3, 4, 5]; // "n장 이상" rows; a fixed count so nothing moves when numbers change
+  const whole = v => Math.max(0, Math.min(MAX, Math.floor(Number(v) || 0)));
 
   function normalize(g) {
     const out = Object.assign({}, DEFAULTS, g || {});
-    const whole = v => Math.max(0, Math.min(MAX, Math.floor(Number(v) || 0)));
     for (const k of ['crystals', 'singles', 'tens']) out[k] = whole(out[k]);
     const events = {};
     for (const e of D.GACHA_EVENTS) { const n = Math.min(99, whole((out.events || {})[e.id])); if (n) events[e.id] = n; }
     out.events = events;
     if (out.rate !== 'custom' && !D.GACHA_RATES.some(r => r.id === out.rate)) out.rate = DEFAULTS.rate;
     out.customRate = String(out.customRate || '').slice(0, 8);
-    out.draws = out.draws === null || out.draws === undefined || out.draws === '' ? null : whole(out.draws);
+    // 1.21.0 kept null here for "follow the draws held"; the draw count now stands alone.
+    out.draws = out.draws === null || out.draws === undefined ? DEFAULTS.draws : whole(out.draws);
     return out;
   }
 
@@ -34,41 +37,45 @@
     const v = Number(String(g().customRate).replace(',', '.'));
     return v > 0 && v <= 100 ? v : null;
   }
-  function draws() { return g().draws === null ? held().total : g().draws; }
 
-  // Whole-number field; an empty field counts as 0. Typing never rebuilds the field, so focus stays.
-  function numberField(key, label, unit, onInput) {
+  function pct(c) {
+    if (c >= 1) return '100%';
+    if (c >= 0.9995) return '99.9%+';
+    if (c > 0 && c < 0.0005) return '0.1% 미만';
+    return `${num(c * 100, 1)}%`;
+  }
+
+  // Whole-number field; an empty field counts as 0. Typing never rebuilds the field, so the cursor stays.
+  function numberField(key, label) {
     const input = h('input', {
-      class: 'in gc-num', type: 'number', min: 0, max: MAX, step: 1, inputmode: 'numeric', placeholder: '0',
+      class: 'gc-num', type: 'number', min: 0, max: MAX, step: 1, inputmode: 'numeric', placeholder: '0',
       'aria-label': label, dataset: { key }
     });
-    input.addEventListener('input', () => onInput(input.value));
-    syncs.push(() => {
-      if (document.activeElement === input) return;
-      const v = key === 'draws' ? draws() : g()[key];
-      input.value = v ? String(v) : '';
-    });
-    return h('label', { class: 'gc-field' }, input, unit ? h('span', { class: 'gc-unit', text: unit }) : null);
+    input.addEventListener('input', () => { g()[key] = whole(input.value); changed(); });
+    syncs.push(() => { if (document.activeElement !== input) input.value = g()[key] ? String(g()[key]) : ''; });
+    return input;
   }
 
-  function setWhole(key) {
-    return value => { g()[key] = Math.max(0, Math.min(MAX, Math.floor(Number(value) || 0))); changed(); };
+  // One held item: icon, name, number box.
+  function holdTile(key, label, icon, unit) {
+    return h('label', { class: 'gc-hold' },
+      h('span', { class: 'gc-hold-name' }, h('img', { src: icon, alt: '' }), label),
+      h('span', { class: 'gc-hold-in' }, numberField(key, label), h('span', { class: 'gc-unit', text: unit })));
   }
 
-  function row(label, ...controls) {
-    return h('div', { class: 'form-row gc-row' }, h('span', { class: 'form-label', text: label }), h('div', { class: 'form-ctrl' }, controls));
-  }
-
-  // Event banner (the real event banner, small): pressing adds one more of that event (badge "+n"); the small − takes one off.
-  // The event name and its 보정석 sit small in the lower right corner (2026-12-08 request).
+  // Event banner (the real banner, small): pressing adds one more of that event (badge "+n"), − takes one off.
+  // Name and amount sit small in the lower right corner.
   function eventBanner(e) {
     const badge = h('span', { class: 'gc-ev-count', 'aria-hidden': 'true' });
+    const amount = e.draws
+      ? h('span', { class: 'gc-ev-amt' }, h('img', { src: 'img/gacha/ticket-10.webp', alt: '' }), `${e.draws}연`)
+      : h('span', { class: 'gc-ev-amt' }, h('img', { src: 'img/item-crystal.webp', alt: '' }), num(e.crystals, 0));
+    const what = e.draws ? `${e.draws}연 (보정석 ${num(e.worth, 0)}개 상당)` : `보정석 ${num(e.crystals, 0)}개`;
     const add = h('button', {
-      type: 'button', class: 'gc-ev-add', dataset: { ev: e.id },
+      type: 'button', class: 'gc-ev-add', dataset: { ev: e.id }, title: `${e.name} ${what}`,
       onclick: () => { g().events[e.id] = Math.min(99, (g().events[e.id] || 0) + 1); changed(); }
     }, h('img', { class: 'gc-ev-art', src: `img/gacha/${e.id}.webp`, alt: '' }),
-      h('span', { class: 'gc-ev-tag' }, h('span', { class: 'gc-ev-name', text: e.name }),
-        h('span', { class: 'gc-ev-amt' }, h('img', { src: 'img/item-crystal.webp', alt: '' }), `+${num(e.crystals, 0)}`)), badge);
+      h('span', { class: 'gc-ev-tag' }, h('span', { class: 'gc-ev-name', text: e.name }), amount), badge);
     const sub = h('button', {
       type: 'button', class: 'gc-ev-sub', text: '−', 'aria-label': `${e.name} 하나 빼기`,
       onclick: () => { const n = (g().events[e.id] || 0) - 1; if (n > 0) g().events[e.id] = n; else delete g().events[e.id]; changed(); }
@@ -78,103 +85,109 @@
       const n = g().events[e.id] || 0;
       box.classList.toggle('on', n > 0);
       badge.textContent = n ? `+${n}` : '';
-      add.setAttribute('aria-label', `${e.name} 보정석 ${num(e.crystals, 0)}개 더하기${n ? ` (지금 ${n}번)` : ''}`);
+      add.setAttribute('aria-label', `${e.name} ${what} 더하기${n ? ` (지금 ${n}번)` : ''}`);
       sub.disabled = !n;
     });
     return box;
   }
 
-  function heldResult() {
-    const big = h('b', { class: 'gc-big', id: 'gcTotal' });
-    const detail = h('div', { class: 'gc-line', id: 'gcDetail' });
-    const bar = h('span', { class: 'mult-bar' });
-    const barText = h('span', { class: 'mult-text', id: 'gcSpark' });
+  // Total plaque: big draw count on the left, where it comes from on the right, 천장 bar below.
+  function heldTotal() {
+    const big = h('b', { class: 'gc-total-num', id: 'gcTotal' });
+    const line1 = h('span', { class: 'gc-total-line', id: 'gcDetail' });
+    const line2 = h('span', { class: 'gc-total-line', id: 'gcTickets' });
+    const bar = h('span', { class: 'gc-spark-fill' });
+    const barText = h('span', { class: 'gc-spark-text', id: 'gcSpark' });
     syncs.push(() => {
       const r = held();
-      big.textContent = `총 ${num(r.total, 0)}연`;
-      detail.replaceChildren(
-        `보정석 ${num(r.crystals, 0)} → ${num(r.fromCrystals, 0)}연`,
-        r.leftover ? h('span', { class: 'gc-dim', text: ` (남는 ${num(r.leftover, 0)})` }) : null,
-        ` + 티켓 ${num(r.tickets, 0)}연`);
+      big.textContent = num(r.total, 0);
+      line1.replaceChildren(h('img', { src: 'img/item-crystal.webp', alt: '' }), `${num(r.crystals, 0)} → ${num(r.fromCrystals, 0)}연`,
+        r.leftover ? h('small', { text: ` 남는 ${num(r.leftover, 0)}` }) : null);
+      const extra = [r.eventCrystals ? `+${num(r.eventCrystals, 0)}` : '', r.eventTickets ? `+${r.eventTickets}연` : ''].filter(Boolean).join(' ');
+      line2.replaceChildren(h('img', { src: 'img/gacha/ticket-1.webp', alt: '' }), `티켓 ${num(r.tickets, 0)}연`,
+        extra ? h('small', { text: ` 이벤트 ${extra}` }) : null);
       const sparks = Math.floor(r.total / D.GACHA.spark), rest = r.total % D.GACHA.spark;
-      bar.style.width = `${Math.min(100, r.total / D.GACHA.spark * 100)}%`;
-      barText.textContent = sparks ? `천장 ${sparks}번${rest ? ` + ${num(rest, 0)}연` : ''}` : `천장(300연)까지 ${num(D.GACHA.spark - r.total, 0)}연`;
-      barText.parentElement.classList.toggle('capped', sparks > 0);
+      bar.style.width = `${sparks ? 100 : rest / D.GACHA.spark * 100}%`;
+      bar.parentElement.classList.toggle('full', sparks > 0);
+      barText.textContent = sparks ? `천장 ${sparks}번${rest ? ` + ${num(rest, 0)}연` : ''}` : `천장까지 ${num(D.GACHA.spark - rest, 0)}연`;
     });
-    return h('div', { class: 'result gc-result', 'aria-live': 'polite' },
-      h('div', { class: 'res-top' }, big, h('span', { class: 'res-rate', id: 'gcEvents' })),
-      detail, h('div', { class: 'res-mult' }, bar, barText));
+    return h('div', { class: 'gc-total', 'aria-live': 'polite' },
+      h('div', { class: 'gc-total-main' }, h('span', { class: 'gc-total-label', text: '총' }), big, h('span', { class: 'gc-total-unit', text: '연' })),
+      h('div', { class: 'gc-total-lines' }, line1, line2),
+      h('div', { class: 'gc-spark' }, bar, barText));
   }
 
-  function rateChips() {
-    const chips = D.GACHA_RATES.map(r => {
-      const b = h('button', { type: 'button', class: 'sr-chip gc-rate', dataset: { rate: r.id }, onclick: () => { g().rate = r.id; changed(); } },
-        h('span', { text: r.label }), h('b', { text: ` ${num(r.rate)}%` }));
+  // Rate picker: four equal cells (three presets and a typed rate), name above, rate below.
+  function rateCells() {
+    const cells = D.GACHA_RATES.map(r => {
+      const b = h('button', { type: 'button', class: 'gc-rate', dataset: { rate: r.id }, onclick: () => { g().rate = r.id; changed(); } },
+        h('span', { class: 'gc-rate-name', text: r.label.replace(' 픽업', '') }), h('b', { class: 'gc-rate-val', text: `${num(r.rate)}%` }));
       syncs.push(() => { const on = g().rate === r.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       return b;
     });
     const custom = h('input', {
-      class: 'gc-custom-in', type: 'text', inputmode: 'decimal', maxlength: 8, placeholder: '직접', 'aria-label': '확률 직접 입력 (%)', dataset: { key: 'customRate' }
+      class: 'gc-custom-in', type: 'text', inputmode: 'decimal', maxlength: 8, placeholder: '0.0', 'aria-label': '확률 직접 입력 (%)', dataset: { key: 'customRate' }
     });
     custom.addEventListener('focus', () => { if (g().rate !== 'custom') { g().rate = 'custom'; changed(); } });
     custom.addEventListener('input', () => { g().customRate = custom.value.trim(); g().rate = 'custom'; changed(); });
-    const wrap = h('label', { class: 'sr-chip gc-rate gc-custom', dataset: { rate: 'custom' } }, custom, h('b', { text: '%' }));
+    const wrap = h('label', { class: 'gc-rate gc-custom', dataset: { rate: 'custom' } },
+      h('span', { class: 'gc-rate-name', text: '직접' }), h('span', { class: 'gc-rate-val' }, custom, '%'));
     syncs.push(() => {
       const on = g().rate === 'custom';
       wrap.classList.toggle('on', on);
       wrap.classList.toggle('bad', on && rate() === null && g().customRate !== '');
       if (document.activeElement !== custom) custom.value = g().customRate;
     });
-    return h('div', { class: 'gc-rates' }, chips, wrap);
+    return h('div', { class: 'gc-rates', role: 'group', 'aria-label': '확률' }, cells, wrap);
   }
 
-  function chanceResult() {
-    const big = h('b', { class: 'gc-big', id: 'gcChance' });
-    const what = h('span', { class: 'res-rate', id: 'gcChanceWhat' });
-    const more = h('div', { class: 'gc-line', id: 'gcChanceMore' });
-    const spark = h('div', { class: 'gc-line gc-spark', id: 'gcChanceSpark' });
-    syncs.push(() => {
-      const p = rate(), n = draws();
-      if (p === null) {
-        big.textContent = '-';
-        what.textContent = '확률을 0~100 사이로 적어 주세요';
-        more.textContent = '';
-        spark.textContent = '';
-        return;
-      }
-      const c = C.gachaChance(p, n);
-      big.textContent = c >= 0.9995 && c < 1 ? '99.9%↑' : `${num(c * 100, c < 0.01 ? 2 : 1)}%`;
-      what.textContent = `${num(n, 0)}연 동안 한 번 이상 나올 확률`;
-      const n50 = C.drawsForChance(p, 0.5), n90 = C.drawsForChance(p, 0.9);
-      more.textContent = `50%까지 ${num(n50, 0)}연 · 90%까지 ${num(n90, 0)}연 · 평균 ${num(n * p / 100, 2)}장`;
-      spark.textContent = n >= D.GACHA.spark ? `${num(n, 0)}연이면 천장으로 확정 교환할 수 있어요` : `천장(300연)까지 ${num(D.GACHA.spark - n, 0)}연 남음`;
-      spark.classList.toggle('ok', n >= D.GACHA.spark);
+  // "n장 이상" rows: label, bar, percent.
+  function oddsList() {
+    const rows = KS.map(k => {
+      const fill = h('span', { class: 'gc-odd-fill' });
+      const val = h('b', { class: 'gc-odd-val', id: `gcAtLeast${k}` });
+      syncs.push(() => {
+        const p = rate();
+        const c = p === null ? 0 : C.gachaAtLeast(p, g().draws, k);
+        fill.style.width = `${c * 100}%`;
+        val.textContent = p === null ? '-' : pct(c);
+      });
+      return h('div', { class: 'gc-odd' + (k === 1 ? ' first' : '') },
+        h('span', { class: 'gc-odd-k', text: `${k}장 이상` }), h('span', { class: 'gc-odd-bar' }, fill), val);
     });
-    return h('div', { class: 'result gc-result', 'aria-live': 'polite' }, h('div', { class: 'res-top' }, big, what), more, spark);
+    const foot = h('div', { class: 'gc-odds-foot', id: 'gcChanceMore' });
+    syncs.push(() => {
+      const p = rate();
+      foot.classList.toggle('bad', p === null);
+      foot.textContent = p === null ? '확률을 0~100 사이로 적어 주세요'
+        : `50%까지 ${num(C.drawsForChance(p, 0.5), 0)}연 · 90%까지 ${num(C.drawsForChance(p, 0.9), 0)}연 · 평균 ${num(g().draws * p / 100, 2)}장`;
+    });
+    return h('div', { class: 'gc-odds', 'aria-live': 'polite' }, rows, foot);
+  }
+
+  function card(title, ...kids) {
+    return h('section', { class: 'gc-card' }, h('h3', { class: 'gc-card-head' }, h('span', { text: title })), kids);
   }
 
   function render() {
     const host = document.getElementById('calc-gacha');
     if (!host || !app) return;
     syncs = [];
-    const useHeld = h('button', { type: 'button', class: 'btn tiny', id: 'gcUseHeld', onclick: () => { g().draws = null; changed(); } });
-    syncs.push(() => { useHeld.textContent = `보유 연차 (${num(held().total, 0)})`; useHeld.classList.toggle('primary', g().draws === null); });
-    const eventsSum = () => document.getElementById('gcEvents');
-    syncs.push(() => { const el = eventsSum(); if (el) el.textContent = held().eventCrystals ? `이벤트 +${num(held().eventCrystals, 0)}` : ''; });
     host.replaceChildren(
-      h('h2', { class: 'calc-title' }, h('span', { text: '가챠 계산기' })),
-      heldResult(),
-      h('section', { class: 'form-group' }, h('h2', { class: 'ribbon' }, h('span', { text: '보유' })),
-        h('div', { class: 'form-box' },
-          row('보정석', numberField('crystals', '보유 보정석', '개', setWhole('crystals'))),
-          row('티켓', numberField('singles', '단챠 티켓', '단챠', setWhole('singles')), numberField('tens', '10연 티켓', '10연', setWhole('tens'))))),
-      h('section', { class: 'form-group' }, h('h2', { class: 'ribbon' }, h('span', { text: '앞으로 받을 이벤트' })),
-        h('div', { class: 'gc-events' }, D.GACHA_EVENTS.map(eventBanner))),
-      h('section', { class: 'form-group' }, h('h2', { class: 'ribbon' }, h('span', { text: '획득 확률' })),
-        chanceResult(),
-        h('div', { class: 'form-box gc-chance-box' },
-          row('확률', rateChips()),
-          row('횟수', numberField('draws', '뽑기 횟수', '연', v => { g().draws = v === '' ? null : Math.max(0, Math.min(MAX, Math.floor(Number(v) || 0))); changed(); }), useHeld))),
+      h('h2', { class: 'calc-title' }, h('img', { src: 'img/item-crystal.webp', alt: '' }), h('span', { text: '가챠 계산기' }), h('img', { src: 'img/item-crystal.webp', alt: '' })),
+      card('보유 연차',
+        h('div', { class: 'gc-holds' },
+          holdTile('crystals', '보정석', 'img/item-crystal.webp', '개'),
+          holdTile('singles', '단챠', 'img/gacha/ticket-1.webp', '장'),
+          holdTile('tens', '10연', 'img/gacha/ticket-10.webp', '장')),
+        h('div', { class: 'gc-sub', text: '앞으로 받을 이벤트 · 누를 때마다 더해져요' }),
+        h('div', { class: 'gc-events' }, D.GACHA_EVENTS.map(eventBanner)),
+        heldTotal()),
+      card('획득 확률',
+        rateCells(),
+        h('label', { class: 'gc-draws' }, h('span', { class: 'gc-draws-name', text: '뽑기 횟수' }),
+          h('span', { class: 'gc-hold-in' }, numberField('draws', '뽑기 횟수'), h('span', { class: 'gc-unit', text: '연' }))),
+        oddsList()),
       h('div', { class: 'footer' }, confirmButton('가챠 계산 비우기', '한 번 더 누르면 비워요', () => {
         app.state.gacha = normalize(null);
         render();
