@@ -241,10 +241,10 @@ test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at l
   assert.equal(C.gachaDraws({ events: { surprise: 2 } }, D.GACHA_EVENTS, 300).total, 20);
   assert.equal(C.gachaDraws({}, D.GACHA_EVENTS, 300).total, 0);
   assert.equal(C.gachaDraws({ crystals: -5, singles: 'x', events: { nope: 3 } }, D.GACHA_EVENTS, 300).total, 0);
-  // most 보정석 first, 서프라이즈 last (2026-12-08 request)
-  assert.deepEqual(D.GACHA_EVENTS.map(e => [e.name, e.crystals || e.draws + '연']),
-    [['고전장', 16600], ['시나리오', 5100], ['사상강림', 3900], ['시나복각', 2300], ['십천중전기', 1250], ['신멸전', 750], ['서프라이즈', '10연']]);
-  assert.deepEqual(D.GACHA_RATES.map(r => r.rate), [0.3, 0.5, 0.25]);
+  // fewest 보정석 first, 10연 티켓 (서프라이즈, worth 3,000) last (2026-12-08 request)
+  assert.deepEqual(D.GACHA_EVENTS.map(e => [e.name, e.crystals || e.draws + '연/' + e.worth]),
+    [['신멸전', 750], ['십천중전기', 1250], ['시나복각', 2300], ['사상강림', 3900], ['시나리오', 5100], ['고전장', 16600], ['10연티켓', '10연/3000']]);
+  assert.deepEqual(D.GACHA_RATES.map(r => [r.label, r.rate]), [['페스', 0.3], ['수영복/소환석', 0.5], ['할로윈통합', 0.2], ['서불석', 0.25]]);
   assert.ok(Math.abs(C.gachaChance(0.3, 300) - 0.59398) < 1e-4);
   assert.ok(Math.abs(C.gachaChance(0.5, 300) - 0.77771) < 1e-4);
   assert.equal(C.gachaChance(0.3, 0), 0);

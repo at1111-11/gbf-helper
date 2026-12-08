@@ -847,7 +847,10 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
   border: 1px solid #120a05; box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .25), 0 2px 3px rgba(0, 0, 0, .5);
 }
 .gc-ev-art { display: block; width: 100%; height: 100%; object-fit: cover; }
-.gc-ev-add:hover .gc-ev-art { filter: brightness(1.12); }
+/* off = dimmed, on = full colour with a gold rim (pressing the banner turns it on or off) */
+.gc-ev:not(.on) .gc-ev-art { filter: grayscale(.6) brightness(.62); }
+.gc-ev:not(.on) .gc-ev-add:hover .gc-ev-art { filter: grayscale(.3) brightness(.85); }
+.gc-ev.on .gc-ev-add:hover .gc-ev-art { filter: brightness(1.1); }
 .gc-ev-add:active { transform: translateY(1px); }
 .gc-ev.on .gc-ev-add { border-color: var(--gold); box-shadow: 0 0 0 1px #5a3a10, 0 0 7px rgba(243, 205, 109, .7); }
 .gc-ev-tag {
@@ -864,16 +867,16 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
   position: absolute; top: -6px; right: -3px; min-width: 18px; height: 14px; padding: 0 3px; border-radius: 7px;
   font-size: 9.5px; font-weight: 900; line-height: 12px; text-align: center; color: #3a2205; font-variant-numeric: tabular-nums;
   background: radial-gradient(circle at 35% 30%, #fff4c8, var(--gold) 55%, var(--gold-2)); border: 1px solid #5a3a10;
-  visibility: hidden;
 }
-.gc-ev.on .gc-ev-count { visibility: visible; }
-.gc-ev-sub {
-  position: absolute; top: -6px; left: -3px; width: 15px; height: 15px; padding: 0; border-radius: 50%;
-  font-size: 11px; font-weight: 900; line-height: 12px; color: #fff; cursor: pointer;
+.gc-ev-count:empty { visibility: hidden; }
+/* +1 in the top left: the only way to stack an event */
+.gc-ev-more {
+  position: absolute; top: -6px; left: -3px; height: 15px; padding: 0 4px; border-radius: 8px;
+  font-size: 9.5px; font-weight: 900; line-height: 13px; color: #fff3c4; cursor: pointer;
   background: #3a2418; border: 1px solid var(--frame); box-shadow: 0 1px 2px rgba(0, 0, 0, .6);
 }
-.gc-ev-sub:hover:not(:disabled) { border-color: var(--gold); }
-.gc-ev-sub:disabled { visibility: hidden; }
+.gc-ev-more:hover { border-color: var(--gold); color: #fff; }
+.gc-ev-more:active { transform: translateY(1px); }
 
 /* parchment result plates */
 .gc-total, .gc-odds {
@@ -895,19 +898,32 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gc-spark.full .gc-spark-fill { background: linear-gradient(90deg, var(--gold-2), var(--gold)); }
 .gc-spark-text { position: relative; display: block; text-align: center; font-size: 10.5px; line-height: 14px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; }
 
-/* 획득 확률: four equal rate cells, draw count, "n장 이상" bars */
-.gc-rates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+/* 획득 확률: five equal rate cells (×2 / ×3 button in each preset's corner), draw count, "n장 이상" bars */
+.gc-rates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .gc-rate {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; height: 40px; padding: 0 2px;
-  border-radius: 6px; color: var(--parch); background: rgba(0, 0, 0, .3); border: 1px solid rgba(217, 183, 122, .28); cursor: pointer;
+  container-type: inline-size; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 0; height: 54px; padding: 0 2px 12px; border-radius: 6px; color: var(--parch);
+  background: rgba(0, 0, 0, .3); border: 1px solid rgba(217, 183, 122, .28); cursor: pointer;
 }
 .gc-rate:hover { border-color: var(--gold); }
-.gc-rate-name { font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.gc-rate-pick {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  padding: 0 2px 12px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+/* names fit the cell: one line, or two after the slash of 수영복/소환석 */
+.gc-rate-name { max-width: 100%; font-size: min(10.5px, calc((100cqw - 4px) / 5.2)); font-weight: 700; line-height: 1.1; text-align: center; word-break: keep-all; }
+.gc-mult {
+  position: absolute; right: 2px; bottom: 2px; height: 13px; padding: 0 4px; border-radius: 7px;
+  font-size: 9px; font-weight: 900; line-height: 11px; cursor: pointer; font-variant-numeric: tabular-nums;
+  color: rgba(255, 244, 220, .55); background: rgba(0, 0, 0, .35); border: 1px solid rgba(217, 183, 122, .3);
+}
+.gc-mult:hover { color: #fff; border-color: var(--gold); }
+.gc-mult.set { color: #fff; background: linear-gradient(180deg, #d0503a, #8e2014); border-color: #ffb8a0; }
 .gc-rate-val { display: flex; align-items: baseline; font-size: 13.5px; font-weight: 900; color: var(--cream); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gc-rate.on { color: #3a2205; background: linear-gradient(180deg, #f0c766, #b98a2e); border-color: #fff3c4; }
 .gc-rate.on .gc-rate-val { color: #3a2205; }
-.gc-custom { cursor: text; }
-.gc-custom-in { width: 3.2em; padding: 0 1px; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: right; }
+.gc-custom { cursor: text; padding-bottom: 0; }
+.gc-custom-in { width: min(3.2em, calc(100cqw - 16px)); padding: 0 1px; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: right; }
 .gc-custom-in:focus { outline: none; }
 .gc-custom-in::placeholder { color: inherit; opacity: .4; }
 .gc-custom.bad { border-color: #e65b4c; box-shadow: 0 0 0 1px #e65b4c; }

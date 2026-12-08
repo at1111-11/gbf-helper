@@ -180,23 +180,25 @@
   };
   // 가챠 계산기 (2026-12-07 request). One draw = 300 보정석, a 10연 ticket = 10 draws, 천장 (spark) = 300 draws.
   // GACHA_EVENTS: 보정석 each event gives, as the user gave them; pressing a banner adds one more of that event.
-  // Order: most 보정석 first, 서프라이즈 티켓 always last (2026-12-08 request). 서프라이즈 티켓 is a 10연 ticket
-  // (worth 3,000 보정석), so it adds 10 draws as tickets rather than 보정석.
+  // Order: fewest 보정석 first, 10연 티켓 (서프라이즈 티켓) always last (2026-12-08 request). It is a 10연 ticket
+  // (worth 3,000 보정석, shown that way on its banner), so it adds 10 draws as tickets rather than 보정석.
   const GACHA = { crystalsPerDraw: 300, spark: 300 };
   const GACHA_EVENTS = [
-    { id: 'gw', name: '고전장', crystals: 16600 },
-    { id: 'story', name: '시나리오', crystals: 5100 },
-    { id: 'beasts', name: '사상강림', crystals: 3900 },
-    { id: 'rerun', name: '시나복각', crystals: 2300 },
-    { id: 'eternals', name: '십천중전기', crystals: 1250 },
     { id: 'shinmetsu', name: '신멸전', crystals: 750 },
-    { id: 'surprise', name: '서프라이즈', draws: 10, worth: 3000 }
+    { id: 'eternals', name: '십천중전기', crystals: 1250 },
+    { id: 'rerun', name: '시나복각', crystals: 2300 },
+    { id: 'beasts', name: '사상강림', crystals: 3900 },
+    { id: 'story', name: '시나리오', crystals: 5100 },
+    { id: 'gw', name: '고전장', crystals: 16600 },
+    { id: 'surprise', name: '10연티켓', draws: 10, worth: 3000 }
   ];
   // Rate presets for one wanted character (%), plus a box for any other rate.
+  // 할로윈 통합 0.2% sits after 수영복/소환석 (2026-12-08 request). Each can be doubled or tripled (rate-up).
   const GACHA_RATES = [
-    { id: 'fes', label: '페스 픽업', rate: 0.3 },
-    { id: 'summer', label: '수영복 픽업', rate: 0.5 },
-    { id: 'stone', label: '서불석 픽업', rate: 0.25 }
+    { id: 'fes', label: '페스', rate: 0.3 },
+    { id: 'summer', label: '수영복/소환석', rate: 0.5 },
+    { id: 'halloween', label: '할로윈통합', rate: 0.2 },
+    { id: 'stone', label: '서불석', rate: 0.25 }
   ];
 
   const data = {

@@ -297,9 +297,11 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual(await page.locator('#tab-trehun .calc-title img').evaluateAll(i => i.map(x => x.getAttribute('src'))),
       ['img/item-crystal.webp', 'img/item-crystal.webp', 'img/item-stellar.jpg', 'img/item-stellar.jpg']);
     assert.deepEqual(await page.locator('.gc-card-head').allInnerTexts(), ['보유 연차', '획득 확률']);
-    // banners in 보정석 order, 서프라이즈 티켓 (10연) always last
-    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['고전장', '시나리오', '사상강림', '시나복각', '십천중전기', '신멸전', '서프라이즈']);
-    assert.deepEqual(await page.locator('.gc-ev-amt').allInnerTexts(), ['16,600', '5,100', '3,900', '2,300', '1,250', '750', '10연']);
+    // banners from the fewest 보정석 up, 10연 티켓 (서프라이즈, shown as 보정석 3,000) always last
+    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['신멸전', '십천중전기', '시나복각', '사상강림', '시나리오', '고전장', '10연티켓']);
+    assert.deepEqual(await page.locator('.gc-ev-amt').allInnerTexts(), ['750', '1,250', '2,300', '3,900', '5,100', '16,600', '3,000']);
+    assert.ok(await page.locator('.gc-ev-amt img').evaluateAll(i => i.every(x => x.getAttribute('src') === 'img/item-crystal.webp')), 'every amount has the 보정석 icon');
+    assert.deepEqual(await page.locator('.gc-ev-more').allInnerTexts(), Array(7).fill('+1'));
     await settle(page, '.gc-ev-art, .gc-hold img');
     assert.ok(await page.locator('.gc-ev-art').evaluateAll(imgs => imgs.length === 7 && imgs.every(i => i.complete && i.naturalWidth === 300 && i.naturalHeight === 110)), 'seven event banners load');
     assert.ok(await page.locator('.gc-hold img').evaluateAll(imgs => imgs.length === 3 && imgs.every(i => i.complete && i.naturalWidth > 0)), '보정석 / 단챠 / 10연 icons load');
@@ -315,17 +317,23 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.fill('[data-key="singles"]', '3');
     await page.fill('[data-key="tens"]', '2');
     await expect(page.locator('#gcTotal')).toHaveText('56'); // 10,000 / 300 = 33 + tickets 3 + 20
+    // pressing a banner turns it on or off; only its +1 (top left) stacks it
     await page.locator('[data-ev="gw"]').click();
     await page.locator('[data-ev="story"]').click();
-    await page.locator('[data-ev="story"]').click();
+    await expect(page.locator('[data-ev="story"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#gcTotal')).toHaveText('128'); // 10,000 + 16,600 + 5,100 → 105 + 23
+    await page.locator('.gc-ev.ev-story .gc-ev-more').click();
     await expect(page.locator('#gcTotal')).toHaveText('145');
     await expect(page.locator('#gcDetail')).toHaveText('36,800 → 122연 남는 200');
     await page.locator('[data-ev="surprise"]').click();
     await expect(page.locator('#gcTotal')).toHaveText('155'); // 서프라이즈 티켓 = +10연 as a ticket
     await expect(page.locator('#gcTickets')).toHaveText('티켓 33연 이벤트 +26,800 +10연');
-    await expect(page.locator('.gc-ev.ev-story .gc-ev-count')).toHaveText('+2');
-    await expect(page.locator('.gc-ev.ev-beasts .gc-ev-sub')).toBeDisabled();
-    await page.locator('.gc-ev.ev-story .gc-ev-sub').click();
+    await expect(page.locator('.gc-ev.ev-story .gc-ev-count')).toHaveText('×2');
+    await expect(page.locator('.gc-ev.ev-gw .gc-ev-count')).toHaveText('');
+    await page.locator('[data-ev="story"]').click(); // off, even when stacked
+    await expect(page.locator('[data-ev="story"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#gcTotal')).toHaveText('121'); // 26,600 → 88 + 33
+    await page.locator('.gc-ev.ev-story .gc-ev-more').click(); // +1 on an off banner turns it on once
     await expect(page.locator('#gcTotal')).toHaveText('138'); // 31,700 → 105 + 33
     await expect(page.locator('#gcSpark')).toHaveText('천장까지 162연');
     // 획득 확률 stands alone: its own draw count (300 to start), not the draws held
@@ -340,8 +348,30 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.locator('[data-rate="summer"]').click();
     await expect(page.locator('#gcAtLeast1')).toHaveText('77.8%');
     assert.deepEqual(await odds(), ['77.8%', '44.3%', '19.1%', '6.5%', '1.8%']);
+    await page.locator('[data-rate="halloween"]').click();
+    assert.deepEqual(await odds(), ['45.2%', '12.2%', '2.3%', '0.3%', '0.1% 미만']);
     await page.locator('[data-rate="stone"]').click();
     assert.deepEqual(await odds(), ['52.8%', '17.3%', '4%', '0.7%', '0.1%']);
+    // rate cells: 페스, 수영복/소환석, 할로윈통합 0.2%, 서불석, 직접; ×2 in each preset's corner: ×2 → ×3 → none
+    assert.deepEqual((await page.locator('.gc-rate-name').allInnerTexts()).map(t => t.replace(/\u200b|\n/g, '')), ['페스', '수영복/소환석', '할로윈통합', '서불석', '직접']);
+    assert.deepEqual(await page.locator('.gc-rate-val').allInnerTexts().then(v => v.slice(0, 4)), ['0.3%', '0.5%', '0.2%', '0.25%']);
+    const fesMult = page.locator('[data-mult="fes"]');
+    await expect(fesMult).toHaveText('×2');
+    await fesMult.click();
+    await expect(page.locator('[data-rate="fes"]')).toHaveAttribute('aria-pressed', 'true'); // pressing ×2 also picks that rate
+    await expect(fesMult).toHaveClass(/set/);
+    await expect(page.locator('[data-rate="fes"] .gc-rate-val')).toHaveText('0.6%');
+    assert.deepEqual(await odds(), ['83.6%', '53.8%', '26.9%', '10.8%', '3.6%']);
+    await fesMult.click();
+    await expect(fesMult).toHaveText('×3');
+    await expect(page.locator('[data-rate="fes"] .gc-rate-val')).toHaveText('0.9%');
+    assert.deepEqual(await odds(), ['93.4%', '75.3%', '50.7%', '28.6%', '13.6%']);
+    await fesMult.click();
+    await expect(fesMult).toHaveText('×2');
+    await expect(fesMult).not.toHaveClass(/set/);
+    assert.deepEqual(await odds(), ['59.4%', '22.7%', '6.3%', '1.3%', '0.2%']);
+    await page.locator('[data-mult="summer"]').click(); // stays ×2 while another rate is in use
+    await expect(page.locator('[data-rate="summer"] .gc-rate-val')).toHaveText('1%');
     await page.fill('[data-key="customRate"]', '1');
     await expect(page.locator('.gc-custom')).toHaveClass(/on/);
     assert.deepEqual(await odds(), ['95.1%', '80.2%', '57.8%', '35.3%', '18.4%']);
@@ -365,9 +395,11 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.equal(await page.locator('[data-key="customRate"]').inputValue(), '0.7');
     assert.equal(await page.locator('[data-key="draws"]').inputValue(), '100');
     await expect(page.locator('#gcAtLeast1')).toHaveText('50.5%');
+    await expect(page.locator('[data-mult="summer"]')).toHaveText('×2'); // rate-up remembered
+    await expect(page.locator('[data-ev="gw"]')).toHaveAttribute('aria-pressed', 'true');
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
-      const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+      const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-rate-name, .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
       assert.deepEqual(cut.filter(t => !/이벤트/.test(t)), [], `gacha lines fit at ${width}px`); // the "이벤트 +…" note may run off on the narrowest panel
       const tags = await page.locator('.gc-ev').evaluateAll(evs => evs.filter(e => { const b = e.querySelector('.gc-ev-add').getBoundingClientRect(), t = e.querySelector('.gc-ev-tag').getBoundingClientRect(); return t.left < b.left || Math.abs(b.right - 1 - t.right) > 2 || Math.abs(b.bottom - 1 - t.bottom) > 2 || t.height > b.height / 2; }).map(e => e.textContent));
       assert.deepEqual(tags, [], `banner name and amount sit in the lower right corner, on one line, at ${width}px`);
@@ -379,7 +411,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#gcTotal')).toHaveText('0');
     await expect(page.locator('[data-rate="fes"]')).toHaveAttribute('aria-pressed', 'true');
     assert.equal(await page.locator('[data-key="draws"]').inputValue(), '300');
-    checks.push('가챠 계산기: 보정석·단챠·10연 → 56연; banners in 보정석 order with 서프라이즈 last, 4 a row; 고전장 + 시나리오×2 + 서프라이즈 → 155연, − takes one off; 획득 확률 has its own draw count: 0.3%·300연 = 59.4 / 22.7 / 6.3 / 1.3 / 0.2% for 1~5장 이상, 수영복, 서불석, typed rates; typing keeps the cursor; nothing moves; remembered; fits at 300/360/480px; title icons; clear button');
+    await expect(page.locator('[data-mult="summer"]')).not.toHaveClass(/set/);
+    checks.push('가챠 계산기: 보정석·단챠·10연 → 56연; banners from the fewest 보정석 up with 10연티켓 (보정석 3,000) last, 4 a row; a banner press turns it on/off, only +1 stacks (×2 badge); 획득 확률 has its own draw count: 0.3%·300연 = 59.4 / 22.7 / 6.3 / 1.3 / 0.2% for 1~5장 이상, 수영복/소환석, 할로윈통합 0.2%, 서불석, typed rates; ×2 → ×3 → none per rate; typing keeps the cursor; nothing moves; remembered; fits at 300/360/480px; title icons; clear button');
 
     await page.waitForTimeout(150); // let the fragment text settle its size
     await expect(page.locator('#resItem')).toHaveText('0.359%');

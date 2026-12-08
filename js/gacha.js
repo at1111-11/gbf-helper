@@ -9,7 +9,8 @@
   let app = null;
   let syncs = [];
 
-  const DEFAULTS = { crystals: 0, singles: 0, tens: 0, events: {}, rate: 'fes', customRate: '', draws: 300 };
+  // mult: rate-up per preset (1 = none, 2 = ×2, 3 = ×3).
+  const DEFAULTS = { crystals: 0, singles: 0, tens: 0, events: {}, rate: 'fes', customRate: '', draws: 300, mult: {} };
   const MAX = 9999999;
   const KS = [1, 2, 3, 4, 5]; // "n장 이상" rows; a fixed count so nothing moves when numbers change
   const whole = v => Math.max(0, Math.min(MAX, Math.floor(Number(v) || 0)));
@@ -22,6 +23,9 @@
     out.events = events;
     if (out.rate !== 'custom' && !D.GACHA_RATES.some(r => r.id === out.rate)) out.rate = DEFAULTS.rate;
     out.customRate = String(out.customRate || '').slice(0, 8);
+    const mult = {};
+    for (const r of D.GACHA_RATES) { const m = Number((out.mult || {})[r.id]); if (m === 2 || m === 3) mult[r.id] = m; }
+    out.mult = mult;
     // 1.21.0 kept null here for "follow the draws held"; the draw count now stands alone.
     out.draws = out.draws === null || out.draws === undefined ? DEFAULTS.draws : whole(out.draws);
     return out;
@@ -31,9 +35,12 @@
   function held() { return C.gachaDraws(g(), D.GACHA_EVENTS, D.GACHA.crystalsPerDraw); }
   function changed() { app.save(); for (const fn of syncs) fn(); }
 
+  // A preset's rate in %, with its ×2 / ×3 applied.
+  function presetRate(r) { return Math.min(100, Math.round(r.rate * (g().mult[r.id] || 1) * 1e6) / 1e6); }
+
   // The rate in % that is in use, or null when the typed rate cannot be read.
   function rate() {
-    if (g().rate !== 'custom') return D.GACHA_RATES.find(r => r.id === g().rate).rate;
+    if (g().rate !== 'custom') return presetRate(D.GACHA_RATES.find(r => r.id === g().rate));
     const v = Number(String(g().customRate).replace(',', '.'));
     return v > 0 && v <= 100 ? v : null;
   }
@@ -63,30 +70,28 @@
       h('span', { class: 'gc-hold-in' }, numberField(key, label), h('span', { class: 'gc-unit', text: unit })));
   }
 
-  // Event banner (the real banner, small): pressing adds one more of that event (badge "+n"), − takes one off.
-  // Name and amount sit small in the lower right corner.
+  // Event banner (the real banner, small). Pressing the banner turns it on or off; only the +1 in the top left
+  // stacks it (2026-12-08 request). Name and amount sit small in the lower right corner.
   function eventBanner(e) {
     const badge = h('span', { class: 'gc-ev-count', 'aria-hidden': 'true' });
-    const amount = e.draws
-      ? h('span', { class: 'gc-ev-amt' }, h('img', { src: 'img/gacha/ticket-10.webp', alt: '' }), `${e.draws}연`)
-      : h('span', { class: 'gc-ev-amt' }, h('img', { src: 'img/item-crystal.webp', alt: '' }), num(e.crystals, 0));
+    const amount = h('span', { class: 'gc-ev-amt' }, h('img', { src: 'img/item-crystal.webp', alt: '' }), num(e.worth || e.crystals, 0));
     const what = e.draws ? `${e.draws}연 (보정석 ${num(e.worth, 0)}개 상당)` : `보정석 ${num(e.crystals, 0)}개`;
     const add = h('button', {
       type: 'button', class: 'gc-ev-add', dataset: { ev: e.id }, title: `${e.name} ${what}`,
-      onclick: () => { g().events[e.id] = Math.min(99, (g().events[e.id] || 0) + 1); changed(); }
+      onclick: () => { if (g().events[e.id]) delete g().events[e.id]; else g().events[e.id] = 1; changed(); }
     }, h('img', { class: 'gc-ev-art', src: `img/gacha/${e.id}.webp`, alt: '' }),
       h('span', { class: 'gc-ev-tag' }, h('span', { class: 'gc-ev-name', text: e.name }), amount), badge);
-    const sub = h('button', {
-      type: 'button', class: 'gc-ev-sub', text: '−', 'aria-label': `${e.name} 하나 빼기`,
-      onclick: () => { const n = (g().events[e.id] || 0) - 1; if (n > 0) g().events[e.id] = n; else delete g().events[e.id]; changed(); }
+    const more = h('button', {
+      type: 'button', class: 'gc-ev-more', text: '+1', 'aria-label': `${e.name} 하나 더`,
+      onclick: () => { g().events[e.id] = Math.min(99, (g().events[e.id] || 0) + 1); changed(); }
     });
-    const box = h('div', { class: `gc-ev ev-${e.id}` }, add, sub);
+    const box = h('div', { class: `gc-ev ev-${e.id}` }, add, more);
     syncs.push(() => {
       const n = g().events[e.id] || 0;
       box.classList.toggle('on', n > 0);
-      badge.textContent = n ? `+${n}` : '';
-      add.setAttribute('aria-label', `${e.name} ${what} 더하기${n ? ` (지금 ${n}번)` : ''}`);
-      sub.disabled = !n;
+      badge.textContent = n > 1 ? `×${n}` : '';
+      add.setAttribute('aria-pressed', n ? 'true' : 'false');
+      add.setAttribute('aria-label', `${e.name} ${what}${n > 1 ? ` (${n}번)` : ''}`);
     });
     return box;
   }
@@ -117,13 +122,28 @@
       h('div', { class: 'gc-spark' }, bar, barText));
   }
 
-  // Rate picker: four equal cells (three presets and a typed rate), name above, rate below.
+  // Rate picker: equal cells (the presets and a typed rate), name above, rate below. Each preset has a small
+  // ×2 button in its lower right corner: ×2 → ×3 → back to none (2026-12-08 request); it also picks that rate.
   function rateCells() {
     const cells = D.GACHA_RATES.map(r => {
-      const b = h('button', { type: 'button', class: 'gc-rate', dataset: { rate: r.id }, onclick: () => { g().rate = r.id; changed(); } },
-        h('span', { class: 'gc-rate-name', text: r.label.replace(' 픽업', '') }), h('b', { class: 'gc-rate-val', text: `${num(r.rate)}%` }));
-      syncs.push(() => { const on = g().rate === r.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      return b;
+      const val = h('b', { class: 'gc-rate-val' });
+      const pick = h('button', { type: 'button', class: 'gc-rate-pick', dataset: { rate: r.id }, onclick: () => { g().rate = r.id; changed(); } },
+        h('span', { class: 'gc-rate-name', text: r.label.replace('/', '/​') }), val); // may wrap after the slash
+      const mult = h('button', {
+        type: 'button', class: 'gc-mult', dataset: { mult: r.id },
+        onclick: () => { const m = g().mult[r.id] || 1; if (m >= 3) delete g().mult[r.id]; else g().mult[r.id] = m + 1; g().rate = r.id; changed(); }
+      });
+      const cell = h('div', { class: 'gc-rate' }, pick, mult);
+      syncs.push(() => {
+        const on = g().rate === r.id, m = g().mult[r.id] || 1;
+        cell.classList.toggle('on', on);
+        pick.setAttribute('aria-pressed', on ? 'true' : 'false');
+        val.textContent = `${num(presetRate(r))}%`;
+        mult.textContent = m > 1 ? `×${m}` : '×2';
+        mult.classList.toggle('set', m > 1);
+        mult.setAttribute('aria-label', `${r.label} 배율 ${m > 1 ? `×${m} 적용 중` : '없음'} (누르면 ${m === 1 ? '×2' : m === 2 ? '×3' : '배율 없음'})`);
+      });
+      return cell;
     });
     const custom = h('input', {
       class: 'gc-custom-in', type: 'text', inputmode: 'decimal', maxlength: 8, placeholder: '0.0', 'aria-label': '확률 직접 입력 (%)', dataset: { key: 'customRate' }
@@ -180,7 +200,7 @@
           holdTile('crystals', '보정석', 'img/item-crystal.webp', '개'),
           holdTile('singles', '단챠', 'img/gacha/ticket-1.webp', '장'),
           holdTile('tens', '10연', 'img/gacha/ticket-10.webp', '장')),
-        h('div', { class: 'gc-sub', text: '앞으로 받을 이벤트 · 누를 때마다 더해져요' }),
+        h('div', { class: 'gc-sub', text: '앞으로 받을 이벤트 · 눌러서 켜고 끄기, +1로 한 번 더' }),
         h('div', { class: 'gc-events' }, D.GACHA_EVENTS.map(eventBanner)),
         heldTotal()),
       card('획득 확률',
