@@ -23,8 +23,8 @@
         <span class="tile-text">고전장</span>
       </button>
       <button type="button" class="tile tile-trehun" role="tab" data-tab="trehun" aria-selected="false">
-        <span class="tile-icons" aria-hidden="true"><img src="img/item-stellar.jpg" alt=""></span>
-        <span class="tile-text">극성기 계산기</span>
+        <span class="tile-icons" aria-hidden="true"><img src="img/item-crystal.webp" alt=""><img src="img/item-stellar.jpg" alt=""></span>
+        <span class="tile-text">계산기</span>
       </button>
       <button type="button" class="tile tile-pattern" role="tab" data-tab="pattern" aria-selected="false">
         <span class="tile-icons" aria-hidden="true"><img src="img/raids/versusia.webp" alt=""></span>
@@ -38,7 +38,13 @@
   </header>
   <main>
     <div id="tab-monthly" class="tab" role="tabpanel"></div>
-    <div id="tab-trehun" class="tab" role="tabpanel" hidden></div>
+    <div id="tab-trehun" class="tab" role="tabpanel" hidden>
+      <section id="calc-gacha" class="calc-sec" aria-label="가챠 계산기"></section>
+      <section class="calc-sec" aria-label="극성기 계산기">
+        <h2 class="calc-title"><span>극성기 계산기</span></h2>
+        <div id="calc-trehun"></div>
+      </section>
+    </div>
     <div id="tab-gw" class="tab" role="tabpanel" hidden></div>
     <div id="tab-search" class="tab" role="tabpanel" hidden></div>
     <div id="tab-pattern" class="tab" role="tabpanel" hidden></div>
@@ -50,6 +56,7 @@
   <script src="js/store.js"></script>
   <script src="js/monthly.js"></script>
   <script src="js/trehun-ui.js"></script>
+  <script src="js/gacha.js"></script>
   <script src="js/gw.js"></script>
   <script src="js/search-data.js"></script>
   <script src="js/search-core.js"></script>

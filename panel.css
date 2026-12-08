@@ -799,3 +799,74 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 }
 .rc-desc { margin: 0; font-size: 12.5px; text-align: center; word-break: keep-all; }
 .rc-desc em { font-style: normal; font-weight: 800; color: #ffd98a; }
+
+/* ---------- 계산기 tab: 가챠 계산기 on top, 극성기 계산기 below ---------- */
+.tile-trehun .tile-icons img:not(:first-child) { display: block; }
+.calc-sec + .calc-sec { margin-top: 22px; }
+.calc-title {
+  margin: 0 0 8px; padding: 6px 0 5px; text-align: center; font-size: 15px; font-weight: 900; letter-spacing: 1px;
+  color: var(--gold); text-shadow: 0 1px 0 #000, 0 0 6px rgba(243, 205, 109, .35);
+  background: linear-gradient(180deg, #5a3a24, var(--wood-1));
+  border: 1px solid #1d110a; border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(243, 205, 109, .35), inset 0 1px 0 rgba(255, 230, 190, .25), 0 2px 4px rgba(0, 0, 0, .5);
+}
+.calc-title span::before, .calc-title span::after { content: "◆"; margin: 0 8px; font-size: 9px; vertical-align: 2px; color: var(--gold-2); }
+.gc-result { position: static; box-shadow: inset 0 0 0 1px #fff8e6, 0 3px 8px rgba(0, 0, 0, .5); }
+.gc-big { font-size: clamp(16px, 5.6vw, 22px); font-weight: 900; line-height: 30px; color: #9a2a17; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+/* fixed one-line height: changing numbers never moves anything */
+.gc-line { height: 18px; line-height: 18px; font-size: 12px; font-weight: 700; color: #4a3020; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.gc-dim { color: #8a6a44; font-weight: 600; }
+.gc-spark { color: #6b4826; }
+.gc-spark.ok { color: #2f7a22; }
+.gc-field { display: flex; align-items: center; gap: 4px; flex: 1 1 0; min-width: 0; }
+.gc-num { flex: 1 1 0; width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.gc-num::-webkit-inner-spin-button { opacity: .5; }
+.gc-unit { flex: none; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.gc-row .form-ctrl { flex-wrap: nowrap; }
+
+.gc-events { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gc-ev { position: relative; }
+/* the event's real banner, small (2.7:1 like the game's banners); name and 보정석 in the lower right corner */
+.gc-ev-add {
+  position: relative; display: block; width: 100%; aspect-ratio: 300 / 110; padding: 0; overflow: hidden;
+  border-radius: 5px; cursor: pointer; background: #120a05;
+  border: 1px solid #120a05; box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .28), 0 2px 3px rgba(0, 0, 0, .5);
+}
+.gc-ev-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gc-ev-add:hover .gc-ev-art { filter: brightness(1.12); }
+.gc-ev-add:active { transform: translateY(1px); }
+.gc-ev.on .gc-ev-add { border-color: var(--gold); box-shadow: 0 0 0 1px #5a3a10, 0 0 8px rgba(243, 205, 109, .7); }
+.gc-ev-tag {
+  position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 3px; max-width: 100%;
+  padding: 1px 4px 1px 10px; border-top-left-radius: 6px; white-space: nowrap; line-height: 12px;
+  background: linear-gradient(90deg, rgba(10, 5, 2, 0), rgba(10, 5, 2, .78) 10px);
+}
+.gc-ev-name { font-size: 9.5px; font-weight: 800; letter-spacing: -.3px; color: #fff; text-shadow: 0 1px 1px #000; }
+.gc-ev-amt { display: flex; align-items: center; gap: 1px; font-size: 9px; font-weight: 800; color: #fff3c4; text-shadow: 0 1px 1px #000; font-variant-numeric: tabular-nums; }
+.gc-ev-amt img { width: 10px; height: 10px; }
+.gc-ev-count {
+  position: absolute; top: -6px; right: -4px; min-width: 22px; height: 17px; padding: 0 4px; border-radius: 9px;
+  font-size: 11px; font-weight: 900; line-height: 15px; text-align: center; color: #3a2205; font-variant-numeric: tabular-nums;
+  background: radial-gradient(circle at 35% 30%, #fff4c8, var(--gold) 55%, var(--gold-2)); border: 1px solid #5a3a10;
+  visibility: hidden;
+}
+.gc-ev.on .gc-ev-count { visibility: visible; }
+.gc-ev-sub {
+  position: absolute; top: -6px; left: -4px; width: 19px; height: 19px; padding: 0; border-radius: 50%;
+  font-size: 13px; font-weight: 900; line-height: 15px; color: #fff; cursor: pointer;
+  background: #3a2418; border: 1px solid var(--frame); box-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+.gc-ev-sub:hover:not(:disabled) { border-color: var(--gold); }
+.gc-ev-sub:disabled { visibility: hidden; }
+
+.gc-chance-box { margin-top: 6px; }
+.gc-rates { display: flex; flex-wrap: wrap; gap: 5px; }
+.gc-rate { min-width: 0; padding: 0 8px; }
+.gc-rate b { font-variant-numeric: tabular-nums; }
+.gc-custom { display: inline-flex; align-items: center; gap: 1px; padding: 0 8px 0 4px; cursor: text; }
+.gc-custom-in { width: 46px; height: 20px; padding: 0 4px; border: 0; border-radius: 9px; text-align: right; font: inherit; color: var(--cream); background: rgba(0, 0, 0, .35); }
+.gc-custom.on .gc-custom-in { color: #3a2205; background: rgba(255, 248, 220, .65); }
+.gc-custom-in:focus { outline: none; }
+.gc-custom.bad { border-color: #e65b4c; box-shadow: 0 0 0 1px #e65b4c; }
+@media (max-width: 440px) { .gc-events { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 330px) { .gc-line { font-size: 11px; } }

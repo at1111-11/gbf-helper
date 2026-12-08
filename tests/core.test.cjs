@@ -233,3 +233,20 @@ test('status icons are the full-size 64px wiki originals, saved lossless (lossy 
     assert.deepEqual([w, h], f === 'debuffs.webp' ? [1408, 64] : [64, 64], f + ' size');
   }
 });
+
+test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at least one in n draws', () => {
+  const r = C.gachaDraws({ crystals: 10000, singles: 3, tens: 2, events: { gw: 1, story: 2 } }, D.GACHA_EVENTS, D.GACHA.crystalsPerDraw);
+  assert.deepEqual(r, { eventCrystals: 26800, crystals: 36800, fromCrystals: 122, leftover: 200, tickets: 23, total: 145 });
+  assert.equal(C.gachaDraws({}, D.GACHA_EVENTS, 300).total, 0);
+  assert.equal(C.gachaDraws({ crystals: -5, singles: 'x', events: { nope: 3 } }, D.GACHA_EVENTS, 300).total, 0);
+  assert.deepEqual(D.GACHA_EVENTS.map(e => [e.name, e.crystals]),
+    [['사상강림', 3900], ['고전장', 16600], ['시나리오', 5100], ['십천중전기', 1250], ['신멸전', 750], ['시나복각', 2300]]);
+  assert.deepEqual(D.GACHA_RATES.map(r => r.rate), [0.3, 0.5, 0.25]);
+  assert.ok(Math.abs(C.gachaChance(0.3, 300) - 0.59398) < 1e-4);
+  assert.ok(Math.abs(C.gachaChance(0.5, 300) - 0.77771) < 1e-4);
+  assert.equal(C.gachaChance(0.3, 0), 0);
+  assert.equal(C.gachaChance(100, 1), 1);
+  assert.equal(C.drawsForChance(0.3, 0.5), 231);
+  assert.equal(C.drawsForChance(0.3, 0.9), 767);
+  assert.ok(C.gachaChance(0.3, 231) >= 0.5 && C.gachaChance(0.3, 230) < 0.5);
+});

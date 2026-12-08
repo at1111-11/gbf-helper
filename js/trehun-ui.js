@@ -153,7 +153,7 @@
           : `드롭 배율 ${pct(r.capped)}${r.isCapped ? ' (상한)' : ' / 300%'}` })));
   }
   function render() {
-    const host = document.getElementById('tab-trehun');
+    const host = document.getElementById('calc-trehun');
     if (!host || !app) return;
     syncs = [];
     resultEl = h('div', { class: 'result', id: 'trehunResult', 'aria-live': 'polite' });

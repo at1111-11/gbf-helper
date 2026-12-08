@@ -178,7 +178,26 @@
     light: { 90: T('길베르트 PROUD', 'gilbert', '72.2%'), 95: T('길베르트 PROUD', 'gilbert', '27.1%'), 100: T('오시리스', 'osiris', '44.4%', '35.8%', ['50%', '50%']), 150: T('오시리스', 'osiris', '37.8%', '19.7%', ['50%', '50%']) },
     dark: { 90: T('루오 솔로', 'luwoh', '74.0%'), 95: T('루오 솔로', 'luwoh', '31.6%'), 100: T('루오 레이드', 'luwoh', '39.8%'), 150: T('루오 레이드', 'luwoh', '32.7%', '24.8%', ['50%', '50%']) }
   };
+  // 가챠 계산기 (2026-12-07 request). One draw = 300 보정석, a 10연 ticket = 10 draws, 천장 (spark) = 300 draws.
+  // GACHA_EVENTS: 보정석 each event gives, as the user gave them; pressing a banner adds one more of that event.
+  const GACHA = { crystalsPerDraw: 300, spark: 300 };
+  const GACHA_EVENTS = [
+    { id: 'beasts', name: '사상강림', crystals: 3900 },
+    { id: 'gw', name: '고전장', crystals: 16600 },
+    { id: 'story', name: '시나리오', crystals: 5100 },
+    { id: 'eternals', name: '십천중전기', crystals: 1250 },
+    { id: 'shinmetsu', name: '신멸전', crystals: 750 },
+    { id: 'rerun', name: '시나복각', crystals: 2300 }
+  ];
+  // Rate presets for one wanted character (%), plus a box for any other rate.
+  const GACHA_RATES = [
+    { id: 'fes', label: '페스 픽업', rate: 0.3 },
+    { id: 'summer', label: '수영복 픽업', rate: 0.5 },
+    { id: 'stone', label: '서불석 픽업', rate: 0.25 }
+  ];
+
   const data = {
+    GACHA, GACHA_EVENTS, GACHA_RATES,
     SOURCE_DATE, KINDS, GROUPS, WEEKLY, TREHUN_LEVELS, TEARS, WEAPONS, MY_STONES, FRIEND_STONES, PARTY_IMG,
     BOX_PRESETS, ITEM_RATE, TREASURE_KINDS_MAX, STELLAR, TREHUN_DEFAULTS, GW_STAGES, GW_ELEMENTS, GW_TESTS
   };

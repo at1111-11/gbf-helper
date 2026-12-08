@@ -258,7 +258,35 @@
       ? { winner: 'a', diff: pa - pb, perHour: [pa, pb] }
       : { winner: 'b', diff: pb - pa, perHour: [pa, pb] };
   }
+  // 가챠 계산기: everything the user holds (and the events they picked) as draws.
+  // g = { crystals, singles, tens, events: { id: count } }.
+  function gachaDraws(g, events, perDraw) {
+    const whole = v => Math.max(0, Math.floor(Number(v) || 0));
+    const eventCrystals = events.reduce((sum, e) => sum + e.crystals * whole((g.events || {})[e.id]), 0);
+    const crystals = whole(g.crystals) + eventCrystals;
+    const fromCrystals = Math.floor(crystals / perDraw);
+    const tickets = whole(g.singles) + whole(g.tens) * 10;
+    return { eventCrystals, crystals, fromCrystals, leftover: crystals % perDraw, tickets, total: fromCrystals + tickets };
+  }
+
+  // Chance (0~1) of getting the wanted one at least once in n draws at rate% each.
+  function gachaChance(ratePct, draws) {
+    const p = Number(ratePct) / 100, n = Math.max(0, Math.floor(Number(draws) || 0));
+    if (!(p > 0)) return 0;
+    if (p >= 1) return n > 0 ? 1 : 0;
+    return 1 - Math.pow(1 - p, n);
+  }
+
+  // Fewest draws that reach the target chance (0~1).
+  function drawsForChance(ratePct, target) {
+    const p = Number(ratePct) / 100;
+    if (!(p > 0)) return Infinity;
+    if (p >= 1) return 1;
+    return Math.ceil(Math.log(1 - target) / Math.log(1 - p));
+  }
+
   const core = {
+    gachaDraws, gachaChance, drawsForChance,
     TOTAL_CAP, periodKey, nextReset, weekKey, nextWeeklyReset, normalizeWeekly, applyWeeklyReset, jstParts, formatLeft, emptyMonthly, normalizeMonthly,
     applyMonthlyReset, resolveGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, remaining, calcDrop, runsForChance, round4, findOption
   };

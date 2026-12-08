@@ -5,11 +5,22 @@
   const Store = root.GBF_STORE;
   const { toast } = root.GBF_UI;
 
+  // Settings as text with object keys in a fixed order: chrome.storage hands objects back with their keys
+  // sorted, so plain JSON text never matched and every save redrew all tabs (typing lost the cursor).
+  const stableText = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
+    ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x);
+
   const app = {
     state: null,
     lastSaved: '',
+    // Saves this panel made whose change notice has not come back yet. Quick saves (typing) send notices
+    // that arrive after a newer save; without this list an older notice looked like another window's change
+    // and put the older values back while the user was typing.
+    pending: new Set(),
     save() {
-      app.lastSaved = JSON.stringify(app.state);
+      app.lastSaved = stableText(app.state);
+      app.pending.add(app.lastSaved);
+      if (app.pending.size > 50) app.pending.delete(app.pending.values().next().value);
       Store.save(app.state);
     }
   };
@@ -40,6 +51,7 @@
     state.trehun.bookSlot = 'gear';
     delete state.trehun.showOver;
     if (state.trehun.richard && state.trehun.minic) state.trehun.richard = false;
+    state.gacha = root.GBF_GACHA.normalize(state.gacha);
     state.gw = root.GBF_GW.normalize(state.gw);
     state.search = root.GBF_SEARCH.normalize(state.search);
     state.pattern = root.GBF_PATTERN.normalize(state.pattern);
@@ -98,6 +110,7 @@
     }
     showTab(app.state.tab);
     root.GBF_MONTHLY.mount(app);
+    root.GBF_GACHA.mount(app);
     root.GBF_TREHUN.mount(app);
     root.GBF_GW.mount(app);
     root.GBF_SEARCH.mount(app);
@@ -109,12 +122,13 @@
 
     // Keeps panels in several windows in step with each other.
     Store.onChange(next => {
-      const text = JSON.stringify(next);
-      if (text === app.lastSaved) return;
+      const text = stableText(next);
+      if (app.pending.delete(text) || text === app.lastSaved) return;
       app.state = normalize(next);
       app.lastSaved = text;
       showTab(app.state.tab);
       root.GBF_MONTHLY.render();
+      root.GBF_GACHA.render();
       root.GBF_TREHUN.render();
       root.GBF_GW.render();
       root.GBF_SEARCH.render();
