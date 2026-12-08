@@ -117,7 +117,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual(broken, []);
     assert.equal(await page.locator('.tile-monthly .tile-icons img').evaluateAll(els => els.filter(e => getComputedStyle(e).display !== 'none').length), 3, '월간교환 tab shows 골드문 · 반홍 · 시드');
     assert.equal(await page.locator('.tile-pattern .tile-icons img').getAttribute('src'), 'img/raids/versusia.webp');
-    assert.deepEqual(await page.locator('.tile .tile-text').allInnerTexts().then(t => t.map(x => x.replace(/s+/g, ' ').trim())), ['월간교환', '레이드 탐색기', '고전장', '계산기', '패턴표', '저널']);
+    assert.deepEqual(await page.locator('.tile .tile-text').allInnerTexts().then(t => t.map(x => x.replace(/s+/g, ' ').trim())), ['월간교환', '레이드 탐색기', '계산기', '고전장', '패턴표', '저널']); // 고전장 after 계산기 (2026-12-08)
     await expect(page.locator('.tile-search .tile-icons.yt')).toHaveCount(1); // YouTube-style icon
     assert.equal(await page.locator('.tile-recommend .tile-icons img').getAttribute('src'), 'icons/icon48.png'); // the extension's own icon
     await expect(page.locator('#tab-monthly .note')).toHaveCount(0); // usage note removed
@@ -132,8 +132,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://gbf.wiki/', 'https://lyria-note-korean.com/', 'https://mizagbf.github.io/GBFAL/index.html']);
     // 유튜버 (2026-12-07): same card look, the four channels in the user's order, each icon opens the channel.
     const yt = page.locator('#tab-recommend .rc-list[data-section="youtubers"]');
-    assert.deepEqual(await yt.locator('.rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ 쿠와트로', '★ 헤카테', '★ 덴가쿠', '레몬']);
-    assert.deepEqual(await yt.locator('.rc-desc').allInnerTexts(), ['편성을 폭 넓게 전문적으로 다룸', '상급자용 최속 편성을 주로 갱신함', '각종 컨텐츠의 최신 반영이 빠름', '정통파 종합채널']); // the user's words
+    assert.deepEqual(await yt.locator('.rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ 쿠와트로', '★ 헤카테', '★ 덴가쿠', '레몬', '기공사 노아']); // 기공사 노아 added 2026-12-08
+    assert.deepEqual(await yt.locator('.rc-desc').allInnerTexts(), ['편성을 폭 넓게 전문적으로 다룸', '상급자용 최속 편성을 주로 갱신함', '각종 컨텐츠의 최신 반영이 빠름', '정통파 종합채널', '초보에게 추천']); // the user's words
     // Half-size cards, two per row in both sections (an odd last card centered at the same width); a gap before 유튜버.
     const layout = await page.evaluate(() => {
       const rows = [...document.querySelectorAll('#tab-recommend .rc-list')].map(l => [...l.children].map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));
@@ -143,10 +143,11 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
       return { sites, tubes, half: list.width / 2, mid: list.left + list.width / 2, gap };
     });
     assert.ok(layout.tubes[0][1] === layout.tubes[1][1] && layout.tubes[2][1] === layout.tubes[3][1] && layout.tubes[2][1] > layout.tubes[0][1], 'YouTubers: two per row ' + JSON.stringify(layout.tubes));
+    assert.ok(layout.tubes[4][1] > layout.tubes[2][1] && Math.abs(layout.tubes[4][0] + layout.tubes[4][2] / 2 - layout.mid) <= 1 && layout.tubes[4][2] === layout.tubes[0][2], 'the fifth YouTuber card is centered at the same width');
     assert.ok(layout.sites[0][1] === layout.sites[1][1] && layout.sites.every(c => c[2] <= layout.half), 'sites: two per row, half width ' + JSON.stringify(layout.sites));
     assert.ok(Math.abs(layout.sites[2][0] + layout.sites[2][2] / 2 - layout.mid) <= 1, 'the third site card is centered');
     assert.ok(layout.gap >= 24, `room before 유튜버 (${layout.gap}px)`);
-    assert.deepEqual(await yt.locator('a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://www.youtube.com/@gbfquwatoro32', 'https://www.youtube.com/@hecate_mk2', 'https://www.youtube.com/channel/UCQ5YkZwjrkHNu93QVJOxDKw', 'https://www.youtube.com/@lemoooon']);
+    assert.deepEqual(await yt.locator('a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://www.youtube.com/@gbfquwatoro32', 'https://www.youtube.com/@hecate_mk2', 'https://www.youtube.com/channel/UCQ5YkZwjrkHNu93QVJOxDKw', 'https://www.youtube.com/@lemoooon', 'https://www.youtube.com/@GRABLE_NOA']);
     await expect(yt.locator('a.rc-portrait').first()).toHaveAttribute('aria-label', '쿠와트로 채널 열기');
     // one or two lines of text per card at 360px
     assert.ok(await yt.locator('.rc-desc').evaluateAll(d => d.every(x => x.getBoundingClientRect().height <= parseFloat(getComputedStyle(x).lineHeight) * 2 + 1)), 'YouTuber notes are one or two lines');
@@ -175,7 +176,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.ok(await page.locator('#tab-recommend .rc-desc').evaluateAll(d => d.every(x => getComputedStyle(x).textAlign === 'center')), 'descriptions are centered');
     assert.ok(await page.locator('#tab-recommend .rc-hero img').evaluateAll(a => a.every(i => i.complete && i.naturalWidth > 0)), 'site pictures load');
     // Each picture sits in a round frame (the user preferred circles to pictures filling the whole box).
-    assert.ok(await page.locator('#tab-recommend .rc-portrait').evaluateAll(p => p.length === 7 && p.every(x => { const r = x.getBoundingClientRect(); return getComputedStyle(x).borderRadius === '50%' && Math.abs(r.width - r.height) < 1 && r.width < x.parentElement.getBoundingClientRect().width / 2; })), 'round picture frames');
+    assert.ok(await page.locator('#tab-recommend .rc-portrait').evaluateAll(p => p.length === 8 && p.every(x => { const r = x.getBoundingClientRect(); return getComputedStyle(x).borderRadius === '50%' && Math.abs(r.width - r.height) < 1 && r.width < x.parentElement.getBoundingClientRect().width / 2; })), 'round picture frames');
     await expect(page.locator('#tab-recommend .rc-desc em').first()).toHaveCSS('font-style', 'normal'); // bold, not italic
     // Card text uses the bundled Gowun Batang (fonts/, OFL) and every letter on the cards is in the cut-down font file.
     const fontOk = await page.evaluate(async () => {
@@ -185,6 +186,16 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
       return { loaded: !!face, used: getComputedStyle(document.querySelector('#tab-recommend .rc-desc')).fontFamily.includes('Gowun Batang Note'), check: document.fonts.check('16px "Gowun Batang Note"', text) };
     });
     assert.ok(fontOk.loaded && fontOk.used && fontOk.check, 'Gowun Batang is loaded and covers the card text: ' + JSON.stringify(fontOk));
+    // fonts.check() cannot see a letter missing from the cut-down file; measure each letter against plain fallbacks
+    // (1.24.0: 기공사 노아's "기공초에추천" fell back to another font until the file was fetched again)
+    const missing = await page.evaluate(() => {
+      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body')].map(e => e.textContent).join('').replace(/s/g, ''))];
+      const c = document.createElement('canvas').getContext('2d');
+      return t.filter(ch => ['400', '700'].some(w => ['monospace', 'serif'].every(fb => {
+        c.font = `${w} 40px "Gowun Batang Note", ${fb}`; const x = c.measureText(ch).width; c.font = `${w} 40px ${fb}`; return x === c.measureText(ch).width;
+      }))).join('');
+    });
+    assert.equal(missing, '', 'every card letter is in the cut-down Gowun Batang files');
     assert.equal(await page.locator('#tab-recommend .rc-body').first().evaluate(e => getComputedStyle(e).textAlign), 'center');
     await expect(page.locator('#tab-recommend .rc-desc em')).toHaveText(['엄청나게']);
     await page.getByRole('tab', { name: '월간교환' }).click();
@@ -309,14 +320,22 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.ok(evTops.slice(0, 4).every(t => t === evTops[0]) && evTops[4] > evTops[0], 'four banners a row: ' + evTops);
     await expect(page.locator('#gcTotal')).toHaveText('0');
     // nothing held: the lines read plainly (1.21.0 showed "null" at their end)
-    await expect(page.locator('#gcDetail')).toHaveText('0 → 0연');
-    await expect(page.locator('#gcTickets')).toHaveText('티켓 0연');
+    await expect(page.locator('#gcDetail')).toHaveText('보정석 : 0(0연)');
+    await expect(page.locator('#gcTickets')).toHaveText('티켓 : 0(0연)');
     assert.ok(!/null|undefined|NaN/.test(await page.locator('#calc-gacha').innerText()), 'no null / NaN text');
     const gcBefore = await boxes(page, '.gc-card, .gc-hold, .gc-ev, .gc-total, .gc-rate, .gc-odd, .gc-odds-foot');
     await page.fill('[data-key="crystals"]', '10000');
     await page.fill('[data-key="singles"]', '3');
     await page.fill('[data-key="tens"]', '2');
     await expect(page.locator('#gcTotal')).toHaveText('56'); // 10,000 / 300 = 33 + tickets 3 + 20
+    // 보정석 : typed(+banners) = n(n연) with one decimal (rounded down); tickets counted as tickets (2026-12-08)
+    await expect(page.locator('#gcDetail')).toHaveText('보정석 : 10,000(33.3연)');
+    await expect(page.locator('#gcTickets')).toHaveText('티켓 : 5(23연)');
+    await page.fill('[data-key="crystals"]', '10190');
+    await expect(page.locator('#gcDetail')).toHaveText('보정석 : 10,190(33.9연)');
+    await page.fill('[data-key="crystals"]', '10000');
+    // 총 in the small label look, right before the number on the same line
+    assert.ok(await page.locator('.gc-total-main').evaluate(m => { const l = m.querySelector('.gc-total-label'), n = m.querySelector('.gc-total-num'), a = l.getBoundingClientRect(), b = n.getBoundingClientRect(); return l.textContent === '총' && b.left - a.right >= 0 && b.left - a.right < 8 && a.bottom > b.top + b.height / 2 && parseFloat(getComputedStyle(l).fontSize) < 12; }), '총 sits right before the number');
     // pressing a banner turns it on or off; only its +1 (top left) stacks it
     await page.locator('[data-ev="gw"]').click();
     await page.locator('[data-ev="story"]').click();
@@ -324,10 +343,10 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#gcTotal')).toHaveText('128'); // 10,000 + 16,600 + 5,100 → 105 + 23
     await page.locator('.gc-ev.ev-story .gc-ev-more').click();
     await expect(page.locator('#gcTotal')).toHaveText('145');
-    await expect(page.locator('#gcDetail')).toHaveText('36,800 → 122연 남는 200');
+    await expect(page.locator('#gcDetail')).toHaveText('보정석 : 10,000(+26,800) = 36,800(122.6연)');
     await page.locator('[data-ev="surprise"]').click();
     await expect(page.locator('#gcTotal')).toHaveText('155'); // 서프라이즈 티켓 = +10연 as a ticket
-    await expect(page.locator('#gcTickets')).toHaveText('티켓 33연 이벤트 +26,800 +10연');
+    await expect(page.locator('#gcTickets')).toHaveText('티켓 : 5(+1) = 6(33연)');
     await expect(page.locator('.gc-ev.ev-story .gc-ev-count')).toHaveText('×2');
     // ×n sits right after the +1, above the banner (not inside the clipped banner box)
     assert.ok(await page.locator('.gc-ev.ev-story').evaluate(e => {
@@ -411,12 +430,12 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     for (const width of [300, 360, 420, 480, 760]) {
       await page.setViewportSize({ width, height: 760 });
       const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-rate-name, .gc-rate-row, .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
-      assert.deepEqual(cut.filter(t => !/이벤트/.test(t)), [], `gacha lines fit at ${width}px`); // the "이벤트 +…" note may run off on the narrowest panel
+      assert.deepEqual(cut, [], `gacha lines fit at ${width}px`);
       const tags = await page.locator('.gc-ev').evaluateAll(evs => evs.filter(e => { const b = e.querySelector('.gc-ev-add').getBoundingClientRect(), t = e.querySelector('.gc-ev-tag').getBoundingClientRect(); return t.left < b.left || Math.abs(b.right - 1 - t.right) > 2 || Math.abs(b.bottom - 1 - t.bottom) > 2 || t.height > b.height / 2; }).map(e => e.textContent));
       assert.deepEqual(tags, [], `banner name and amount sit in the lower right corner, on one line, at ${width}px`);
       const rateOut = await page.locator('.gc-rate-row').evaluateAll(rows => rows.filter(r => {
         const v = r.querySelector('.gc-rate-val').getBoundingClientRect(), m = r.querySelector('.gc-mult').getBoundingClientRect(), c = r.closest('.gc-rate').getBoundingClientRect();
-        return m.right > c.right - 1 || Math.abs((v.left + v.right) / 2 - (c.left + c.right) / 2) > 1.5 || parseFloat(getComputedStyle(v).fontSize) < 11;
+        return m.right > c.right - 1 || Math.abs((v.left + v.right) / 2 - (c.left + c.right) / 2) > 1.5 || parseFloat(getComputedStyle(r.querySelector('.gc-rate-val')).fontSize) < 11;
       }).map(r => r.textContent));
       assert.deepEqual(rateOut, [], `rates centred with the ×2 inside the cell, readable, at ${width}px`);
     }

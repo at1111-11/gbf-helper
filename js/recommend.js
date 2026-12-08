@@ -25,7 +25,10 @@
     { name: '덴가쿠', star: true, url: 'https://www.youtube.com/channel/UCQ5YkZwjrkHNu93QVJOxDKw', img: 'img/notes/yt-dengaku.webp', bg: 'img/notes/yt-dengaku.webp', fit: 'art', theme: 'sky',
       desc: '각종 컨텐츠의 최신 반영이 빠름' },
     { name: '레몬', url: 'https://www.youtube.com/@lemoooon', img: 'img/notes/yt-lemon.webp', bg: 'img/notes/yt-lemon.webp', fit: 'art', theme: 'sky',
-      desc: '정통파 종합채널' }
+      desc: '정통파 종합채널' },
+    // 騎空士のあ, added 2026-12-08 with the user's note
+    { name: '기공사 노아', url: 'https://www.youtube.com/@GRABLE_NOA', img: 'img/notes/yt-noa.webp', bg: 'img/notes/yt-noa.webp', fit: 'art', theme: 'sky',
+      desc: '초보에게 추천' }
   ];
 
   function desc(text) {

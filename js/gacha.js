@@ -97,7 +97,18 @@
     return box;
   }
 
-  // Total plaque: big draw count on the left, where it comes from on the right, 천장 bar below.
+  // One "where the draws come from" line, as the user laid it out (2026-12-08):
+  //   보정석 : typed(+from banners) = n(n연)   — 보정석 draws with one decimal (10.2연), so the leftover shows
+  //   티켓 : typed(+from banners) = n(n연)     — tickets counted as tickets, the draws they give in brackets
+  // Without banner amounts it is just "typed(n연)".
+  function sourceLine(icon, name, typed, extra, draws) {
+    const parts = [h('img', { src: icon, alt: '' }), h('span', { class: 'gc-src-name', text: name }), ' : ', num(typed, 0)];
+    if (extra) parts.push(h('small', { text: `(+${num(extra, 0)})` }), ` = ${num(typed + extra, 0)}`);
+    parts.push(h('b', { text: `(${draws}연)` }));
+    return parts;
+  }
+
+  // Total plaque: "총 n연" on the left, where it comes from on the right, 천장 bar below.
   function heldTotal() {
     const big = h('b', { class: 'gc-total-num', id: 'gcTotal' });
     const line1 = h('span', { class: 'gc-total-line', id: 'gcDetail' });
@@ -105,21 +116,22 @@
     const bar = h('span', { class: 'gc-spark-fill' });
     const barText = h('span', { class: 'gc-spark-text', id: 'gcSpark' });
     syncs.push(() => {
-      const r = held();
+      const r = held(), x = g();
       big.textContent = num(r.total, 0);
-      line1.replaceChildren(...[h('img', { src: 'img/item-crystal.webp', alt: '' }), `${num(r.crystals, 0)} → ${num(r.fromCrystals, 0)}연`,
-        r.leftover ? h('small', { text: ` 남는 ${num(r.leftover, 0)}` }) : null].filter(Boolean)); // replaceChildren would write null as text
-      const extra = [r.eventCrystals ? `+${num(r.eventCrystals, 0)}` : '', r.eventTickets ? `+${r.eventTickets}연` : ''].filter(Boolean).join(' ');
-      line2.replaceChildren(...[h('img', { src: 'img/gacha/ticket-1.webp', alt: '' }), `티켓 ${num(r.tickets, 0)}연`,
-        extra ? h('small', { text: ` 이벤트 ${extra}` }) : null].filter(Boolean));
+      // rounded down, so 10,190 shows 33.9연 rather than 34연
+      const crystalDraws = num(Math.floor(r.crystals / D.GACHA.crystalsPerDraw * 10 + 1e-9) / 10, 1);
+      line1.replaceChildren(...sourceLine('img/item-crystal.webp', '보정석', whole(x.crystals), r.eventCrystals, crystalDraws));
+      const ticketsTyped = whole(x.singles) + whole(x.tens);
+      const ticketsExtra = D.GACHA_EVENTS.reduce((n, e) => n + (e.draws ? x.events[e.id] || 0 : 0), 0);
+      line2.replaceChildren(...sourceLine('img/gacha/ticket-1.webp', '티켓', ticketsTyped, ticketsExtra, num(r.tickets, 0)));
       const sparks = Math.floor(r.total / D.GACHA.spark), rest = r.total % D.GACHA.spark;
       bar.style.width = `${sparks ? 100 : rest / D.GACHA.spark * 100}%`;
       bar.parentElement.classList.toggle('full', sparks > 0);
       barText.textContent = sparks ? `천장 ${sparks}번${rest ? ` + ${num(rest, 0)}연` : ''}` : `천장까지 ${num(D.GACHA.spark - rest, 0)}연`;
     });
+    // "총" keeps the small label look and sits right before the number (2026-12-08 request)
     return h('div', { class: 'gc-total', 'aria-live': 'polite' },
-      h('div', { class: 'gc-total-main' }, h('span', { class: 'gc-total-label', text: '총 연차' }),
-        h('span', { class: 'gc-total-big' }, big, h('span', { class: 'gc-total-unit', text: '연' }))),
+      h('div', { class: 'gc-total-main' }, h('span', { class: 'gc-total-label', text: '총' }), big, h('span', { class: 'gc-total-unit', text: '연' })),
       h('div', { class: 'gc-total-lines' }, line1, line2),
       h('div', { class: 'gc-spark' }, bar, barText));
   }
