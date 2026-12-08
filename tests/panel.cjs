@@ -361,8 +361,12 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual((await page.locator('.gc-rate-name').allInnerTexts()).map(t => t.replace(/\u200b|\n/g, '')), ['페스', '수영복/소환석', '할로윈통합', '서불석', '직접']);
     assert.deepEqual(await page.locator('.gc-rate-val').allInnerTexts().then(v => v.slice(0, 4)), ['0.3%', '0.5%', '0.2%', '0.25%']);
     const fesMult = page.locator('[data-mult="fes"]');
-    // each ×2 sits on the same line as its rate
-    assert.ok(await page.locator('.gc-rate-row').evaluateAll(rows => rows.length === 4 && rows.every(r => { const v = r.querySelector('.gc-rate-val').getBoundingClientRect(), m = r.querySelector('.gc-mult').getBoundingClientRect(); return Math.abs((v.top + v.bottom) / 2 - (m.top + m.bottom) / 2) < 3 && m.left >= v.right - 1; })), '×2 beside each rate');
+    // each rate sits in the middle of its cell, its ×2 right after it on the same line, inside the cell
+    assert.ok(await page.locator('.gc-rate-row').evaluateAll(rows => rows.length === 4 && rows.every(r => {
+      const v = r.querySelector('.gc-rate-val').getBoundingClientRect(), m = r.querySelector('.gc-mult').getBoundingClientRect(), c = r.closest('.gc-rate').getBoundingClientRect();
+      return Math.abs((v.top + v.bottom) / 2 - (m.top + m.bottom) / 2) < 3 && m.left >= v.right - 1 && m.left - v.right < 5
+        && Math.abs((v.left + v.right) / 2 - (c.left + c.right) / 2) < 1.5 && m.right <= c.right - 1;
+    })), '×2 beside each centred rate');
     await expect(fesMult).toHaveText('×2');
     await fesMult.click();
     await expect(page.locator('[data-rate="fes"]')).toHaveAttribute('aria-pressed', 'true'); // pressing ×2 also picks that rate
@@ -404,12 +408,17 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#gcAtLeast1')).toHaveText('50.5%');
     await expect(page.locator('[data-mult="summer"]')).toHaveText('×2'); // rate-up remembered
     await expect(page.locator('[data-ev="gw"]')).toHaveAttribute('aria-pressed', 'true');
-    for (const width of [300, 360, 480]) {
+    for (const width of [300, 360, 420, 480, 760]) {
       await page.setViewportSize({ width, height: 760 });
       const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-rate-name, .gc-rate-row, .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
       assert.deepEqual(cut.filter(t => !/이벤트/.test(t)), [], `gacha lines fit at ${width}px`); // the "이벤트 +…" note may run off on the narrowest panel
       const tags = await page.locator('.gc-ev').evaluateAll(evs => evs.filter(e => { const b = e.querySelector('.gc-ev-add').getBoundingClientRect(), t = e.querySelector('.gc-ev-tag').getBoundingClientRect(); return t.left < b.left || Math.abs(b.right - 1 - t.right) > 2 || Math.abs(b.bottom - 1 - t.bottom) > 2 || t.height > b.height / 2; }).map(e => e.textContent));
       assert.deepEqual(tags, [], `banner name and amount sit in the lower right corner, on one line, at ${width}px`);
+      const rateOut = await page.locator('.gc-rate-row').evaluateAll(rows => rows.filter(r => {
+        const v = r.querySelector('.gc-rate-val').getBoundingClientRect(), m = r.querySelector('.gc-mult').getBoundingClientRect(), c = r.closest('.gc-rate').getBoundingClientRect();
+        return m.right > c.right - 1 || Math.abs((v.left + v.right) / 2 - (c.left + c.right) / 2) > 1.5 || parseFloat(getComputedStyle(v).fontSize) < 11;
+      }).map(r => r.textContent));
+      assert.deepEqual(rateOut, [], `rates centred with the ×2 inside the cell, readable, at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
     await page.screenshot({ path: path.join(out, 'gacha.png'), fullPage: true });

@@ -816,6 +816,7 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 
 /* 가챠 계산기: dark cards with a gold heading line; results on parchment plates */
 .gc-card {
+  container: gc-card / inline-size;
   margin-top: 8px; padding: 0 8px 8px; border-radius: 7px;
   background: linear-gradient(180deg, rgba(46, 28, 16, .94), rgba(24, 14, 8, .94));
   border: 1px solid #120a05; box-shadow: inset 0 0 0 1px rgba(217, 183, 122, .26), 0 3px 8px rgba(0, 0, 0, .45);
@@ -836,10 +837,12 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gc-num:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px rgba(243, 205, 109, .35); }
 .gc-num::placeholder { color: rgba(201, 174, 136, .45); }
 .gc-unit { flex: none; font-size: 11px; font-weight: 700; color: var(--muted); }
-.gc-sub { margin: 9px 0 4px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.gc-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 11px 0 3px; white-space: nowrap; overflow: hidden; }
+.gc-sub-name { flex: none; font-size: 11.5px; font-weight: 800; color: var(--parch); }
+.gc-sub-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10px; font-weight: 700; color: var(--muted); opacity: .8; }
 
 /* event banners, 4 a row: the real banner small, name and amount in the lower right corner */
-.gc-events { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 5px; padding-top: 5px; }
+.gc-events { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; padding-top: 8px; }
 .gc-ev { position: relative; }
 .gc-ev-add {
   container-type: inline-size; position: relative; display: block; width: 100%; aspect-ratio: 300 / 110; padding: 0; overflow: hidden;
@@ -864,19 +867,19 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gc-ev-amt { display: flex; align-items: center; gap: 1px; font-size: .95em; font-weight: 800; letter-spacing: -.03em; color: #fff3c4; text-shadow: 0 1px 1px #000; font-variant-numeric: tabular-nums; }
 .gc-ev-amt img { width: 1.05em; height: 1.05em; border-radius: 1px; }
 /* +1 and the ×n count together above the banner's top left corner (outside the banner, so nothing is cut off) */
-.gc-ev-corner { position: absolute; top: -6px; left: -3px; z-index: 1; display: flex; align-items: center; gap: 2px; pointer-events: none; }
+.gc-ev-corner { position: absolute; top: -7px; left: -4px; z-index: 1; display: flex; align-items: center; gap: 2px; pointer-events: none; }
 .gc-ev-corner > * { pointer-events: auto; }
 .gc-ev-count {
-  min-width: 18px; height: 14px; padding: 0 3px; border-radius: 7px;
+  min-width: 18px; height: 14px; padding: 0 3px; border-radius: 7px; box-shadow: 0 1px 2px rgba(0, 0, 0, .6);
   font-size: 9.5px; font-weight: 900; line-height: 12px; text-align: center; color: #3a2205; font-variant-numeric: tabular-nums;
   background: radial-gradient(circle at 35% 30%, #fff4c8, var(--gold) 55%, var(--gold-2)); border: 1px solid #5a3a10;
 }
 .gc-ev-count:empty { display: none; }
 /* +1 in the top left: the only way to stack an event */
 .gc-ev-more {
-  height: 15px; padding: 0 4px; border-radius: 8px;
-  font-size: 9.5px; font-weight: 900; line-height: 13px; color: #fff3c4; cursor: pointer;
-  background: #3a2418; border: 1px solid var(--frame); box-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+  height: 14px; padding: 0 4px; border-radius: 7px;
+  font-size: 9px; font-weight: 900; line-height: 12px; color: var(--gold); cursor: pointer;
+  background: #24150c; border: 1px solid rgba(217, 183, 122, .55); box-shadow: 0 1px 2px rgba(0, 0, 0, .6);
 }
 .gc-ev-more:hover { border-color: var(--gold); color: #fff; }
 .gc-ev-more:active { transform: translateY(1px); }
@@ -888,10 +891,11 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
   border: 2px solid #6b4826; box-shadow: inset 0 0 0 1px #fff8e6, 0 2px 4px rgba(0, 0, 0, .4);
 }
 .gc-total { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 5px 8px; padding: 6px 9px 8px; }
-.gc-total-main { display: flex; align-items: baseline; justify-content: flex-end; gap: 2px; min-width: 0; padding-right: 8px; border-right: 1px solid rgba(107, 72, 38, .3); }
-.gc-total-label, .gc-total-unit { font-size: 12px; font-weight: 800; color: #6b4826; }
-.gc-total-label { margin-right: auto; }
-.gc-total-num { font-size: clamp(20px, 7vw, 28px); line-height: 34px; font-weight: 900; letter-spacing: -.5px; color: #9a2a17; font-variant-numeric: tabular-nums; }
+.gc-total-main { display: flex; flex-direction: column; align-items: center; min-width: 0; padding-right: 8px; border-right: 1px solid rgba(107, 72, 38, .3); }
+.gc-total-big { display: flex; align-items: baseline; gap: 2px; }
+.gc-total-label { font-size: 10.5px; font-weight: 800; letter-spacing: .5px; line-height: 13px; color: #8a6a44; }
+.gc-total-unit { font-size: 12px; font-weight: 800; color: #6b4826; }
+.gc-total-num { font-size: clamp(20px, 7vw, 28px); line-height: 30px; font-weight: 900; letter-spacing: -.5px; color: #9a2a17; font-variant-numeric: tabular-nums; }
 .gc-total-lines { display: flex; flex-direction: column; min-width: 0; }
 .gc-total-line { display: flex; align-items: center; gap: 3px; height: 17px; font-size: 11.5px; font-weight: 800; color: #4a3020; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
 .gc-total-line img { flex: none; width: 13px; height: 13px; border-radius: 2px; }
@@ -901,38 +905,48 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gc-spark.full .gc-spark-fill { background: linear-gradient(90deg, var(--gold-2), var(--gold)); }
 .gc-spark-text { position: relative; display: block; text-align: center; font-size: 10.5px; line-height: 14px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; }
 
-/* 획득 확률: five equal rate cells (×2 / ×3 button beside each preset's rate), draw count, "n장 이상" bars */
-.gc-rates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
-.gc-rate {
-  container-type: inline-size; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  min-width: 0; height: 48px; padding: 0 2px; border-radius: 6px; color: var(--parch);
-  background: rgba(0, 0, 0, .3); border: 1px solid rgba(217, 183, 122, .28); cursor: pointer;
+/* 획득 확률: five equal rate cells (3 + 2 on a narrow panel), name on top, rate centred below with its ×2 on the right */
+.gc-rates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+@container gc-card (max-width: 400px) {
+  .gc-rates { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .gc-rate { grid-column: span 2; }
+  .gc-rate:nth-child(n + 4) { grid-column: span 3; }
 }
-.gc-rate:hover { border-color: var(--gold); }
+.gc-rate {
+  container-type: inline-size; position: relative; display: grid; grid-template-rows: 23px 19px; align-content: center; justify-items: center;
+  min-width: 0; height: 50px; padding: 0 2px; border-radius: 6px; color: var(--parch);
+  background: linear-gradient(180deg, rgba(255, 240, 210, .05), rgba(0, 0, 0, .25)); border: 1px solid rgba(217, 183, 122, .26); cursor: pointer;
+}
+.gc-rate:hover { border-color: rgba(243, 205, 109, .7); }
 /* the pick button covers the cell; name and rate show through it (no pointer), the ×2 button sits on top */
 .gc-rate-pick { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
 .gc-rate > .gc-rate-name, .gc-rate-row { position: relative; pointer-events: none; }
-.gc-rate-row { display: flex; align-items: center; justify-content: center; gap: 2px; max-width: 100%; }
-/* names fit the cell: one line, or two after the slash of 수영복/소환석 */
-.gc-rate-name { max-width: 100%; font-size: min(10.5px, calc((100cqw - 4px) / 5.2)); font-weight: 700; line-height: 1.1; text-align: center; word-break: keep-all; }
+/* names sit in the same top row in every cell: one line, or two after the slash of 수영복/소환석 */
+.gc-rate-name { align-self: center; max-width: 100%; font-size: min(10.5px, calc((100cqw - 4px) / 5.2)); font-weight: 700; line-height: 1.1; text-align: center; word-break: keep-all; opacity: .9; }
+.gc-rate-row { display: flex; align-items: center; justify-content: center; width: 100%; height: 19px; }
+.gc-rate-mid { position: relative; display: flex; align-items: center; }
+/* ×2 hangs off the right edge of the rate, so the rate itself stays in the middle of the cell */
 .gc-mult {
-  flex: none; height: 13px; padding: 0 2px; border-radius: 7px; pointer-events: auto;
-  font-size: 8px; font-weight: 900; line-height: 11px; cursor: pointer; font-variant-numeric: tabular-nums;
-  color: rgba(255, 244, 220, .55); background: rgba(0, 0, 0, .35); border: 1px solid rgba(217, 183, 122, .3);
+  position: absolute; left: calc(100% + 2px); top: 50%; transform: translateY(-50%);
+  height: 13px; padding: 0 2px; border-radius: 7px; pointer-events: auto;
+  font-size: 8px; font-weight: 900; line-height: 11px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap;
+  color: rgba(255, 244, 220, .5); background: rgba(0, 0, 0, .35); border: 1px solid rgba(217, 183, 122, .28);
 }
 .gc-mult:hover { color: #fff; border-color: var(--gold); }
 .gc-mult.set { color: #fff; background: linear-gradient(180deg, #d0503a, #8e2014); border-color: #ffb8a0; }
-/* the rate shrinks with the cell so "0.25%" and its ×2 stay on one line */
-.gc-rate-val { display: flex; align-items: baseline; font-size: min(13.5px, calc((100cqw - 20px) / 2.85)); font-weight: 900; color: var(--cream); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gc-rate.on { color: #3a2205; background: linear-gradient(180deg, #f0c766, #b98a2e); border-color: #fff3c4; }
+/* the rate shrinks with the cell so "0.25%" plus the ×2 on its right stay inside */
+.gc-rate-val { display: flex; align-items: baseline; font-size: min(14px, calc((100cqw - 38px) / 2.8)); font-weight: 900; line-height: 19px; color: var(--cream); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gc-rate.on { color: #3a2205; background: linear-gradient(180deg, #f3cd6d, #b98a2e); border-color: #fff3c4; box-shadow: 0 0 6px rgba(243, 205, 109, .45); }
 .gc-rate.on .gc-rate-val { color: #3a2205; }
+.gc-rate.on .gc-mult:not(.set) { color: rgba(58, 34, 5, .65); background: rgba(255, 248, 225, .35); border-color: rgba(58, 34, 5, .3); }
 .gc-custom { cursor: text; }
-.gc-custom .gc-rate-val { font-size: min(13.5px, calc((100cqw - 4px) / 3.4)); }
-.gc-custom-in { width: min(3.2em, calc(100cqw - 16px)); padding: 0 1px; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: right; }
-.gc-custom-in:focus { outline: none; }
-.gc-custom-in::placeholder { color: inherit; opacity: .4; }
+.gc-custom .gc-rate-val { align-self: center; font-size: min(14px, calc((100cqw - 6px) / 3.6)); }
+.gc-custom-in { width: min(3em, calc(100cqw - 22px)); height: 17px; margin-right: 1px; padding: 0 3px; border: 1px solid rgba(217, 183, 122, .35); border-radius: 3px; background: rgba(0, 0, 0, .35); color: inherit; font: inherit; line-height: 15px; text-align: right; }
+.gc-custom-in:focus { outline: none; border-color: var(--gold); }
+.gc-custom-in::placeholder { color: inherit; opacity: .35; }
+.gc-custom.on .gc-custom-in { background: rgba(255, 248, 225, .45); border-color: rgba(58, 34, 5, .35); }
 .gc-custom.bad { border-color: #e65b4c; box-shadow: 0 0 0 1px #e65b4c; }
-.gc-draws { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.gc-draws { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 5px 6px; border-radius: 6px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(217, 183, 122, .2); }
 .gc-draws-name { flex: none; font-size: 11.5px; font-weight: 800; color: var(--parch); }
 .gc-draws .gc-hold-in { flex: 1; }
 .gc-odds { padding: 5px 9px 6px; }

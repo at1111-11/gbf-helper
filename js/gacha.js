@@ -118,13 +118,14 @@
       barText.textContent = sparks ? `천장 ${sparks}번${rest ? ` + ${num(rest, 0)}연` : ''}` : `천장까지 ${num(D.GACHA.spark - rest, 0)}연`;
     });
     return h('div', { class: 'gc-total', 'aria-live': 'polite' },
-      h('div', { class: 'gc-total-main' }, h('span', { class: 'gc-total-label', text: '총' }), big, h('span', { class: 'gc-total-unit', text: '연' })),
+      h('div', { class: 'gc-total-main' }, h('span', { class: 'gc-total-label', text: '총 연차' }),
+        h('span', { class: 'gc-total-big' }, big, h('span', { class: 'gc-total-unit', text: '연' }))),
       h('div', { class: 'gc-total-lines' }, line1, line2),
       h('div', { class: 'gc-spark' }, bar, barText));
   }
 
   // Rate picker: equal cells (the presets and a typed rate), name above, rate below. Each preset has a small
-  // ×2 button in its lower right corner: ×2 → ×3 → back to none (2026-12-08 request); it also picks that rate.
+  // ×2 button right of its rate: ×2 → ×3 → back to none (2026-12-08 request); it also picks that rate.
   function rateCells() {
     const cells = D.GACHA_RATES.map(r => {
       const val = h('b', { class: 'gc-rate-val', dataset: { val: r.id } });
@@ -136,7 +137,8 @@
       });
       const cell = h('div', { class: 'gc-rate' }, pick,
         h('span', { class: 'gc-rate-name', text: r.label.replace('/', '/' + String.fromCharCode(0x200b)) }), // zero-width space: may wrap after the slash
-        h('span', { class: 'gc-rate-row' }, val, mult));
+        // the rate stays centred in the cell; its ×2 hangs off the rate's right edge (2026-12-08 request)
+        h('span', { class: 'gc-rate-row' }, h('span', { class: 'gc-rate-mid' }, val, mult)));
       syncs.push(() => {
         const on = g().rate === r.id, m = g().mult[r.id] || 1;
         cell.classList.toggle('on', on);
@@ -204,7 +206,7 @@
           holdTile('crystals', '보정석', 'img/item-crystal.webp', '개'),
           holdTile('singles', '단챠', 'img/gacha/ticket-1.webp', '장'),
           holdTile('tens', '10연', 'img/gacha/ticket-10.webp', '장')),
-        h('div', { class: 'gc-sub', text: '앞으로 받을 이벤트 · 눌러서 켜고 끄기, +1로 한 번 더' }),
+        h('div', { class: 'gc-sub' }, h('span', { class: 'gc-sub-name', text: '앞으로 받을 이벤트' }), h('span', { class: 'gc-sub-hint', text: '눌러서 켜기·끄기 · +1은 한 번 더' })),
         h('div', { class: 'gc-events' }, D.GACHA_EVENTS.map(eventBanner)),
         heldTotal()),
       card('획득 확률',
