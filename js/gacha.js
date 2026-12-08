@@ -101,11 +101,11 @@
     syncs.push(() => {
       const r = held();
       big.textContent = num(r.total, 0);
-      line1.replaceChildren(h('img', { src: 'img/item-crystal.webp', alt: '' }), `${num(r.crystals, 0)} → ${num(r.fromCrystals, 0)}연`,
-        r.leftover ? h('small', { text: ` 남는 ${num(r.leftover, 0)}` }) : null);
+      line1.replaceChildren(...[h('img', { src: 'img/item-crystal.webp', alt: '' }), `${num(r.crystals, 0)} → ${num(r.fromCrystals, 0)}연`,
+        r.leftover ? h('small', { text: ` 남는 ${num(r.leftover, 0)}` }) : null].filter(Boolean)); // replaceChildren would write null as text
       const extra = [r.eventCrystals ? `+${num(r.eventCrystals, 0)}` : '', r.eventTickets ? `+${r.eventTickets}연` : ''].filter(Boolean).join(' ');
-      line2.replaceChildren(h('img', { src: 'img/gacha/ticket-1.webp', alt: '' }), `티켓 ${num(r.tickets, 0)}연`,
-        extra ? h('small', { text: ` 이벤트 ${extra}` }) : null);
+      line2.replaceChildren(...[h('img', { src: 'img/gacha/ticket-1.webp', alt: '' }), `티켓 ${num(r.tickets, 0)}연`,
+        extra ? h('small', { text: ` 이벤트 ${extra}` }) : null].filter(Boolean));
       const sparks = Math.floor(r.total / D.GACHA.spark), rest = r.total % D.GACHA.spark;
       bar.style.width = `${sparks ? 100 : rest / D.GACHA.spark * 100}%`;
       bar.parentElement.classList.toggle('full', sparks > 0);

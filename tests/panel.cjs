@@ -306,6 +306,10 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     const evTops = await page.locator('.gc-ev').evaluateAll(e => e.map(x => Math.round(x.getBoundingClientRect().top)));
     assert.ok(evTops.slice(0, 4).every(t => t === evTops[0]) && evTops[4] > evTops[0], 'four banners a row: ' + evTops);
     await expect(page.locator('#gcTotal')).toHaveText('0');
+    // nothing held: the lines read plainly (1.21.0 showed "null" at their end)
+    await expect(page.locator('#gcDetail')).toHaveText('0 → 0연');
+    await expect(page.locator('#gcTickets')).toHaveText('티켓 0연');
+    assert.ok(!/null|undefined|NaN/.test(await page.locator('#calc-gacha').innerText()), 'no null / NaN text');
     const gcBefore = await boxes(page, '.gc-card, .gc-hold, .gc-ev, .gc-total, .gc-rate, .gc-odd, .gc-odds-foot');
     await page.fill('[data-key="crystals"]', '10000');
     await page.fill('[data-key="singles"]', '3');
