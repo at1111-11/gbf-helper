@@ -860,10 +860,21 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gl-g-in { font-size: 20px; background: linear-gradient(180deg, #4277b3, #1d3c63); }
 .gl-g-zero { font-size: 18px; background: radial-gradient(circle at 50% 35%, #e0613f, #7a1d10); }
 .gl-g-acct { font-size: 12px; letter-spacing: .5px; background: linear-gradient(180deg, #74629a, #3a2d57); }
-.gl-g-move { font-size: 11px; background: linear-gradient(180deg, #57843f, #2a4620); }
-.gl-g-solo { font-size: 9px; letter-spacing: .2px; background: linear-gradient(180deg, #96652f, #4a2c10); }
+/* 1.28.0 symbols: short marks on small coloured tiles (sized so the longest, CAFE/HOST, fits 34px) */
+.gl-g-no { font-size: 13px; background: radial-gradient(circle at 50% 35%, #9a9a9a, #3c3c3c); }
+.gl-g-zzz { font-size: 14px; font-style: italic; background: linear-gradient(180deg, #5a6e8c, #2b3548); }
+.gl-g-code, .gl-g-host { font-size: 9.5px; letter-spacing: .2px; background: linear-gradient(180deg, #b0452f, #5e1d12); }
+.gl-g-code { background: linear-gradient(180deg, #3f8a7a, #1c463d); }
+.gl-g-cy, .gl-g-pd { font-size: 13px; background: linear-gradient(180deg, #2f4f86, #17284a); }
+.gl-g-pd { background: linear-gradient(180deg, #74629a, #3a2d57); }
+.gl-g-h24 { font-size: 11px; background: radial-gradient(circle at 50% 35%, #e0613f, #7a1d10); }
+.gl-g-comic { font-size: 11px; color: #3b2412; text-shadow: none; background: linear-gradient(180deg, #fbf3e4, #e3d3b5); }
+.gl-g-fes, .gl-g-cafe { font-size: 9.5px; letter-spacing: .3px; background: linear-gradient(180deg, #c06a9a, #6a2650); }
+.gl-g-cafe { background: linear-gradient(180deg, #8a5a32, #4a2c14); }
+.gl-g-mat { font-size: 18px; color: #c9a0ff; background: radial-gradient(circle at 50% 40%, #4a3466, #221630); }
+.gl-g-season { font-size: 10px; background: linear-gradient(180deg, #d08a2c, #6e3e0e); }
+.gl-g-dual { font-size: 11px; background: linear-gradient(180deg, #4277b3, #1d3c63); }
 .gl-g-star { font-size: 22px; color: #ffd65a; }
-.gl-g-tstar { font-size: 22px; color: #9ad8ff; text-shadow: 0 0 5px #3aa0ff, 0 1px 1px #000; }
 .gl-g-grid::before {
   content: ""; width: 7px; height: 7px; border-radius: 1px; background: #e8d6ae; transform: translate(-9px, -9px);
   box-shadow: 9px 0 #e8d6ae, 18px 0 #e8d6ae, 0 9px #e8d6ae, 9px 9px #ffd98a, 18px 9px #e8d6ae, 0 18px #e8d6ae, 9px 18px #e8d6ae, 18px 18px #e8d6ae;

@@ -113,7 +113,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await bonus.locator('.chip-item').click();
     await expect(bonus.locator('.count')).toHaveText('0/1');
     assert.equal(await page.locator('.sign').count(), 0);
-    const broken = await page.locator('img').evaluateAll(imgs => imgs.filter(i => !i.complete || !i.naturalWidth).map(i => i.src));
+    const broken = await page.locator('img').evaluateAll(imgs => imgs.filter(i => (!i.complete || !i.naturalWidth) && !(i.loading === 'lazy' && i.closest('.gl-wrap'))).map(i => i.src)); // 용어집 icons load lazily; checked in the 저널 part
     assert.deepEqual(broken, []);
     assert.equal(await page.locator('.tile-monthly .tile-icons img').evaluateAll(els => els.filter(e => getComputedStyle(e).display !== 'none').length), 3, '월간교환 tab shows 골드문 · 반홍 · 시드');
     assert.equal(await page.locator('.tile-pattern .tile-icons img').getAttribute('src'), 'img/raids/versusia.webp');
@@ -238,7 +238,13 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(gl.count >= 50 && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
     assert.equal(gl.jump, gl.chos, 'one consonant button per group, same order');
-    for (const term of ['퐞', '히히', '보정석', '천장', '자발', '파상', '풀오토', '고전장', '근근', '쯔요']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
+    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '천원']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
+    const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) }) });
+    await expect(row('엘멘화').locator('.gl-aka')).toHaveText('갈갈');
+    await expect(row('엄마').locator('.gl-desc')).toContainText('고난이도 레이드 베르수시아 혹은 베르수시아 소환석');
+    await expect(row('페첸').locator('.gl-aka')).toHaveText('fc · 페이탈 체인');
     await page.locator('.gl-row img').evaluateAll(imgs => Promise.all(imgs.map(i => { i.loading = 'eager'; return i.decode().catch(() => null); })));
     assert.deepEqual(await page.locator('.gl-row img').evaluateAll(imgs => imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'))), [], '용어집 icons load');
     for (const width of [300, 360, 480]) {

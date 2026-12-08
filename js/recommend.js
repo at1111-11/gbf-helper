@@ -72,7 +72,10 @@
   function glossaryIcon(icon) {
     if (icon.startsWith('g:')) {
       const name = icon.slice(2);
-      const mark = { in: '»', zero: '0', acct: 'ID', move: '1·2', solo: 'SOLO', star: '★', tstar: '★' }[name] || '';
+      const mark = {
+        in: '»', zero: '0', acct: 'ID', star: '★', no: 'NO', zzz: 'zZ', code: '#ID', cy: 'Cy', pd: 'PD', h24: '24h',
+        comic: '4컷', fes: 'FES', cafe: 'CAFE', mat: '◆', season: '할·수', dual: '1+1', host: 'HOST'
+      }[name] || '';
       return h('span', { class: `gl-icon gl-g gl-g-${name}`, 'aria-hidden': 'true' }, mark);
     }
     return h('span', { class: 'gl-icon' }, h('img', { src: icon, alt: '', loading: 'lazy' }));
