@@ -730,7 +730,7 @@ button.chip-item:hover { filter: brightness(1.08); }
 /* Two half-size cards per row (2026-12-07); an odd last card sits centered at the same width. */
 .rc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 460px; margin: 0 auto; }
 .rc-list > .rc-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
-.rc-list + .ribbon { margin-top: 24px; } /* room between 사이트 and 유튜버 */
+/* room between sections: see .gl-wrap + .ribbon below */
 .rc-card {
   display: flex; flex-direction: column;
   border-radius: 8px; overflow: hidden; background: #22150c;
@@ -820,6 +820,57 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 }
 .rc-desc { margin: 0; font-size: 12.5px; text-align: center; word-break: keep-all; }
 .rc-desc em { font-style: normal; font-weight: 800; color: #ffd98a; }
+
+/* ---- 저널 용어집 (2026-12-09): consonant buttons on top, then one dark board per consonant with
+   [icon] word · other forms / meaning rows. Words and consonants use the card serif; meanings the panel font. ---- */
+.gl-wrap { max-width: 460px; margin: 0 auto; --serif: "Gowun Batang Note", "Gowun Batang", "Nanum Myeongjo", "Batang", "AppleMyungjo", serif; }
+.rc-list + .ribbon, .gl-wrap + .ribbon { margin-top: 24px; }
+.gl-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 0 0 10px; }
+.gl-jump-btn {
+  width: 27px; height: 27px; padding: 0; border-radius: 50%; cursor: pointer;
+  font: 700 13px/1 var(--serif); color: #3b2412;
+  background: linear-gradient(180deg, #fffaf0, #f1e4c8); border: 1.5px solid #b08850;
+  box-shadow: 0 0 0 1.5px #f6ecd6, 0 2px 4px rgba(40, 20, 5, .45); transition: transform .12s, box-shadow .12s;
+}
+.gl-jump-btn:hover, .gl-jump-btn:focus-visible { transform: translateY(-1px); outline: none; box-shadow: 0 0 0 1.5px #f6ecd6, 0 0 0 3px rgba(243, 205, 109, .85), 0 3px 6px rgba(40, 20, 5, .45); }
+.gl-group {
+  scroll-margin-top: calc(var(--top-h) + 8px); margin-bottom: 10px; border-radius: 8px; overflow: hidden; background: #22150c;
+  border: 1px solid #1a0e07; box-shadow: 0 0 0 1px rgba(217, 183, 122, .35), 0 6px 14px rgba(0, 0, 0, .45);
+}
+.gl-cho {
+  margin: 0; padding: 3px 12px; font: 700 15px/1.35 var(--serif); color: #f8eedb; text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
+  background: linear-gradient(180deg, #5b3b24, #33200f); border-bottom: 2px solid #b08850;
+  box-shadow: inset 0 1px 0 rgba(255, 230, 180, .25);
+}
+.gl-row { display: flex; align-items: flex-start; gap: 9px; padding: 7px 10px 8px; background: linear-gradient(180deg, #3a2618, #2a1b10); }
+.gl-row + .gl-row { border-top: 1px solid rgba(217, 183, 122, .16); }
+.gl-icon {
+  flex: none; width: 34px; height: 34px; margin-top: 1px; border-radius: 6px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #54402c, #1c120a); box-shadow: 0 0 0 1px #b08850, 0 2px 4px rgba(0, 0, 0, .5);
+}
+.gl-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gl-text { flex: 1; min-width: 0; }
+.gl-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; }
+.gl-term { font: 700 14.5px/1.3 var(--serif); color: #ffd98a; }
+.gl-aka { font-size: 11px; font-weight: 700; color: #c9ae88; }
+.gl-desc { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: #f3ead8; word-break: keep-all; overflow-wrap: anywhere; }
+/* drawn symbols for words with no game icon */
+.gl-g { position: relative; font: 900 13px/1 system-ui, sans-serif; color: #fff3c4; text-shadow: 0 1px 1px #000; }
+.gl-g-in { font-size: 20px; background: linear-gradient(180deg, #4277b3, #1d3c63); }
+.gl-g-zero { font-size: 18px; background: radial-gradient(circle at 50% 35%, #e0613f, #7a1d10); }
+.gl-g-acct { font-size: 12px; letter-spacing: .5px; background: linear-gradient(180deg, #74629a, #3a2d57); }
+.gl-g-move { font-size: 11px; background: linear-gradient(180deg, #57843f, #2a4620); }
+.gl-g-solo { font-size: 9px; letter-spacing: .2px; background: linear-gradient(180deg, #96652f, #4a2c10); }
+.gl-g-star { font-size: 22px; color: #ffd65a; }
+.gl-g-tstar { font-size: 22px; color: #9ad8ff; text-shadow: 0 0 5px #3aa0ff, 0 1px 1px #000; }
+.gl-g-grid::before {
+  content: ""; width: 7px; height: 7px; border-radius: 1px; background: #e8d6ae; transform: translate(-9px, -9px);
+  box-shadow: 9px 0 #e8d6ae, 18px 0 #e8d6ae, 0 9px #e8d6ae, 9px 9px #ffd98a, 18px 9px #e8d6ae, 0 18px #e8d6ae, 9px 18px #e8d6ae, 18px 18px #e8d6ae;
+}
+.gl-g-yt { background: radial-gradient(circle at 50% 40%, #fbf3e4, #e3d3b5); }
+.gl-g-yt::before { content: ""; width: 24px; height: 17px; border-radius: 5px; background: #e62117; }
+.gl-g-yt::after { content: ""; position: absolute; left: 15px; top: 12px; border: 5px solid transparent; border-left: 8px solid #fff; border-right: 0; }
 
 /* ---------- 계산기 tab: 가챠 계산기 on top, 극성기 계산기 below ---------- */
 .tile-trehun .tile-icons img:not(:first-child) { display: block; }

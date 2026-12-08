@@ -67,10 +67,48 @@
         h('p', { class: 'rc-desc' }, desc(s.desc))));
   }
 
+  // 용어집 (js/glossary.js): one row per word — icon, word (+ other forms), meaning — grouped under its first consonant,
+  // in 가나다 order, with a row of consonant buttons on top that jump to each group.
+  function glossaryIcon(icon) {
+    if (icon.startsWith('g:')) {
+      const name = icon.slice(2);
+      const mark = { in: '»', zero: '0', acct: 'ID', move: '1·2', solo: 'SOLO', star: '★', tstar: '★' }[name] || '';
+      return h('span', { class: `gl-icon gl-g gl-g-${name}`, 'aria-hidden': 'true' }, mark);
+    }
+    return h('span', { class: 'gl-icon' }, h('img', { src: icon, alt: '', loading: 'lazy' }));
+  }
+
+  function glossary() {
+    const G = root.GBF_GLOSSARY;
+    const groups = [];
+    for (const term of [...G.TERMS].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0))) {
+      const cho = G.initial(term.t);
+      if (!groups.length || groups[groups.length - 1].cho !== cho) groups.push({ cho, terms: [] });
+      groups[groups.length - 1].terms.push(term);
+    }
+    const jump = k => {
+      const el = document.getElementById(`gl-cho-${k}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    return h('div', { class: 'gl-wrap' },
+      h('nav', { class: 'gl-jump', 'aria-label': '용어집 자음' }, groups.map((g, k) =>
+        h('button', { type: 'button', class: 'gl-jump-btn', 'aria-label': `${g.cho}으로 이동`, onclick: () => jump(k) }, g.cho))),
+      groups.map((g, k) => h('section', { class: 'gl-group', id: `gl-cho-${k}`, dataset: { cho: g.cho } },
+        h('h3', { class: 'gl-cho' }, h('span', { text: g.cho })),
+        g.terms.map(term => h('div', { class: 'gl-row' },
+          glossaryIcon(term.icon),
+          h('div', { class: 'gl-text' },
+            h('div', { class: 'gl-head' },
+              h('b', { class: 'gl-term', text: term.t }),
+              term.aka ? h('span', { class: 'gl-aka', text: term.aka }) : null),
+            h('p', { class: 'gl-desc', text: term.d })))))));
+  }
+
   // Contents at the top: one Journal-style banner per section. Pressing a banner scrolls to its section.
   const SECTIONS = [
     { id: 'sites', title: '사이트', banner: 'img/notes/banner-sites.webp', items: SITES },
-    { id: 'youtubers', title: '유튜버', banner: 'img/notes/banner-youtubers.webp', items: YOUTUBERS }
+    { id: 'youtubers', title: '유튜버', banner: 'img/notes/banner-youtubers.webp', items: YOUTUBERS },
+    { id: 'glossary', title: '용어집', banner: 'img/notes/banner-glossary.webp', body: glossary }
   ];
 
   function toc() {
@@ -89,7 +127,7 @@
     if (!host) return;
     host.replaceChildren(toc(), ...SECTIONS.flatMap(sec => [
       h('h2', { class: 'ribbon', id: `rc-sec-${sec.id}` }, h('span', { text: sec.title })),
-      h('div', { class: 'rc-list', dataset: { section: sec.id } }, sec.items.map((s, i) => card(s, i, sec)))]));
+      sec.body ? sec.body() : h('div', { class: 'rc-list', dataset: { section: sec.id } }, sec.items.map((s, i) => card(s, i, sec)))]));
   }
   root.GBF_RECOMMEND = { SITES, YOUTUBERS, mount() { render(); }, render };
 })(globalThis);

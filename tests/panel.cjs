@@ -127,7 +127,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-card')).toHaveCount(5);
     await expect(page.locator('#tab-recommend .rc-hero img[src="img/vane.webp"]')).toHaveCount(0);
     assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ 공식 채널', '★ GBF.WIKI', '★ 루리아노트', 'GBFAL', '친구 찾기']); // 공식 first, 친구 찾기 last (2026-12-09)
-    await expect(page.locator('#tab-recommend > .ribbon')).toHaveText(['사이트', '유튜버']); // section lines like the other tabs
+    await expect(page.locator('#tab-recommend > .ribbon')).toHaveText(['사이트', '유튜버', '용어집']); // section lines like the other tabs
     // The round picture is the link (2026-11-27 request); the name is plain text.
     assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://granbluefantasy.com/ja/news/', 'https://x.com/granbluefantasy', 'https://gbf.wiki/', 'https://lyria-note-korean.com/', 'https://mizagbf.github.io/GBFAL/index.html', 'https://gbf-to-me-my-friend.vercel.app/']);
     assert.deepEqual(await page.locator('#rc-sites-0 a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('aria-label'))), ['공식 사이트 뉴스 열기', '공식 X 열기']); // two pictures share the 공식 card
@@ -181,8 +181,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#tab-recommend .rc-ribbon a')).toHaveCount(0);
     await expect(page.locator('#tab-recommend .rc-url')).toHaveCount(0); // no address line
     // Contents on top (above the 사이트 line): Journal-style section banners; "사이트" scrolls to that section.
-    assert.deepEqual(await page.locator('#tab-recommend > *').evaluateAll(els => els.map(e => e.classList[0])), ['rc-toc', 'ribbon', 'rc-list', 'ribbon', 'rc-list']);
-    assert.deepEqual(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.map(x => x.alt)), ['사이트', '유튜버']);
+    assert.deepEqual(await page.locator('#tab-recommend > *').evaluateAll(els => els.map(e => e.classList[0])), ['rc-toc', 'ribbon', 'rc-list', 'ribbon', 'rc-list', 'ribbon', 'gl-wrap']);
+    assert.deepEqual(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.map(x => x.alt)), ['사이트', '유튜버', '용어집']);
     assert.ok(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.every(x => x.complete && x.naturalWidth === 720)), 'banner pictures load');
     await page.setViewportSize({ width: 360, height: 400 });
     await page.evaluate(() => window.scrollTo(0, 400));
@@ -213,7 +213,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // fonts.check() cannot see a letter missing from the cut-down file; measure each letter against plain fallbacks
     // (1.24.0: 기공사 노아's "기공초에추천" fell back to another font until the file was fetched again)
     const missing = await page.evaluate(() => {
-      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body, #tab-recommend .rc-link')].map(e => e.textContent).join('').replace(/s/g, ''))];
+      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body, #tab-recommend .rc-link, #tab-recommend .gl-term, #tab-recommend .gl-cho, #tab-recommend .gl-jump-btn')].map(e => e.textContent).join('').replace(/s/g, ''))];
       const c = document.createElement('canvas').getContext('2d');
       return t.filter(ch => ['400', '700'].some(w => ['monospace', 'serif'].every(fb => {
         c.font = `${w} 40px "Gowun Batang Note", ${fb}`; const x = c.measureText(ch).width; c.font = `${w} 40px ${fb}`; return x === c.measureText(ch).width;
@@ -222,6 +222,39 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.equal(missing, '', 'every card letter is in the cut-down Gowun Batang files');
     assert.equal(await page.locator('#tab-recommend .rc-body').first().evaluate(e => getComputedStyle(e).textAlign), 'center');
     await expect(page.locator('#tab-recommend .rc-desc em')).toHaveText(['엄청나게']);
+    // 용어집 (2026-12-09): gallery words in 가나다 order under their first consonant, each with an icon; the consonant
+    // buttons jump to their group; rude forms are left out; nothing spills out at narrow widths.
+    const gl = await page.evaluate(() => {
+      const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', ini = w => CHO[Math.floor((w.charCodeAt(0) - 0xac00) / 588)];
+      const groups = [...document.querySelectorAll('.gl-group')].map(g => ({ cho: g.querySelector('.gl-cho').textContent, terms: [...g.querySelectorAll('.gl-term')].map(t => t.textContent) }));
+      const all = groups.flatMap(g => g.terms);
+      return {
+        count: all.length, sorted: all.every((t, i) => !i || all[i - 1] < t),
+        grouped: groups.every(g => g.terms.length && g.terms.every(t => ini(t) === g.cho)),
+        chos: groups.map(g => g.cho).join(''), jump: [...document.querySelectorAll('.gl-jump-btn')].map(b => b.textContent).join(''),
+        icons: [...document.querySelectorAll('.gl-row')].every(r => { const i = r.querySelector('.gl-icon'); return i && (i.classList.contains('gl-g') || i.querySelector('img')); }),
+        rude: /좆|씨발|시발/.test(document.querySelector('.gl-wrap').textContent)
+      };
+    });
+    assert.ok(gl.count >= 50 && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
+    assert.equal(gl.jump, gl.chos, 'one consonant button per group, same order');
+    for (const term of ['퐞', '히히', '보정석', '천장', '자발', '파상', '풀오토', '고전장', '근근', '쯔요']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    await page.locator('.gl-row img').evaluateAll(imgs => Promise.all(imgs.map(i => { i.loading = 'eager'; return i.decode().catch(() => null); })));
+    assert.deepEqual(await page.locator('.gl-row img').evaluateAll(imgs => imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'))), [], '용어집 icons load');
+    for (const width of [300, 360, 480]) {
+      await page.setViewportSize({ width, height: 760 });
+      const spill = await page.locator('.gl-row').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1 || r.querySelector('.gl-icon').getBoundingClientRect().width !== 34).map(r => r.textContent));
+      assert.deepEqual(spill, [], `용어집 rows fit at ${width}px`);
+    }
+    await page.setViewportSize({ width: 360, height: 400 });
+    await page.locator('.rc-banner[data-target="rc-sec-glossary"]').evaluate(b => b.click());
+    await page.waitForTimeout(700);
+    assert.ok(await page.evaluate(() => { const c = document.getElementById('rc-sec-glossary').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return c.top >= top - 1 && c.top < window.innerHeight; }), '용어집 section is scrolled into view');
+    await page.locator('.gl-jump-btn', { hasText: 'ㅍ' }).click();
+    await page.waitForTimeout(700);
+    assert.ok(await page.evaluate(() => { const g = document.querySelector('.gl-group[data-cho="ㅍ"]').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return g.top >= top - 1 && g.top < window.innerHeight; }), 'ㅍ button jumps to the ㅍ words');
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole('tab', { name: '월간교환' }).click();
     checks.push('First open: no title sign, 8 shops with pictures (데일리 보너스 [누락 확인] last), exchanged counts start at 0 of 골드문 2 · 반홍 710 · 시드 1,700, reset on the 1st at 05:00');
 
