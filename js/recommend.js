@@ -20,8 +20,8 @@
       desc: '인게임정보 한국어화를 진행중인 팬사이트' },
     { name: 'GBFAL', star: false, url: 'https://mizagbf.github.io/GBFAL/index.html', img: 'img/notes/gbfal.webp', fit: 'logo', theme: 'pink',
       desc: '고화질 일러스트 파일을 구할 수 있는 사이트' },
-    // gbf-to-me-my-friend.vercel.app calls itself "그랑블루 판타지 친구 찾기"; picture = its favicon item (Gold Brick)
-    { name: '친구 찾기', url: 'https://gbf-to-me-my-friend.vercel.app/', img: 'img/notes/friend.webp', bg: 'img/notes/friend.webp', fit: 'art', theme: 'sky',
+    // gbf-to-me-my-friend.vercel.app calls itself "그랑블루 판타지 친구 찾기"; picture = the Grandcypher (official art, no lettering)
+    { name: '친구 찾기', url: 'https://gbf-to-me-my-friend.vercel.app/', img: 'img/notes/friend.webp', bg: 'img/notes/friend-bg.webp', fit: 'art', theme: 'sky',
       desc: '프렌 구인 사이트' }
   ];
 

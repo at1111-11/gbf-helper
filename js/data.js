@@ -184,6 +184,10 @@
   // (worth 3,000 보정석, shown that way on its banner), so it adds 10 draws as tickets rather than 보정석.
   const GACHA = { crystalsPerDraw: 300, spark: 300 };
   const GACHA_EVENTS = [
+    // 90엔 단챠 / 월초 플래티넘 / 프리미엄 프라이데이 added 2026-12-09 with the user's amounts
+    { id: 'yen90', name: '90엔 단챠', crystals: 300 },
+    { id: 'platinum', name: '월초 플래티넘', crystals: 500 },
+    { id: 'friday', name: '프리미엄 프라이데이', crystals: 600 },
     { id: 'shinmetsu', name: '신멸전', crystals: 750 },
     { id: 'eternals', name: '십천중전기', crystals: 1250 },
     { id: 'rerun', name: '시나복각', crystals: 2300 },

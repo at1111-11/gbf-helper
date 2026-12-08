@@ -70,6 +70,13 @@
       h('span', { class: 'gc-hold-in' }, numberField(key, label), h('span', { class: 'gc-unit', text: unit })));
   }
 
+  // About how many em the name-and-amount tag is wide, so a long name (프리미엄 프라이데이) gets smaller text
+  // and short ones keep theirs: Korean letters ~.96em, digits ~.55em, commas/spaces ~.3em, plus icon and gaps.
+  function tagEm(name, amount) {
+    const w = ch => /[가-힣]/.test(ch) ? 0.96 : /d/.test(ch) ? 0.55 : 0.3;
+    return ([...name].reduce((n, ch) => n + w(ch), 0) + [...amount].reduce((n, ch) => n + w(ch), 0) * 0.95 + 2.1).toFixed(2);
+  }
+
   // Event banner (the real banner, small). Pressing the banner turns it on or off; only the +1 in the top left
   // stacks it (2026-12-08 request). Name and amount sit small in the lower right corner.
   function eventBanner(e) {
@@ -87,6 +94,7 @@
     });
     // +1 and the ×n count sit together above the banner's top left corner, outside the clipped box
     const box = h('div', { class: `gc-ev ev-${e.id}` }, add, h('span', { class: 'gc-ev-corner' }, more, badge));
+    box.style.setProperty('--tag-em', tagEm(e.name, num(e.worth || e.crystals, 0)));
     syncs.push(() => {
       const n = g().events[e.id] || 0;
       box.classList.toggle('on', n > 0);

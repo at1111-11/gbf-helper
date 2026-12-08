@@ -880,8 +880,8 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gc-ev-tag {
   position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 2px; max-width: 100%;
   padding: 0 3px 0 6px; border-top-left-radius: 5px; white-space: nowrap; line-height: 1.3;
-  /* text grows with the banner width so "십천중전기 1,250" always fits on one line */
-  font-size: min(9.5px, calc((100cqw - 10px) / 9.4));
+  /* text grows with the banner width so the name and amount always fit on one line (--tag-em: set per banner) */
+  font-size: min(9.5px, calc((100cqw - 10px) / var(--tag-em, 9.4)));
   background: linear-gradient(90deg, rgba(10, 5, 2, 0), rgba(10, 5, 2, .8) 8px);
 }
 .gc-ev-name { font-size: 1em; font-weight: 800; letter-spacing: -.04em; color: #fff; text-shadow: 0 1px 1px #000; }
