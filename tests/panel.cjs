@@ -124,12 +124,36 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.equal(await page.title(), '베인 노트'); // the extension / site name; the old 베인 노트 tab is now 저널
     await page.getByRole('tab', { name: '저널' }).click();
     // One profile-style card per site: picture, title ribbon (★ except GBFAL), centered text. No page header.
-    await expect(page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-card')).toHaveCount(3);
+    await expect(page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-card')).toHaveCount(5);
     await expect(page.locator('#tab-recommend .rc-hero img[src="img/vane.webp"]')).toHaveCount(0);
-    assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ GBF.WIKI', '★ 루리아노트', 'GBFAL']);
+    assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ 공식 채널', '★ GBF.WIKI', '★ 루리아노트', 'GBFAL', '친구 찾기']); // 공식 first, 친구 찾기 last (2026-12-09)
     await expect(page.locator('#tab-recommend > .ribbon')).toHaveText(['사이트', '유튜버']); // section lines like the other tabs
     // The round picture is the link (2026-11-27 request); the name is plain text.
-    assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://gbf.wiki/', 'https://lyria-note-korean.com/', 'https://mizagbf.github.io/GBFAL/index.html']);
+    assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://granbluefantasy.com/ja/news/', 'https://x.com/granbluefantasy', 'https://gbf.wiki/', 'https://lyria-note-korean.com/', 'https://mizagbf.github.io/GBFAL/index.html', 'https://gbf-to-me-my-friend.vercel.app/']);
+    assert.deepEqual(await page.locator('#rc-sites-0 a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('aria-label'))), ['공식 사이트 뉴스 열기', '공식 X 열기']); // two pictures share the 공식 card
+    await expect(page.locator('#rc-sites-0 .rc-desc')).toHaveText('공식 정보가 올라오는 사이트');
+    await expect(page.locator('#rc-sites-4 .rc-desc')).toHaveText('프렌 구인 사이트');
+    // GBF.WIKI shortcut buttons: right of the picture, one above the other, '→ name'
+    assert.deepEqual(await page.locator('#rc-sites-1 a.rc-link').evaluateAll(a => a.map(x => [x.textContent, x.getAttribute('href'), getComputedStyle(x, '::before').content])),
+      [['콜렉션 트래커', 'https://gbf.wiki/Collection_Tracker', '"→"'], ['가챠 히스토리', 'https://gbf.wiki/User:Auryona', '"→"']]);
+    for (const width of [300, 360, 480]) {
+      await page.setViewportSize({ width, height: 760 });
+      const hero = await page.evaluate(() => {
+        const box = e => e.getBoundingClientRect();
+        const wiki = document.querySelector('#rc-sites-1 .rc-hero'), pic = box(wiki.querySelector('.rc-portrait')), links = [...wiki.querySelectorAll('.rc-link')].map(box), h = box(wiki);
+        const off = document.querySelector('#rc-sites-0 .rc-hero'), pics = [...off.querySelectorAll('.rc-portrait')].map(box), oh = box(off);
+        const inside = (r, p) => r.left >= p.left + 2 && r.right <= p.right - 2 && r.top >= p.top && r.bottom <= p.bottom;
+        const left = Math.min(pic.left, ...links.map(l => l.left)), right = Math.max(pic.right, ...links.map(l => l.right));
+        return {
+          beside: links.every(l => l.left >= pic.right) && links[0].bottom <= links[1].top && Math.abs(links[0].left - links[1].left) < 1,
+          inside: [pic, ...links].every(r => inside(r, h)) && pics.every(r => inside(r, oh)),
+          centred: Math.abs((left + right) / 2 - (h.left + h.right) / 2) <= 1.5 && Math.abs((pics[0].left + pics[1].right) / 2 - (oh.left + oh.right) / 2) <= 1,
+          noSpill: [...wiki.querySelectorAll('.rc-link')].every(l => l.scrollWidth <= l.clientWidth + 1)
+        };
+      });
+      assert.deepEqual(hero, { beside: true, inside: true, centred: true, noSpill: true }, `journal pictures and shortcuts at ${width}px`);
+    }
+    await page.setViewportSize({ width: 360, height: 760 });
     // 유튜버 (2026-12-07): same card look, the four channels in the user's order, each icon opens the channel.
     const yt = page.locator('#tab-recommend .rc-list[data-section="youtubers"]');
     assert.deepEqual(await yt.locator('.rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ 쿠와트로', '★ 헤카테', '★ 덴가쿠', '레몬', '기공사 노아']); // 기공사 노아 added 2026-12-08
@@ -145,7 +169,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.ok(layout.tubes[0][1] === layout.tubes[1][1] && layout.tubes[2][1] === layout.tubes[3][1] && layout.tubes[2][1] > layout.tubes[0][1], 'YouTubers: two per row ' + JSON.stringify(layout.tubes));
     assert.ok(layout.tubes[4][1] > layout.tubes[2][1] && Math.abs(layout.tubes[4][0] + layout.tubes[4][2] / 2 - layout.mid) <= 1 && layout.tubes[4][2] === layout.tubes[0][2], 'the fifth YouTuber card is centered at the same width');
     assert.ok(layout.sites[0][1] === layout.sites[1][1] && layout.sites.every(c => c[2] <= layout.half), 'sites: two per row, half width ' + JSON.stringify(layout.sites));
-    assert.ok(Math.abs(layout.sites[2][0] + layout.sites[2][2] / 2 - layout.mid) <= 1, 'the third site card is centered');
+    assert.ok(layout.sites[2][1] === layout.sites[3][1] && Math.abs(layout.sites[4][0] + layout.sites[4][2] / 2 - layout.mid) <= 1 && layout.sites[4][2] === layout.sites[0][2], 'the fifth site card is centered at the same width');
     assert.ok(layout.gap >= 24, `room before 유튜버 (${layout.gap}px)`);
     assert.deepEqual(await yt.locator('a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://www.youtube.com/@gbfquwatoro32', 'https://www.youtube.com/@hecate_mk2', 'https://www.youtube.com/channel/UCQ5YkZwjrkHNu93QVJOxDKw', 'https://www.youtube.com/@lemoooon', 'https://www.youtube.com/@GRABLE_NOA']);
     await expect(yt.locator('a.rc-portrait').first()).toHaveAttribute('aria-label', '쿠와트로 채널 열기');
@@ -176,7 +200,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.ok(await page.locator('#tab-recommend .rc-desc').evaluateAll(d => d.every(x => getComputedStyle(x).textAlign === 'center')), 'descriptions are centered');
     assert.ok(await page.locator('#tab-recommend .rc-hero img').evaluateAll(a => a.every(i => i.complete && i.naturalWidth > 0)), 'site pictures load');
     // Each picture sits in a round frame (the user preferred circles to pictures filling the whole box).
-    assert.ok(await page.locator('#tab-recommend .rc-portrait').evaluateAll(p => p.length === 8 && p.every(x => { const r = x.getBoundingClientRect(); return getComputedStyle(x).borderRadius === '50%' && Math.abs(r.width - r.height) < 1 && r.width < x.parentElement.getBoundingClientRect().width / 2; })), 'round picture frames');
+    assert.ok(await page.locator('#tab-recommend .rc-portrait').evaluateAll(p => p.length === 11 && p.every(x => { const r = x.getBoundingClientRect(); return getComputedStyle(x).borderRadius === '50%' && Math.abs(r.width - r.height) < 1 && r.width < x.parentElement.getBoundingClientRect().width / 2; })), 'round picture frames');
     await expect(page.locator('#tab-recommend .rc-desc em').first()).toHaveCSS('font-style', 'normal'); // bold, not italic
     // Card text uses the bundled Gowun Batang (fonts/, OFL) and every letter on the cards is in the cut-down font file.
     const fontOk = await page.evaluate(async () => {
@@ -189,7 +213,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // fonts.check() cannot see a letter missing from the cut-down file; measure each letter against plain fallbacks
     // (1.24.0: 기공사 노아's "기공초에추천" fell back to another font until the file was fetched again)
     const missing = await page.evaluate(() => {
-      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body')].map(e => e.textContent).join('').replace(/s/g, ''))];
+      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body, #tab-recommend .rc-link')].map(e => e.textContent).join('').replace(/s/g, ''))];
       const c = document.createElement('canvas').getContext('2d');
       return t.filter(ch => ['400', '700'].some(w => ['monospace', 'serif'].every(fb => {
         c.font = `${w} 40px "Gowun Batang Note", ${fb}`; const x = c.measureText(ch).width; c.font = `${w} 40px ${fb}`; return x === c.measureText(ch).width;

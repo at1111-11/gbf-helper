@@ -6,13 +6,23 @@
   // Picture: shown in a round frame on a themed backdrop ('art' = a picture that fills the circle,
   // 'logo' = a logo fitted inside it). bg: an optional picture shown soft and blurred behind the circle.
   // desc: plain text, with *word* drawn bold.
+  // pics: several round pictures sharing one card (each its own link). links: shortcut buttons beside the picture.
+  // 2026-12-09: 공식 (news site + X) first, GBF.WIKI shortcuts, 친구 찾기 last — names/notes are the user's words.
   const SITES = [
+    { name: '공식 채널', star: true, theme: 'sky', desc: '공식 정보가 올라오는 사이트',
+      pics: [
+        { url: 'https://granbluefantasy.com/ja/news/', img: 'img/notes/official-gbf.webp', fit: 'art', label: '공식 사이트 뉴스' },
+        { url: 'https://x.com/granbluefantasy', img: 'img/notes/official-x.webp', fit: 'art', label: '공식 X' }] },
     { name: 'GBF.WIKI', star: true, url: 'https://gbf.wiki/', img: 'img/notes/gbf-wiki.webp', fit: 'logo', theme: 'sky',
-      desc: '정보량이 *엄청나게* 많은 서양권 위키' },
+      desc: '정보량이 *엄청나게* 많은 서양권 위키',
+      links: [{ label: '콜렉션 트래커', url: 'https://gbf.wiki/Collection_Tracker' }, { label: '가챠 히스토리', url: 'https://gbf.wiki/User:Auryona' }] },
     { name: '루리아노트', star: true, url: 'https://lyria-note-korean.com/', img: 'img/notes/lyria-note-face.webp', bg: 'img/notes/lyria-note.webp', fit: 'art', theme: 'meadow',
       desc: '인게임정보 한국어화를 진행중인 팬사이트' },
     { name: 'GBFAL', star: false, url: 'https://mizagbf.github.io/GBFAL/index.html', img: 'img/notes/gbfal.webp', fit: 'logo', theme: 'pink',
-      desc: '고화질 일러스트 파일을 구할 수 있는 사이트' }
+      desc: '고화질 일러스트 파일을 구할 수 있는 사이트' },
+    // gbf-to-me-my-friend.vercel.app calls itself "그랑블루 판타지 친구 찾기"; picture = its favicon item (Gold Brick)
+    { name: '친구 찾기', url: 'https://gbf-to-me-my-friend.vercel.app/', img: 'img/notes/friend.webp', bg: 'img/notes/friend.webp', fit: 'art', theme: 'sky',
+      desc: '프렌 구인 사이트' }
   ];
 
   // Japanese GBF YouTubers the user picked (2026-12-07), in the user's order. Picture = the channel icon, also shown
@@ -36,15 +46,21 @@
   }
 
   // The round picture is the link (opens the site); the name in the ribbon is plain text.
+  // Shortcut buttons (rounded boxes, "→ name") stand one above the other right of the picture; the whole group is centred.
   function card(s, i, sec) {
     const what = sec.id === 'youtubers' ? '채널' : '사이트';
+    const pics = s.pics || [{ url: s.url, img: s.img, fit: s.fit }];
+    const out = { target: '_blank', rel: 'noopener noreferrer' };
     return h('article', { class: 'rc-card', id: `rc-${sec.id}-${i}` },
       h('div', { class: `rc-hero theme-${s.theme}` },
         s.bg ? h('img', { class: 'rc-bg', src: s.bg, alt: '', 'aria-hidden': 'true' }) : null,
-        h('a', {
-          class: `rc-portrait is-${s.fit}`, href: s.url, target: '_blank', rel: 'noopener noreferrer',
-          title: `${s.name} 열기`, 'aria-label': `${s.name} ${what} 열기`
-        }, h('img', { src: s.img, alt: '' }))),
+        pics.map(p => h('a', Object.assign({
+          class: `rc-portrait is-${p.fit}`, href: p.url,
+          title: `${p.label || s.name} 열기`, 'aria-label': p.label ? `${p.label} 열기` : `${s.name} ${what} 열기`
+        }, out), h('img', { src: p.img, alt: '' }))),
+        s.links ? h('div', { class: 'rc-links' }, s.links.map(l => h('a', Object.assign({
+          class: 'rc-link', href: l.url, title: `${s.name} ${l.label} 열기`, 'aria-label': `${s.name} ${l.label} 바로가기`
+        }, out), h('span', { text: l.label })))) : null),
       h('h3', { class: 'rc-ribbon' },
         s.star ? h('span', { class: 'rc-star', text: '★' }) : null, s.star ? ' ' : null, s.name),
       h('div', { class: 'rc-body' },
