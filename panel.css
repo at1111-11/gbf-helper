@@ -854,6 +854,15 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gl-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; }
 .gl-term { font: 700 14.5px/1.3 var(--serif); color: #ffd98a; }
 .gl-aka { font-size: 11px; font-weight: 700; color: #c9ae88; }
+/* 1.29.0 kind tag beside the word (무기 / 캐릭 / 레이드 …): a small tinted chip, colour by kind */
+.gl-kind { align-self: center; padding: 1px 5px 0; border-radius: 4px; font-size: 9.5px; font-weight: 700; line-height: 1.45;
+  color: #e9dcc0; background: rgba(233, 220, 192, .12); box-shadow: inset 0 0 0 1px rgba(233, 220, 192, .22); }
+.gl-kind[data-kind="무기"] { color: #ffc98a; background: rgba(255, 170, 80, .14); box-shadow: inset 0 0 0 1px rgba(255, 170, 80, .35); }
+.gl-kind[data-kind="캐릭"] { color: #ffb3c8; background: rgba(255, 130, 170, .13); box-shadow: inset 0 0 0 1px rgba(255, 130, 170, .33); }
+.gl-kind[data-kind="레이드"] { color: #ff9f8f; background: rgba(240, 90, 70, .14); box-shadow: inset 0 0 0 1px rgba(240, 90, 70, .35); }
+.gl-kind[data-kind="가챠"] { color: #c7b4ff; background: rgba(150, 120, 255, .14); box-shadow: inset 0 0 0 1px rgba(150, 120, 255, .35); }
+.gl-kind[data-kind="편성"], .gl-kind[data-kind="직업"] { color: #9fd8ff; background: rgba(90, 170, 240, .13); box-shadow: inset 0 0 0 1px rgba(90, 170, 240, .33); }
+.gl-kind[data-kind="아이템"] { color: #a8e6a0; background: rgba(110, 200, 100, .12); box-shadow: inset 0 0 0 1px rgba(110, 200, 100, .32); }
 .gl-desc { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: #f3ead8; word-break: keep-all; overflow-wrap: anywhere; }
 /* drawn symbols for words with no game icon */
 .gl-g { position: relative; font: 900 13px/1 system-ui, sans-serif; color: #fff3c4; text-shadow: 0 1px 1px #000; }
@@ -874,6 +883,12 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gl-g-mat { font-size: 18px; color: #c9a0ff; background: radial-gradient(circle at 50% 40%, #4a3466, #221630); }
 .gl-g-season { font-size: 10px; background: linear-gradient(180deg, #d08a2c, #6e3e0e); }
 .gl-g-dual { font-size: 11px; background: linear-gradient(180deg, #4277b3, #1d3c63); }
+.gl-g-quota, .gl-g-tr { font-size: 11px; background: linear-gradient(180deg, #57843f, #2a4620); }
+.gl-g-tr { background: linear-gradient(180deg, #3f8a7a, #1c463d); }
+.gl-g-share { font-size: 16px; background: linear-gradient(180deg, #96652f, #4a2c10); }
+.gl-g-manner { font-size: 11px; background: radial-gradient(circle at 50% 35%, #8a6ad0, #3a2470); }
+.gl-g-heart { font-size: 18px; color: #ff8fae; background: radial-gradient(circle at 50% 40%, #5a2238, #2a0f1a); }
+.gl-g-pal { font-size: 11px; background: linear-gradient(180deg, #4277b3, #1d3c63); }
 .gl-g-star { font-size: 22px; color: #ffd65a; }
 .gl-g-grid::before {
   content: ""; width: 7px; height: 7px; border-radius: 1px; background: #e8d6ae; transform: translate(-9px, -9px);

@@ -67,14 +67,15 @@
         h('p', { class: 'rc-desc' }, desc(s.desc))));
   }
 
-  // 용어집 (js/glossary.js): one row per word — icon, word (+ other forms), meaning — grouped under its first consonant,
+  // 용어집 (js/glossary.js): one row per word — icon, word, kind tag (+ other forms), meaning — grouped under its first consonant,
   // in 가나다 order, with a row of consonant buttons on top that jump to each group.
   function glossaryIcon(icon) {
     if (icon.startsWith('g:')) {
       const name = icon.slice(2);
       const mark = {
         in: '»', zero: '0', acct: 'ID', star: '★', no: 'NO', zzz: 'zZ', code: '#ID', cy: 'Cy', pd: 'PD', h24: '24h',
-        comic: '4컷', fes: 'FES', cafe: 'CAFE', mat: '◆', season: '할·수', dual: '1+1', host: 'HOST'
+        comic: '4컷', fes: 'FES', cafe: 'CAFE', mat: '◆', season: '할·수', dual: '1+1', host: 'HOST',
+        quota: '목표', share: '단', manner: '10연', heart: '♥', pal: '퐞+', tr: '번역'
       }[name] || '';
       return h('span', { class: `gl-icon gl-g gl-g-${name}`, 'aria-hidden': 'true' }, mark);
     }
@@ -103,6 +104,7 @@
           h('div', { class: 'gl-text' },
             h('div', { class: 'gl-head' },
               h('b', { class: 'gl-term', text: term.t }),
+              h('span', { class: 'gl-kind', dataset: { kind: term.k }, text: term.k }),
               term.aka ? h('span', { class: 'gl-aka', text: term.aka }) : null),
             h('p', { class: 'gl-desc', text: term.d })))))));
   }

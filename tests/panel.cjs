@@ -238,13 +238,20 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(gl.count >= 50 && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
     assert.equal(gl.jump, gl.chos, 'one consonant button per group, same order');
-    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '조시', '키갈', '개풍', '무르시', '할배', '매너연', '서불석', '노루']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
     for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '천원']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) }) });
     await expect(row('엘멘화').locator('.gl-aka')).toHaveText('갈갈');
     await expect(row('엄마').locator('.gl-desc')).toContainText('고난이도 레이드 베르수시아 혹은 베르수시아 소환석');
     await expect(row('페첸').locator('.gl-aka')).toHaveText('fc · 페이탈 체인');
+    // 1.29.0 (user's rule): meanings say what a word means and how players see it — no "how people write it" notes or
+    // title examples; every word carries a kind tag (무기 / 캐릭 / 레이드 …)
+    const glNotes = await page.locator('.gl-desc').allTextContents();
+    assert.deepEqual(glNotes.filter(d => /처럼|제목|올라옴|자주 나옴|글이 많|"[^"]*" =/.test(d)), [], '용어집 meanings carry no usage notes');
+    const kinds = await page.locator('.gl-row').evaluateAll(rows => rows.map(r => r.querySelector('.gl-kind')?.textContent || ''));
+    assert.ok(kinds.every(k => ['무기', '캐릭', '레이드', '가챠', '편성', '직업', '아이템', '플레이', '커뮤'].includes(k)), '용어집 kind tags: ' + kinds.join(','));
+    await expect(row('조시').locator('.gl-kind')).toHaveText('무기');
     await page.locator('.gl-row img').evaluateAll(imgs => Promise.all(imgs.map(i => { i.loading = 'eager'; return i.decode().catch(() => null); })));
     assert.deepEqual(await page.locator('.gl-row img').evaluateAll(imgs => imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'))), [], '용어집 icons load');
     for (const width of [300, 360, 480]) {
