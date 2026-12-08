@@ -891,10 +891,9 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
   border: 2px solid #6b4826; box-shadow: inset 0 0 0 1px #fff8e6, 0 2px 4px rgba(0, 0, 0, .4);
 }
 .gc-total { display: grid; grid-template-columns: minmax(104px, auto) 1fr; align-items: center; gap: 5px 8px; padding: 6px 9px 8px; }
-/* 총 n연 on one line: 총 keeps the small label look right before the number */
+/* 총 n연 on one line: 총 looks like 연 */
 .gc-total-main { display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 0; padding-right: 10px; border-right: 1px solid rgba(107, 72, 38, .3); }
-.gc-total-label { font-size: 10.5px; font-weight: 800; letter-spacing: .5px; line-height: 13px; color: #8a6a44; }
-.gc-total-unit { font-size: 12px; font-weight: 800; color: #6b4826; }
+.gc-total-label, .gc-total-unit { font-size: 12px; font-weight: 800; color: #6b4826; }
 .gc-total-num { font-size: clamp(20px, 7vw, 28px); line-height: 34px; font-weight: 900; letter-spacing: -.5px; color: #9a2a17; font-variant-numeric: tabular-nums; }
 .gc-total-lines { display: flex; flex-direction: column; min-width: 0; }
 .gc-total-line { display: flex; align-items: center; gap: 3px; height: 17px; font-size: 11.5px; font-weight: 800; color: #4a3020; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
@@ -915,13 +914,13 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 
 /* 획득 확률: five equal rate cells (3 + 2 on a narrow panel), name on top, rate centred below with its ×2 on the right */
 .gc-rates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-@container gc-card (max-width: 400px) {
+@container gc-card (max-width: 480px) {
   .gc-rates { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .gc-rate { grid-column: span 2; }
   .gc-rate:nth-child(n + 4) { grid-column: span 3; }
 }
 .gc-rate {
-  container-type: inline-size; position: relative; display: grid; grid-template-rows: 23px 19px; align-content: center; justify-items: center;
+  container-type: inline-size; position: relative; display: grid; grid-template-rows: 23px 20px; align-content: center; justify-items: center;
   min-width: 0; height: 50px; padding: 0 2px; border-radius: 6px; color: var(--parch);
   background: linear-gradient(180deg, rgba(255, 240, 210, .05), rgba(0, 0, 0, .25)); border: 1px solid rgba(217, 183, 122, .26); cursor: pointer;
 }
@@ -931,19 +930,19 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gc-rate > .gc-rate-name, .gc-rate-row { position: relative; pointer-events: none; }
 /* names sit in the same top row in every cell: one line, or two after the slash of 수영복/소환석 */
 .gc-rate-name { align-self: center; max-width: 100%; font-size: min(10.5px, calc((100cqw - 4px) / 5.2)); font-weight: 700; line-height: 1.1; text-align: center; word-break: keep-all; opacity: .9; }
-.gc-rate-row { display: flex; align-items: center; justify-content: center; width: 100%; height: 19px; }
+.gc-rate-row { display: flex; align-items: center; justify-content: center; width: 100%; height: 20px; }
 .gc-rate-mid { position: relative; display: flex; align-items: center; }
 /* ×2 hangs off the right edge of the rate, so the rate itself stays in the middle of the cell */
 .gc-mult {
   position: absolute; left: calc(100% + 2px); top: 50%; transform: translateY(-50%);
-  height: 13px; padding: 0 2px; border-radius: 7px; pointer-events: auto;
-  font-size: 8px; font-weight: 900; line-height: 11px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap;
+  height: 16px; padding: 0 2px; border-radius: 8px; pointer-events: auto;
+  font-size: 10px; font-weight: 900; line-height: 14px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap;
   color: rgba(255, 244, 220, .5); background: rgba(0, 0, 0, .35); border: 1px solid rgba(217, 183, 122, .28);
 }
 .gc-mult:hover { color: #fff; border-color: var(--gold); }
 .gc-mult.set { color: #fff; background: linear-gradient(180deg, #d0503a, #8e2014); border-color: #ffb8a0; }
 /* the rate shrinks with the cell so "0.25%" plus the ×2 on its right stay inside */
-.gc-rate-val { display: flex; align-items: baseline; font-size: min(14px, calc((100cqw - 38px) / 2.8)); font-weight: 900; line-height: 19px; color: var(--cream); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gc-rate-val { display: flex; align-items: baseline; font-size: min(15px, calc((100cqw - 44px) / 3.05)); font-weight: 900; line-height: 19px; color: var(--cream); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gc-rate.on { color: #3a2205; background: linear-gradient(180deg, #f3cd6d, #b98a2e); border-color: #fff3c4; box-shadow: 0 0 6px rgba(243, 205, 109, .45); }
 .gc-rate.on .gc-rate-val { color: #3a2205; }
 .gc-rate.on .gc-mult:not(.set) { color: rgba(58, 34, 5, .65); background: rgba(255, 248, 225, .35); border-color: rgba(58, 34, 5, .3); }

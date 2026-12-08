@@ -330,12 +330,12 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#gcTotal')).toHaveText('56'); // 10,000 / 300 = 33 + tickets 3 + 20
     // 보정석 : typed(+banners) = n(n연) with one decimal (rounded down); tickets counted as tickets (2026-12-08)
     await expect(page.locator('#gcDetail')).toHaveText('보정석 : 10,000(33.3연)');
-    await expect(page.locator('#gcTickets')).toHaveText('티켓 : 5(23연)');
+    await expect(page.locator('#gcTickets')).toHaveText('티켓 : 23(23연)'); // tickets in draws: 단챠 3 + 10연 2 = 23
     await page.fill('[data-key="crystals"]', '10190');
     await expect(page.locator('#gcDetail')).toHaveText('보정석 : 10,190(33.9연)');
     await page.fill('[data-key="crystals"]', '10000');
     // 총 in the small label look, right before the number on the same line
-    assert.ok(await page.locator('.gc-total-main').evaluate(m => { const l = m.querySelector('.gc-total-label'), n = m.querySelector('.gc-total-num'), a = l.getBoundingClientRect(), b = n.getBoundingClientRect(); return l.textContent === '총' && b.left - a.right >= 0 && b.left - a.right < 8 && a.bottom > b.top + b.height / 2 && parseFloat(getComputedStyle(l).fontSize) < 12; }), '총 sits right before the number');
+    assert.ok(await page.locator('.gc-total-main').evaluate(m => { const l = m.querySelector('.gc-total-label'), n = m.querySelector('.gc-total-num'), a = l.getBoundingClientRect(), b = n.getBoundingClientRect(); const u = getComputedStyle(m.querySelector('.gc-total-unit')), ls = getComputedStyle(l); return l.textContent === '총' && b.left - a.right >= 0 && b.left - a.right < 8 && a.bottom > b.top + b.height / 2 && ls.fontSize === u.fontSize && ls.color === u.color && ls.fontWeight === u.fontWeight; }), '총 sits right before the number, styled like 연');
     // pressing a banner turns it on or off; only its +1 (top left) stacks it
     await page.locator('[data-ev="gw"]').click();
     await page.locator('[data-ev="story"]').click();
@@ -346,7 +346,9 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#gcDetail')).toHaveText('보정석 : 10,000(+26,800) = 36,800(122.6연)');
     await page.locator('[data-ev="surprise"]').click();
     await expect(page.locator('#gcTotal')).toHaveText('155'); // 서프라이즈 티켓 = +10연 as a ticket
-    await expect(page.locator('#gcTickets')).toHaveText('티켓 : 5(+1) = 6(33연)');
+    await expect(page.locator('#gcTickets')).toHaveText('티켓 : 23(+10) = 33(33연)'); // the 10연티켓 banner is +10
+    // the banner amount looks like the typed number (1.24.0 drew it smaller and paler)
+    assert.ok(await page.locator('#gcDetail, #gcTickets').evaluateAll(ls => ls.every(l => l.querySelector('small') === null)), 'banner amounts in the line style');
     await expect(page.locator('.gc-ev.ev-story .gc-ev-count')).toHaveText('×2');
     // ×n sits right after the +1, above the banner (not inside the clipped banner box)
     assert.ok(await page.locator('.gc-ev.ev-story').evaluate(e => {
@@ -383,7 +385,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // each rate sits in the middle of its cell, its ×2 right after it on the same line, inside the cell
     assert.ok(await page.locator('.gc-rate-row').evaluateAll(rows => rows.length === 4 && rows.every(r => {
       const v = r.querySelector('.gc-rate-val').getBoundingClientRect(), m = r.querySelector('.gc-mult').getBoundingClientRect(), c = r.closest('.gc-rate').getBoundingClientRect();
-      return Math.abs((v.top + v.bottom) / 2 - (m.top + m.bottom) / 2) < 3 && m.left >= v.right - 1 && m.left - v.right < 5
+      return Math.abs((v.top + v.bottom) / 2 - (m.top + m.bottom) / 2) < 3 && m.left >= v.right - 1 && m.left - v.right < 5 && m.height >= 16 && parseFloat(getComputedStyle(r.querySelector('.gc-mult')).fontSize) >= 10
         && Math.abs((v.left + v.right) / 2 - (c.left + c.right) / 2) < 1.5 && m.right <= c.right - 1;
     })), '×2 beside each centred rate');
     await expect(fesMult).toHaveText('×2');
@@ -427,7 +429,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#gcAtLeast1')).toHaveText('50.5%');
     await expect(page.locator('[data-mult="summer"]')).toHaveText('×2'); // rate-up remembered
     await expect(page.locator('[data-ev="gw"]')).toHaveAttribute('aria-pressed', 'true');
-    for (const width of [300, 360, 420, 480, 760]) {
+    for (const width of [300, 360, 420, 480, 520, 760]) {
       await page.setViewportSize({ width, height: 760 });
       const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-rate-name, .gc-rate-row, .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
       assert.deepEqual(cut, [], `gacha lines fit at ${width}px`);
