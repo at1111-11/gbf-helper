@@ -80,12 +80,13 @@
       type: 'button', class: 'gc-ev-add', dataset: { ev: e.id }, title: `${e.name} ${what}`,
       onclick: () => { if (g().events[e.id]) delete g().events[e.id]; else g().events[e.id] = 1; changed(); }
     }, h('img', { class: 'gc-ev-art', src: `img/gacha/${e.id}.webp`, alt: '' }),
-      h('span', { class: 'gc-ev-tag' }, h('span', { class: 'gc-ev-name', text: e.name }), amount), badge);
+      h('span', { class: 'gc-ev-tag' }, h('span', { class: 'gc-ev-name', text: e.name }), amount));
     const more = h('button', {
       type: 'button', class: 'gc-ev-more', text: '+1', 'aria-label': `${e.name} 하나 더`,
       onclick: () => { g().events[e.id] = Math.min(99, (g().events[e.id] || 0) + 1); changed(); }
     });
-    const box = h('div', { class: `gc-ev ev-${e.id}` }, add, more);
+    // +1 and the ×n count sit together above the banner's top left corner, outside the clipped box
+    const box = h('div', { class: `gc-ev ev-${e.id}` }, add, h('span', { class: 'gc-ev-corner' }, more, badge));
     syncs.push(() => {
       const n = g().events[e.id] || 0;
       box.classList.toggle('on', n > 0);
@@ -126,18 +127,21 @@
   // ×2 button in its lower right corner: ×2 → ×3 → back to none (2026-12-08 request); it also picks that rate.
   function rateCells() {
     const cells = D.GACHA_RATES.map(r => {
-      const val = h('b', { class: 'gc-rate-val' });
-      const pick = h('button', { type: 'button', class: 'gc-rate-pick', dataset: { rate: r.id }, onclick: () => { g().rate = r.id; changed(); } },
-        h('span', { class: 'gc-rate-name', text: r.label.replace('/', '/​') }), val); // may wrap after the slash
+      const val = h('b', { class: 'gc-rate-val', dataset: { val: r.id } });
+      // the pick button covers the whole cell; name and rate show through it, the ×2 button sits on top
+      const pick = h('button', { type: 'button', class: 'gc-rate-pick', dataset: { rate: r.id }, onclick: () => { g().rate = r.id; changed(); } });
       const mult = h('button', {
         type: 'button', class: 'gc-mult', dataset: { mult: r.id },
         onclick: () => { const m = g().mult[r.id] || 1; if (m >= 3) delete g().mult[r.id]; else g().mult[r.id] = m + 1; g().rate = r.id; changed(); }
       });
-      const cell = h('div', { class: 'gc-rate' }, pick, mult);
+      const cell = h('div', { class: 'gc-rate' }, pick,
+        h('span', { class: 'gc-rate-name', text: r.label.replace('/', '/' + String.fromCharCode(0x200b)) }), // zero-width space: may wrap after the slash
+        h('span', { class: 'gc-rate-row' }, val, mult));
       syncs.push(() => {
         const on = g().rate === r.id, m = g().mult[r.id] || 1;
         cell.classList.toggle('on', on);
         pick.setAttribute('aria-pressed', on ? 'true' : 'false');
+        pick.setAttribute('aria-label', `${r.label} ${num(presetRate(r))}%`);
         val.textContent = `${num(presetRate(r))}%`;
         mult.textContent = m > 1 ? `×${m}` : '×2';
         mult.classList.toggle('set', m > 1);

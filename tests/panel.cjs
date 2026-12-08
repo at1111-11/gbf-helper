@@ -329,6 +329,11 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#gcTotal')).toHaveText('155'); // 서프라이즈 티켓 = +10연 as a ticket
     await expect(page.locator('#gcTickets')).toHaveText('티켓 33연 이벤트 +26,800 +10연');
     await expect(page.locator('.gc-ev.ev-story .gc-ev-count')).toHaveText('×2');
+    // ×n sits right after the +1, above the banner (not inside the clipped banner box)
+    assert.ok(await page.locator('.gc-ev.ev-story').evaluate(e => {
+      const more = e.querySelector('.gc-ev-more').getBoundingClientRect(), n = e.querySelector('.gc-ev-count').getBoundingClientRect(), add = e.querySelector('.gc-ev-add');
+      return !add.contains(e.querySelector('.gc-ev-count')) && n.left >= more.right && n.left - more.right < 4 && Math.abs((n.top + n.bottom) / 2 - (more.top + more.bottom) / 2) < 2;
+    }), '×2 right after +1');
     await expect(page.locator('.gc-ev.ev-gw .gc-ev-count')).toHaveText('');
     await page.locator('[data-ev="story"]').click(); // off, even when stacked
     await expect(page.locator('[data-ev="story"]')).toHaveAttribute('aria-pressed', 'false');
@@ -356,22 +361,24 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual((await page.locator('.gc-rate-name').allInnerTexts()).map(t => t.replace(/\u200b|\n/g, '')), ['페스', '수영복/소환석', '할로윈통합', '서불석', '직접']);
     assert.deepEqual(await page.locator('.gc-rate-val').allInnerTexts().then(v => v.slice(0, 4)), ['0.3%', '0.5%', '0.2%', '0.25%']);
     const fesMult = page.locator('[data-mult="fes"]');
+    // each ×2 sits on the same line as its rate
+    assert.ok(await page.locator('.gc-rate-row').evaluateAll(rows => rows.length === 4 && rows.every(r => { const v = r.querySelector('.gc-rate-val').getBoundingClientRect(), m = r.querySelector('.gc-mult').getBoundingClientRect(); return Math.abs((v.top + v.bottom) / 2 - (m.top + m.bottom) / 2) < 3 && m.left >= v.right - 1; })), '×2 beside each rate');
     await expect(fesMult).toHaveText('×2');
     await fesMult.click();
     await expect(page.locator('[data-rate="fes"]')).toHaveAttribute('aria-pressed', 'true'); // pressing ×2 also picks that rate
     await expect(fesMult).toHaveClass(/set/);
-    await expect(page.locator('[data-rate="fes"] .gc-rate-val')).toHaveText('0.6%');
+    await expect(page.locator('[data-val="fes"]')).toHaveText('0.6%');
     assert.deepEqual(await odds(), ['83.6%', '53.8%', '26.9%', '10.8%', '3.6%']);
     await fesMult.click();
     await expect(fesMult).toHaveText('×3');
-    await expect(page.locator('[data-rate="fes"] .gc-rate-val')).toHaveText('0.9%');
+    await expect(page.locator('[data-val="fes"]')).toHaveText('0.9%');
     assert.deepEqual(await odds(), ['93.4%', '75.3%', '50.7%', '28.6%', '13.6%']);
     await fesMult.click();
     await expect(fesMult).toHaveText('×2');
     await expect(fesMult).not.toHaveClass(/set/);
     assert.deepEqual(await odds(), ['59.4%', '22.7%', '6.3%', '1.3%', '0.2%']);
     await page.locator('[data-mult="summer"]').click(); // stays ×2 while another rate is in use
-    await expect(page.locator('[data-rate="summer"] .gc-rate-val')).toHaveText('1%');
+    await expect(page.locator('[data-val="summer"]')).toHaveText('1%');
     await page.fill('[data-key="customRate"]', '1');
     await expect(page.locator('.gc-custom')).toHaveClass(/on/);
     assert.deepEqual(await odds(), ['95.1%', '80.2%', '57.8%', '35.3%', '18.4%']);
@@ -399,7 +406,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('[data-ev="gw"]')).toHaveAttribute('aria-pressed', 'true');
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
-      const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-rate-name, .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+      const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-rate-name, .gc-rate-row, .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
       assert.deepEqual(cut.filter(t => !/이벤트/.test(t)), [], `gacha lines fit at ${width}px`); // the "이벤트 +…" note may run off on the narrowest panel
       const tags = await page.locator('.gc-ev').evaluateAll(evs => evs.filter(e => { const b = e.querySelector('.gc-ev-add').getBoundingClientRect(), t = e.querySelector('.gc-ev-tag').getBoundingClientRect(); return t.left < b.left || Math.abs(b.right - 1 - t.right) > 2 || Math.abs(b.bottom - 1 - t.bottom) > 2 || t.height > b.height / 2; }).map(e => e.textContent));
       assert.deepEqual(tags, [], `banner name and amount sit in the lower right corner, on one line, at ${width}px`);
