@@ -213,7 +213,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // fonts.check() cannot see a letter missing from the cut-down file; measure each letter against plain fallbacks
     // (1.24.0: 기공사 노아's "기공초에추천" fell back to another font until the file was fetched again)
     const missing = await page.evaluate(() => {
-      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body, #tab-recommend .rc-link, #tab-recommend .gl-term, #tab-recommend .gl-cho, #tab-recommend .gl-jump-btn')].map(e => e.textContent).join('').replace(/s/g, ''))];
+      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body, #tab-recommend .rc-link, #tab-recommend .gl-term, #tab-recommend .gl-cho')].map(e => e.textContent).join('').replace(/s/g, ''))];
       const c = document.createElement('canvas').getContext('2d');
       return t.filter(ch => ['400', '700'].some(w => ['monospace', 'serif'].every(fb => {
         c.font = `${w} 40px "Gowun Batang Note", ${fb}`; const x = c.measureText(ch).width; c.font = `${w} 40px ${fb}`; return x === c.measureText(ch).width;
@@ -222,8 +222,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.equal(missing, '', 'every card letter is in the cut-down Gowun Batang files');
     assert.equal(await page.locator('#tab-recommend .rc-body').first().evaluate(e => getComputedStyle(e).textAlign), 'center');
     await expect(page.locator('#tab-recommend .rc-desc em')).toHaveText(['엄청나게']);
-    // 용어집 (2026-12-09): gallery words in 가나다 order under their first consonant, each with an icon; the consonant
-    // buttons jump to their group; rude forms are left out; nothing spills out at narrow widths.
+    // 용어집 (2026-12-09): gallery words in 가나다 order under their first consonant, each with an icon; rude forms are left out; nothing spills out at narrow widths.
     const gl = await page.evaluate(() => {
       const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', ini = w => CHO[Math.floor((w.charCodeAt(0) - 0xac00) / 588)];
       const groups = [...document.querySelectorAll('.gl-group')].map(g => ({ cho: g.querySelector('.gl-cho').textContent, terms: [...g.querySelectorAll('.gl-term')].map(t => t.textContent) }));
@@ -231,26 +230,36 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
       return {
         count: all.length, sorted: all.every((t, i) => !i || all[i - 1] < t),
         grouped: groups.every(g => g.terms.length && g.terms.every(t => ini(t) === g.cho)),
-        chos: groups.map(g => g.cho).join(''), jump: [...document.querySelectorAll('.gl-jump-btn')].map(b => b.textContent).join(''),
         icons: [...document.querySelectorAll('.gl-row')].every(r => { const i = r.querySelector('.gl-icon'); return i && (i.classList.contains('gl-g') || i.querySelector('img')); }),
         rude: /좆|씨발|시발/.test(document.querySelector('.gl-wrap').textContent)
       };
     });
     assert.ok(gl.count >= 50 && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
-    assert.equal(gl.jump, gl.chos, 'one consonant button per group, same order');
-    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '조시', '키갈', '개풍', '무르시', '할배', '매너연', '서불석', '노루']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    await expect(page.locator('.gl-jump, .gl-jump-btn')).toHaveCount(0); // 1.30.0: the ㄱ~ㅎ jump buttons were removed (user's request)
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '조시', '키갈', '개풍', '무르시', '할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '캇체', '하제', '다마']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
-    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '천원']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
+    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '천원', '벨사마', '우리퐞']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) }) });
     await expect(row('엘멘화').locator('.gl-aka')).toHaveText('갈갈');
     await expect(row('엄마').locator('.gl-desc')).toContainText('고난이도 레이드 베르수시아 혹은 베르수시아 소환석');
     await expect(row('페첸').locator('.gl-aka')).toHaveText('fc · 페이탈 체인');
+    // 1.30.0: meanings the user gave word for word stay exactly as given; 파무 shows a real 파괴 무기 picture
+    await expect(row('마찐').locator('.gl-desc')).toHaveText('마그나 찐따. 드랍템으로 장판 대부분을 채우는 무과금/소과금 편성');
+    await expect(row('머장').locator('.gl-desc')).toHaveText('십천중 시에테');
+    await expect(row('서불석').locator('.gl-desc')).toHaveText('서프라이즈 티켓으로 고를 수 없는 가챠 소환석(=서프불가석). 주로 연말레페에 출시.');
+    await expect(row('신피디').locator('.gl-desc')).toHaveText('현재 프로듀서의 호칭');
+    assert.equal(await row('파무').locator('.gl-icon img').getAttribute('src'), 'img/glossary/doom.webp');
     // 1.29.0 (user's rule): meanings say what a word means and how players see it — no "how people write it" notes or
     // title examples; every word carries a kind tag (무기 / 캐릭 / 레이드 …)
     const glNotes = await page.locator('.gl-desc').allTextContents();
     assert.deepEqual(glNotes.filter(d => /처럼|제목|올라옴|자주 나옴|글이 많|"[^"]*" =/.test(d)), [], '용어집 meanings carry no usage notes');
+    // 1.30.0 (user's rule): no opinion asides (사족) such as how people feel about it or predictions
+    assert.deepEqual(glNotes.filter(d => /평이|평가|반응|원망|감탄|자랑거리|예상|경계|1순위|대표|욕과 칭찬|목소리/.test(d)), [], '용어집 meanings carry no asides');
     const kinds = await page.locator('.gl-row').evaluateAll(rows => rows.map(r => r.querySelector('.gl-kind')?.textContent || ''));
-    assert.ok(kinds.every(k => ['무기', '캐릭', '레이드', '가챠', '편성', '직업', '아이템', '플레이', '커뮤'].includes(k)), '용어집 kind tags: ' + kinds.join(','));
+    const GL_TAGS = ['커뮤', '가챠', '인게임', '무기', '캐릭터'];
+    assert.ok(kinds.every(k => GL_TAGS.includes(k)), '용어집 tags: ' + kinds.join(','));
+    assert.ok(GL_TAGS.every(t => kinds.filter(k => k === t).length >= 5), '용어집 every tag has words: ' + kinds.join(','));
+    await expect(row('머장').locator('.gl-kind')).toHaveText('캐릭터');
     await expect(row('조시').locator('.gl-kind')).toHaveText('무기');
     await page.locator('.gl-row img').evaluateAll(imgs => Promise.all(imgs.map(i => { i.loading = 'eager'; return i.decode().catch(() => null); })));
     assert.deepEqual(await page.locator('.gl-row img').evaluateAll(imgs => imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'))), [], '용어집 icons load');
@@ -263,9 +272,38 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.locator('.rc-banner[data-target="rc-sec-glossary"]').evaluate(b => b.click());
     await page.waitForTimeout(700);
     assert.ok(await page.evaluate(() => { const c = document.getElementById('rc-sec-glossary').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return c.top >= top - 1 && c.top < window.innerHeight; }), '용어집 section is scrolled into view');
-    await page.locator('.gl-jump-btn', { hasText: 'ㅍ' }).click();
-    await page.waitForTimeout(700);
-    assert.ok(await page.evaluate(() => { const g = document.querySelector('.gl-group[data-cho="ㅍ"]').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return g.top >= top - 1 && g.top < window.innerHeight; }), 'ㅍ button jumps to the ㅍ words');
+    // 1.30.0 tag filter: 전체 + five tags in one row on top. A tag shows only its words (still 가나다 order) and hides
+    // empty groups; the button row keeps its size.
+    await expect(page.locator('.gl-tag-btn')).toHaveText(['전체', ...GL_TAGS]);
+    await expect(page.locator('.gl-tag-btn[aria-pressed="true"]')).toHaveText(/^전체/);
+    const bars = () => page.evaluate(() => ['.gl-tags'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.height, r.width]; })
+      .concat([...document.querySelectorAll('.gl-tag-btn')].map(b => b.getBoundingClientRect().width)));
+    const glBars = await bars();
+    for (const width of [300, 360, 480]) {
+      await page.setViewportSize({ width, height: 400 });
+      const tops = await page.locator('.gl-tag-btn').evaluateAll(bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
+      assert.equal(tops, 1, `tag buttons sit on one row at ${width}px`);
+      const out = await page.evaluate(() => { const w = document.querySelector('.gl-wrap').getBoundingClientRect();
+        return [...document.querySelectorAll('.gl-tag-btn')].filter(b => { const r = b.getBoundingClientRect(); return r.left < w.left - 1 || r.right > w.right + 1 || b.scrollWidth > b.clientWidth + 1; }).map(b => b.dataset.tag); });
+      assert.deepEqual(out, [], `tag buttons fit inside the 용어집 at ${width}px`);
+    }
+    await page.setViewportSize({ width: 360, height: 400 });
+    for (const tag of GL_TAGS) {
+      await page.locator('.gl-tag-btn', { hasText: tag }).click();
+      const st = await page.evaluate(() => ({
+        shown: [...document.querySelectorAll('.gl-row')].filter(r => r.offsetParent).map(r => r.querySelector('.gl-kind').textContent),
+        terms: [...document.querySelectorAll('.gl-row')].filter(r => r.offsetParent).map(r => r.querySelector('.gl-term').textContent),
+        emptyShown: [...document.querySelectorAll('.gl-group')].filter(g => g.offsetParent && !g.querySelector('.gl-row:not([hidden])')).length,
+        pressed: [...document.querySelectorAll('.gl-tag-btn[aria-pressed="true"]')].map(b => b.dataset.tag)
+      }));
+      assert.ok(st.shown.length === kinds.filter(k => k === tag).length && st.shown.every(k => k === tag), tag + ' filter shows only its words: ' + st.shown);
+      assert.deepEqual(st.terms, [...st.terms].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)), tag + ' filter keeps 가나다 order');
+      assert.ok(!st.emptyShown && st.pressed.join() === tag, tag + ' filter groups/buttons: ' + JSON.stringify(st));
+      assert.deepEqual(await bars(), glBars, tag + ' filter keeps the button row still');
+    }
+    await page.locator('.gl-tag-btn', { hasText: '전체' }).click();
+    assert.equal(await page.locator('.gl-row:visible').count(), kinds.length, '전체 shows every word again');
+    assert.equal(await page.locator('.gl-group:visible').count(), await page.locator('.gl-group').count());
     await page.setViewportSize({ width: 360, height: 760 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole('tab', { name: '월간교환' }).click();

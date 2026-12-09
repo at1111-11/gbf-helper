@@ -68,7 +68,7 @@
   }
 
   // 용어집 (js/glossary.js): one row per word — icon, word, kind tag (+ other forms), meaning — grouped under its first consonant,
-  // in 가나다 order, with a row of consonant buttons on top that jump to each group.
+  // in 가나다 order, with a row of tag buttons on top (1.30.0; the ㄱ~ㅎ jump buttons were removed at the user's request).
   function glossaryIcon(icon) {
     if (icon.startsWith('g:')) {
       const name = icon.slice(2);
@@ -90,23 +90,36 @@
       if (!groups.length || groups[groups.length - 1].cho !== cho) groups.push({ cho, terms: [] });
       groups[groups.length - 1].terms.push(term);
     }
-    const jump = k => {
-      const el = document.getElementById(`gl-cho-${k}`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
+    const sections = groups.map((g, k) => h('section', { class: 'gl-group', id: `gl-cho-${k}`, dataset: { cho: g.cho } },
+      h('h3', { class: 'gl-cho' }, h('span', { text: g.cho })),
+      g.terms.map(term => h('div', { class: 'gl-row', dataset: { kind: term.k } },
+        glossaryIcon(term.icon),
+        h('div', { class: 'gl-text' },
+          h('div', { class: 'gl-head' },
+            h('b', { class: 'gl-term', text: term.t }),
+            h('span', { class: 'gl-kind', dataset: { kind: term.k }, text: term.k }),
+            term.aka ? h('span', { class: 'gl-aka', text: term.aka }) : null),
+          h('p', { class: 'gl-desc', text: term.d }))))));
+    // 1.30.0 tag filter (전체 + G.TAGS, one row of equal buttons): shows only that tag's words, still in 가나다 order. Groups left
+    // empty are hidden. Pressing only recolours the buttons, so the row never moves.
+    const all = '전체';
+    const tagBtns = [all, ...G.TAGS].map(tag => h('button', {
+      type: 'button', class: 'gl-tag-btn', dataset: { tag }, 'aria-pressed': String(tag === all), onclick: () => setTag(tag)
+    }, tag));
+    function setTag(tag) {
+      for (const b of tagBtns) b.setAttribute('aria-pressed', String(b.dataset.tag === tag));
+      for (const sec of sections) {
+        let shown = 0;
+        for (const row of sec.querySelectorAll('.gl-row')) {
+          row.hidden = tag !== all && row.dataset.kind !== tag;
+          if (!row.hidden) shown++;
+        }
+        sec.hidden = !shown;
+      }
+    }
     return h('div', { class: 'gl-wrap' },
-      h('nav', { class: 'gl-jump', 'aria-label': '용어집 자음' }, groups.map((g, k) =>
-        h('button', { type: 'button', class: 'gl-jump-btn', 'aria-label': `${g.cho}으로 이동`, onclick: () => jump(k) }, g.cho))),
-      groups.map((g, k) => h('section', { class: 'gl-group', id: `gl-cho-${k}`, dataset: { cho: g.cho } },
-        h('h3', { class: 'gl-cho' }, h('span', { text: g.cho })),
-        g.terms.map(term => h('div', { class: 'gl-row' },
-          glossaryIcon(term.icon),
-          h('div', { class: 'gl-text' },
-            h('div', { class: 'gl-head' },
-              h('b', { class: 'gl-term', text: term.t }),
-              h('span', { class: 'gl-kind', dataset: { kind: term.k }, text: term.k }),
-              term.aka ? h('span', { class: 'gl-aka', text: term.aka }) : null),
-            h('p', { class: 'gl-desc', text: term.d })))))));
+      h('nav', { class: 'gl-tags', 'aria-label': '용어집 태그' }, tagBtns),
+      sections);
   }
 
   // Contents at the top: one Journal-style banner per section. Pressing a banner scrolls to its section.
