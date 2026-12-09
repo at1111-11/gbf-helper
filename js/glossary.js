@@ -11,7 +11,7 @@
 //    icon (관파, 부스트, 허사), a series → any real member (파무, 루미), a character → that character.
 // 5. A form with its own meaning gets its own row instead of hiding in another row's other forms (그페 / 레페, 림○○).
 // 6. Players' game words, not gbf.wiki's English-derived ones (리미티드 not 그랑데, 신석/장군 not 옵티머스).
-// 7. When a meaning is only inferred from gallery context, leave the word out (부스트 was guessed wrong once); 수총 is still unconfirmed.
+// 7. When a meaning is only inferred from gallery context, leave the word out (부스트 was guessed wrong once); 수총 went in after the user confirmed it.
 // Fields: t word, aka other forms, k tag (커뮤 / 가챠 / 인게임 / 무기 / 캐릭터, shown as a chip and used by the tag filter), icon (picture path or 'g:<name>' drawn symbol), d meaning.
 (function (root) {
   const I = n => `img/${n}`, G = n => `img/glossary/${n}.webp`, R = n => `img/raids/${n}.webp`;
@@ -35,7 +35,7 @@
     { t: '돌', aka: '4돌 · 5돌 · 1풀', k: '인게임', icon: 'g:star', d: '상한 해방 단계(별 개수). 1풀 = 끝까지 해방한 무기 한 자루' },
     { t: '똥', aka: '엄마똥 · 시에테똥 · 천원똥', k: '인게임', icon: 'g:mat', d: '그 레이드에서만 나오는 전용 드롭 재료' },
     { t: '레페', aka: '레전드 페스', k: '가챠', icon: I('gacha/ticket-10.webp'), d: '월말에 개최하는 확률 6% 가챠이벤. 그페와 풀이 다르고 리미티드와 별개로 십이신장이라는 라인업이 존재.' },
-    { t: '루미', aka: '루미너스', k: '무기', icon: G('futsuno'), d: '골드 문으로 교환하는 무기 시리즈(조시·키갈·개풍·무르시·흑칠·히구 등)' },
+    { t: '루미', aka: '루미너스', k: '무기', icon: G('futsuno'), d: '골드 문으로 교환하는 무기 시리즈(조시·키갈·개풍·무르시·흑칠·히구·수총 등)' },
     { t: '루제', aka: '루시제로', k: '인게임', icon: R('lucizero'), d: '고난이도 레이드 다크 랩처 제로' },
     { t: '리로드', aka: '노리로드', k: '인게임', icon: G('reload'), d: '공격 직후 페이지를 새로고침해 연출을 건너뛰는 요령. 안 하면 노리로드' },
     { t: '리세계', aka: '맨땅계', k: '커뮤', icon: 'g:acct', d: '좋은 캐릭이 나온 리세마라 계정 ↔ 맨땅계(처음부터 키운 계정)' },
@@ -56,6 +56,7 @@
     { t: '서불석', k: '가챠', icon: G('belial'), d: '서프라이즈 티켓으로 고를 수 없는 가챠 소환석(=서프불가석). 주로 연말레페에 출시.' },
     { t: '서프', aka: '한정서프 · 루미서프', k: '가챠', icon: I('gacha/surprise.webp'), d: '서프라이즈 티켓. 유료 상품으로, 캐릭·소환석 하나를 골라 받고 10연도 줌. 한정서프 = 지난 한정 캐릭까지 고를 수 있는 것' },
     { t: '셰로픽', k: '가챠', icon: G('siero-ticket'), d: '시에로 스페셜 픽 티켓. 골드 문으로 교환하는 선택 티켓' },
+    { t: '수총', aka: '흐레스벨그', k: '무기', icon: G('hraesvelgr'), d: '물 속성 루미너스 총 흐레스벨그(フレズヴェルク)' },
     { t: '신장', aka: '십이신장', k: '캐릭터', icon: G('anila'), d: '십이지 캐릭터 시리즈(아닐라, 안치라, 마히라 …). 해마다 새해를 앞두고 그해 띠 캐릭터가 나옴' },
     { t: '신피디', k: '커뮤', icon: 'g:pd', d: '현재 프로듀서의 호칭' },
     { t: '양면', aka: '단면', k: '인게임', icon: 'g:dual', d: '메인 소환석과 친구 소환석을 같은 것으로 맞추는 것. 단면 = 한쪽만 그 소환석' },
