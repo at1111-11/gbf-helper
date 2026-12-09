@@ -75,7 +75,7 @@
       const mark = {
         in: '»', zero: '0', acct: 'ID', star: '★', no: 'NO', zzz: 'zZ', code: '#ID', cy: 'Cy', pd: 'PD', h24: '24h',
         comic: '4컷', fes: 'FES', cafe: 'CAFE', mat: '◆', season: '할·수', dual: '1+1', host: 'HOST',
-        quota: '목표', share: '단', manner: '10연', heart: '♥', pal: '퐞+', tr: '번역', limit: 'LIMIT'
+        quota: '목표', share: '단', manner: '10연', heart: '♥', pal: '퐞+', tr: '번역', limit: 'LIMIT', unit: 'No.2'
       }[name] || '';
       return h('span', { class: `gl-icon gl-g gl-g-${name}`, 'aria-hidden': 'true' }, mark);
     }
@@ -98,7 +98,8 @@
           h('div', { class: 'gl-head' },
             h('b', { class: 'gl-term', text: term.t }),
             h('span', { class: 'gl-kind', dataset: { kind: term.k }, text: term.k }),
-            term.aka ? h('span', { class: 'gl-aka', text: term.aka }) : null),
+            // each form stays whole on one line (림○○'s season forms broke after 클 at 300px)
+            term.aka ? h('span', { class: 'gl-aka' }, term.aka.split(' · ').flatMap((form, i) => [i ? ' · ' : null, h('span', { class: 'gl-aka-one', text: form })])) : null),
           h('p', { class: 'gl-desc', text: term.d }))))));
     // 1.30.0 tag filter (전체 + G.TAGS, one row of equal buttons): shows only that tag's words, still in 가나다 order. Groups left
     // empty are hidden. Pressing only recolours the buttons, so the row never moves.
