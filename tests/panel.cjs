@@ -249,12 +249,26 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(row('서불석').locator('.gl-desc')).toHaveText('서프라이즈 티켓으로 고를 수 없는 가챠 소환석(=서프불가석). 주로 연말레페에 출시.');
     await expect(row('신피디').locator('.gl-desc')).toHaveText('현재 프로듀서의 호칭');
     assert.equal(await row('파무').locator('.gl-icon img').getAttribute('src'), 'img/glossary/doom.webp');
+    // 1.30.1 (user's wording): 그페 / 레페 split out of 페스, 림○○ on its own row (no longer inside 할○○), 허사 and 부스트 corrected
+    await expect(row('그페').locator('.gl-desc')).toHaveText('월중순에 개최하는 확률 6% 가챠이벤. 레페와 풀이 다르고 시즌한정과 겹치는 일이 잦음.');
+    await expect(row('레페').locator('.gl-desc')).toHaveText('월말에 개최하는 확률 6% 가챠이벤. 그페와 풀이 다르고 리미티드와 별개로 십이신장이라는 라인업이 존재.');
+    await expect(row('림○○').locator('.gl-desc')).toHaveText('타속성 원본이 존재하는 캐릭터의 리미티드 버전이 나왔을때 분간하기 위해 부르는 말.');
+    await expect(row('허사').locator('.gl-desc')).toHaveText('벨리알 체인을 사용해 종말 무기의 세번째 스킬에 부여할 수 있는 스킬. 추격이 붙는 대신 오의 게이지 -100% 디메리트가 달림.');
+    await expect(row('부스트').locator('.gl-desc')).toContainText('장군의 가호 증가 스킬');
+    await expect(row('관파').locator('.gl-desc')).toContainText('방어력 무시');
+    await expect(page.locator('.gl-term', { hasText: /^페스$/ })).toHaveCount(0);
+    await expect(row('할○○').locator('.gl-aka')).not.toContainText('림');
+    // 1.30.1 (user's rule): a word named after a weapon skill shows that skill's icon (not a weapon); a series word shows a real member
+    for (const [term, icon] of [['관파', 'skill-impalement'], ['부스트', 'skill-optimus'], ['허사', 'skill-falsehood'], ['루미', 'futsuno']])
+      assert.equal(await row(term).locator('.gl-icon img').getAttribute('src'), `img/glossary/${icon}.webp`, term + ' icon');
     // 1.29.0 (user's rule): meanings say what a word means and how players see it — no "how people write it" notes or
     // title examples; every word carries a kind tag (무기 / 캐릭 / 레이드 …)
     const glNotes = await page.locator('.gl-desc').allTextContents();
     assert.deepEqual(glNotes.filter(d => /처럼|제목|올라옴|자주 나옴|글이 많|"[^"]*" =/.test(d)), [], '용어집 meanings carry no usage notes');
     // 1.30.0 (user's rule): no opinion asides (사족) such as how people feel about it or predictions
     assert.deepEqual(glNotes.filter(d => /평이|평가|반응|원망|감탄|자랑거리|예상|경계|1순위|대표|욕과 칭찬|목소리/.test(d)), [], '용어집 meanings carry no asides');
+    // 1.30.1 (user's rule): meanings use the players' game words (리미티드, 그랜드 페스, 신석/장군), not gbf.wiki's English-derived ones
+    assert.deepEqual(glNotes.filter(d => /그랑데|옵티머스|Impalement|Deathstrike/.test(d)), [], '용어집 meanings use players\' words');
     const kinds = await page.locator('.gl-row').evaluateAll(rows => rows.map(r => r.querySelector('.gl-kind')?.textContent || ''));
     const GL_TAGS = ['커뮤', '가챠', '인게임', '무기', '캐릭터'];
     assert.ok(kinds.every(k => GL_TAGS.includes(k)), '용어집 tags: ' + kinds.join(','));

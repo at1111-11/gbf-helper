@@ -883,6 +883,7 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gl-g-cafe { background: linear-gradient(180deg, #8a5a32, #4a2c14); }
 .gl-g-mat { font-size: 18px; color: #c9a0ff; background: radial-gradient(circle at 50% 40%, #4a3466, #221630); }
 .gl-g-season { font-size: 10px; background: linear-gradient(180deg, #d08a2c, #6e3e0e); }
+.gl-g-limit { font-size: 8.5px; letter-spacing: .2px; color: #3b2412; text-shadow: 0 1px 0 rgba(255, 245, 210, .6); background: linear-gradient(180deg, #ffe7a0, #c9902e); }
 .gl-g-dual { font-size: 11px; background: linear-gradient(180deg, #4277b3, #1d3c63); }
 .gl-g-quota, .gl-g-tr { font-size: 11px; background: linear-gradient(180deg, #57843f, #2a4620); }
 .gl-g-tr { background: linear-gradient(180deg, #3f8a7a, #1c463d); }
