@@ -236,9 +236,9 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(gl.count >= 50 && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
     await expect(page.locator('.gl-jump, .gl-jump-btn')).toHaveCount(0); // 1.30.0: the ㄱ~ㅎ jump buttons were removed (user's request)
-    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
-    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
+    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) }) });
     await expect(row('엘멘화').locator('.gl-aka')).toHaveText('갈갈');
     await expect(row('엄마').locator('.gl-desc')).toContainText('고난이도 레이드 베르수시아 혹은 베르수시아 소환석');
@@ -266,6 +266,10 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     for (const [t, text] of [['복지', '고난이도 도전이 어려운 사람들을 위해 들어오기만 하면 보상을 받을 수 있게 도와줌. 보통 별다른 입장제한은 없으나 들어가는 편성의 속성을 통일해놔야 의미가 있으니 주의. 받고나서 감사하다고 땡큐콘이나 댓글 남기기.'], ['치규', '치즈규동 -> 치규. 보통 일본쪽 퐞창을 안좋은 뜻으로 부르는 말.'], ['양면', '메인 소환석 = 친구 소환석이면 양면, 하나만 쓰면 단면. 버프에서 항을 구분하는 용도로 양면/단면이라고 하는 경우도 있으나 보통은 전자를 뜻함.'], ['○○항', '보통 버프의 항을 구분하는 방식. 같은 공업이어도 항이 같으면 적용이 안되고 그런다.'], ['트헌', '특정 아이템의 드랍율을 높이는 디버프. 현재 트헌이 걸리는 아이템중 가장 유의미한건 극성기.'], ['풀과학', '트헌, 카구야 양면, 눈물 드랍업 등을 둘둘한 드랍율 풀세팅을 칭하는 말'], ['버프단', '고전장과 상관없이 공단 버프를 받는 용도만 있는 단'], ['A클단', '고전장 A조를 목표로 달리는 단'], ['저공단', '고전장 A조 전승을 목표로 하되 달리는 타이밍에 제한을 두는 방침이 있음'], ['바보', '벨제바브']])
       await expect(row(t).locator('.gl-desc')).toHaveText(text);
     await expect(row('바보').locator('.gl-kind')).toHaveText('캐릭터');
+    // 1.33.0 (user's request): crew words are 인게임, 과학 in the user's words, 레페 / 그페 / 기간제 all show the single draw ticket
+    for (const t of ['버프단', 'A클단', '저공단']) await expect(row(t).locator('.gl-kind')).toHaveText('인게임');
+    await expect(row('과학').locator('.gl-desc')).toHaveText('물욕센서. 보통 천장쳤는데 나오면 과학임');
+    for (const t of ['레페', '그페', '기간제']) assert.equal(await row(t).locator('.gl-icon img').getAttribute('src'), 'img/gacha/ticket-1.webp', t + ' icon');
     await expect(row('장군').locator('.gl-aka')).toHaveText('신석');
     await expect(row('엄마').locator('.gl-aka')).not.toContainText('엄마석');
     await expect(row('엄마').locator('.gl-desc')).not.toContainText('갤맘');
@@ -274,7 +278,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.equal(await page.locator('.gl-group', { has: row('○○항') }).locator('.gl-cho').textContent(), 'ㅎ');
     await expect(row('히히').locator('.gl-desc')).toHaveText('히히이로카네. 최종 해방에 쓰는 재료. 특정 레이드의 보상으로 드물게 나옴.');
     // 1.30.1 (user's rule): a word named after a weapon skill shows that skill's icon (not a weapon); a series word shows a real member
-    for (const [term, icon] of [['관파', 'skill-impalement'], ['부스트', 'skill-optimus'], ['허사', 'chain-falsehood'], ['다마', 'damascus'], ['루미', 'rhomphaia'], ['팡단검', 'futsuno'], ['수총', 'hraesvelgr'], ['극기', 'pendulum-sagacity'], ['신기', 'anklet-ascendance'], ['배수', 'ws-backwater'], ['공각', 'awakening'], ['약사', 'bhaisa'], ['눈물', 'journey-drop'], ['휸숭이', 'fif'], ['트헌', 'treasure-hunt'], ['찰나', 'ws-moment']])
+    for (const [term, icon] of [['관파', 'skill-impalement'], ['부스트', 'skill-optimus'], ['허사', 'chain-falsehood'], ['다마', 'damascus'], ['루미', 'rhomphaia'], ['팡단검', 'futsuno'], ['수총', 'hraesvelgr'], ['극기', 'pendulum-sagacity'], ['신기', 'anklet-ascendance'], ['배수', 'ws-backwater'], ['공각', 'awakening'], ['약사', 'bhaisa'], ['눈물', 'journey-drop'], ['휸숭이', 'fif'], ['트헌', 'treasure-hunt'], ['찰나', 'ws-moment'], ['노루', 'roe-deer'], ['똥', 'extinction-vestige'], ['리밋', 'series-grand'], ['림○○', 'series-grand'], ['버프단', 'crew'], ['A클단', 'crew'], ['저공단', 'crew'], ['○○항', 'status-atk-up'], ['돌', 'uncap']])
       assert.equal(await row(term).locator('.gl-icon img').getAttribute('src'), `img/glossary/${icon}.webp`, term + ' icon');
     // 1.29.0 (user's rule): meanings say what a word means and how players see it — no "how people write it" notes or
     // title examples; every word carries a kind tag (무기 / 캐릭 / 레이드 …)
