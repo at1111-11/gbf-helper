@@ -75,7 +75,8 @@
       const mark = {
         in: '»', zero: '0', acct: 'ID', star: '★', no: 'NO', zzz: 'zZ', code: '#ID', cy: 'Cy', pd: 'PD', h24: '24h',
         comic: '4컷', fes: 'FES', cafe: 'CAFE', mat: '◆', season: '할·수', dual: '1+1', host: 'HOST',
-        quota: '목표', share: '단', manner: '10연', heart: '♥', pal: '퐞+', tr: '번역', limit: 'LIMIT', unit: 'No.2'
+        quota: '목표', share: '단', manner: '10연', heart: '♥', pal: '퐞+', tr: '번역', limit: 'LIMIT', unit: 'No.2',
+        hang: '항', science: '과학', buffcrew: 'BUFF', aclass: 'A조', lowcrew: '전승', jp: 'JP'
       }[name] || '';
       return h('span', { class: `gl-icon gl-g gl-g-${name}`, 'aria-hidden': 'true' }, mark);
     }
@@ -85,7 +86,7 @@
   function glossary() {
     const G = root.GBF_GLOSSARY;
     const groups = [];
-    for (const term of [...G.TERMS].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0))) {
+    for (const term of [...G.TERMS].sort((a, b) => { const x = a.t.replace(/^○+/, ''), y = b.t.replace(/^○+/, ''); return x < y ? -1 : x > y ? 1 : 0; })) {
       const cho = G.initial(term.t);
       if (!groups.length || groups[groups.length - 1].cho !== cho) groups.push({ cho, terms: [] });
       groups[groups.length - 1].terms.push(term);
