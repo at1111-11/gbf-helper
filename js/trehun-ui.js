@@ -1,4 +1,4 @@
-// 극성기 drop calculator tab (treasure hunt math): two groups of drop-downs and one result plaque.
+// 극성기 drop calculator (treasure hunt math): one result plaque, then two cards of choice tiles (1.36.0).
 (function (root) {
   const { h, num, confirmButton } = root.GBF_UI;
   const D = root.GBF_DATA;
@@ -16,95 +16,104 @@
     renderResult();
   }
 
-  // A drop-down bound to one saved value. options: [{v, text}] or a function returning them (for live labels).
-  function select(key, options, label, toValue) {
-    const el = h('select', { class: 'in', 'aria-label': label, dataset: { key } });
-    el.addEventListener('change', () => {
-      s()[key] = toValue ? toValue(el.value) : el.value;
-      changed();
-    });
-    syncs.push(() => {
-      const list = typeof options === 'function' ? options() : options;
-      if (typeof options === 'function' || !el.options.length) {
-        el.replaceChildren(...list.map(o => h('option', { value: String(o.v), text: o.text })));
-      }
-      el.value = String(s()[key]);
-      if (el.selectedIndex < 0) el.append(h('option', { value: String(s()[key]), text: `${s()[key]}%`, selected: true }));
-    });
-    return el;
-  }
-
-  // Puts a fixed-size picture of the chosen option in front of a drop-down. imgOf() returns '' for no picture.
-  function pictured(selectEl, imgOf, cls) {
-    const pic = h('span', { class: 'pic' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' });
-    syncs.push(() => {
-      const src = imgOf(selectEl.value);
-      const cur = pic.firstChild;
-      if (!src) { pic.replaceChildren(); return; }
-      if (!cur || cur.getAttribute('src') !== src) pic.replaceChildren(h('img', { src, alt: '' }));
-    });
-    return h('span', { class: 'pic-select' }, pic, selectEl);
-  }
-
-  // Picture frame first, then the check box, laid out like the drop-down rows. The picture dims when unchecked.
-  function picCheck(key, label, img) {
-    const pic = h('span', { class: 'pic', 'aria-hidden': 'true' }, h('img', { src: img, alt: '' }));
-    syncs.push(() => pic.classList.toggle('off', !s()[key]));
-    return h('span', { class: 'pic-select pic-check' }, pic, check(key, label));
-  }
-
-  function check(key, label, img) {
-    const input = h('input', { type: 'checkbox', dataset: { key }, onchange: e => { s()[key] = e.target.checked; changed(); } });
-    syncs.push(() => { input.checked = !!s()[key]; });
-    return h('label', { class: 'check' }, input, h('span', { class: 'check-box', 'aria-hidden': 'true' }),
-      img ? h('img', { class: 'check-img', src: img, alt: '' }) : null, h('span', { text: label }));
-  }
-
-  function row(label, ...controls) {
-    return h('div', { class: 'form-row' }, h('span', { class: 'form-label', text: label }), h('div', { class: 'form-ctrl' }, controls));
-  }
-
-  function group(title, ...rows) {
-    return h('section', { class: 'form-group' }, h('h2', { class: 'ribbon' }, h('span', { text: title })), h('div', { class: 'form-box' }, rows));
-  }
-
-  // "X" means the option is not used, as players write it.
+  // 1.36.0 redesign (user's request: the old label + drop-down form looked copied from the reference site). Dark cards like
+  // the 가챠 계산기; every choice is a tile you can see at once (picture or level, its % under it); each row's head line shows
+  // the chosen name and its bonus. Tiles only recolour when picked and the head line has a fixed height, so nothing moves.
   const NONE = 'X';
+  const plus = v => '+' + num(C.round4(v)) + '%';
+
+  // A group of tiles bound to one value. option: {v, main | img (+badge), sub (text or () => text), name, mark}
+  function tiles(key, label, options, get, set, cls) {
+    const subs = [];
+    const btns = options.map(o => {
+      const sub = h('span', { class: 'tc-sub' });
+      if (o.sub !== undefined) subs.push(() => { sub.textContent = typeof o.sub === 'function' ? o.sub() : o.sub; });
+      return h('button', {
+        type: 'button', class: 'tc-tile' + (o.img ? ' pic' : ''), dataset: { v: String(o.v) }, title: o.name || o.main || '',
+        'aria-pressed': 'false', onclick: () => { set(o.v); changed(); }
+      },
+      o.img ? h('span', { class: 'tc-pic' }, h('img', { src: o.img, alt: '' }), o.badge ? h('span', { class: 'tc-badge', text: o.badge }) : null)
+        : h('span', { class: 'tc-main', text: o.main }),
+      o.sub !== undefined ? sub : null,
+      o.mark ? h('span', { class: 'tc-mark', text: o.mark }) : null);
+    });
+    syncs.push(() => {
+      const cur = String(get());
+      for (const btn of btns) btn.setAttribute('aria-pressed', String(btn.dataset.v === cur));
+      for (const fn of subs) fn();
+    });
+    return h('div', { class: 'tc-tiles' + (cls ? ' ' + cls : ''), role: 'group', 'aria-label': label, dataset: { key } }, btns);
+  }
+  const keyTiles = (key, label, options, cls, toValue = v => v) => tiles(key, label, options, () => s()[key], v => { s()[key] = toValue(v); }, cls);
+
+  // On/off tile with a picture (D-비이, 리베르 이니티스).
+  function toggle(key, name, img, label, pctText) {
+    const btn = h('button', { type: 'button', class: 'tc-tile pic', title: name, dataset: { key }, 'aria-pressed': 'false', onclick: () => { s()[key] = !s()[key]; changed(); } },
+      h('span', { class: 'tc-pic' }, h('img', { src: img, alt: '' })),
+      h('span', { class: 'tc-txt' }, h('span', { class: 'tc-main', text: label }), h('span', { class: 'tc-sub', text: pctText })));
+    syncs.push(() => btn.setAttribute('aria-pressed', String(!!s()[key])));
+    return btn;
+  }
+
+  // One row: label, chosen name and its bonus on the head line, then the tiles.
+  function row(label, info, ...controls) {
+    const pick = h('span', { class: 'tc-pick' }), val = h('b', { class: 'tc-val' });
+    syncs.push(() => { const i = info(); pick.textContent = i.pick; val.textContent = i.val; val.classList.toggle('zero', !!i.zero); });
+    return h('div', { class: 'tc-row' }, h('div', { class: 'tc-head' }, h('span', { class: 'form-label', text: label }), pick, val), ...controls);
+  }
+  const bonus = (pick, v) => ({ pick: v ? pick : NONE, val: plus(v), zero: !v });
+
+  function card(title, total, ...rows) {
+    const head = h('h3', { class: 'gc-card-head tc-card-head' }, h('span', { text: title }));
+    if (total) {
+      const t = h('span', { class: 'tc-total' });
+      syncs.push(() => { t.textContent = total(); });
+      head.append(t);
+    }
+    return h('section', { class: 'gc-card tc-card' }, head, rows);
+  }
+
+  // Short mark on a stone picture: 4돌 / 3돌 / 노돌 / 서브.
+  const badgeOf = label => (label.match(/\d돌|노돌|서브/) || [''])[0];
+  const stoneTiles = (key, label, list) => keyTiles(key, label, list.map(o => o.v
+    ? { v: o.id, img: o.img, badge: badgeOf(o.label), sub: `${o.v}%`, name: o.label }
+    : { v: o.id, main: NONE, sub: '', name: NONE }), 'tc-wide');
 
   function form() {
-    const numberValue = v => Number(v);
-    const charaSelect = h('select', { class: 'in', 'aria-label': '리처드 / 미믹베리', dataset: { key: 'chara' } },
-      h('option', { value: 'none', text: NONE }), h('option', { value: 'richard', text: '리처드 1%' }), h('option', { value: 'minic', text: '미믹베리 3%' }));
-    charaSelect.addEventListener('change', () => {
-      s().richard = charaSelect.value === 'richard';
-      s().minic = charaSelect.value === 'minic';
-      changed();
-    });
-    syncs.push(() => { charaSelect.value = s().minic ? 'minic' : s().richard ? 'richard' : 'none'; });
-
-    const tearsOptions = () => D.TEARS.map((t, lv) => ({
-      v: lv, text: lv ? `Lv${lv} · ${num(t.rate * (Number(s().tearsMul) || 1))}%${t.premium ? ' (프리미엄 패스)' : ''}` : NONE
-    }));
-
+    const tears = () => D.TEARS[s().tears] || D.TEARS[0];
+    const mul = () => Number(s().tearsMul) || 1;
+    const charaV = () => s().minic ? 'minic' : s().richard ? 'richard' : 'none';
+    const r = () => C.calcDrop(s(), D);
+    const opt = (list, id) => C.findOption(list, id);
     return [
-      group('퀘스트·버프',
-        row('고전장', select('boxBase', D.BOX_PRESETS.map(p => ({ v: p.v, text: `${p.label} · 상자 ${num(p.v)}%` })), '고전장 HELL', numberValue)),
-        row('트헌', select('trehun', D.TREHUN_LEVELS.map((v, lv) => ({ v: lv, text: lv ? `Lv${lv} · ${v}%` : NONE })), '트레저 헌트', numberValue)),
-        row('물방울',
-          select('tears', tearsOptions, '물방울 레벨', numberValue),
-          select('tearsMul', [1, 2, 3, 4].map(v => ({ v, text: v === 1 ? '기본' : `${v}배` })), '물방울 배율', numberValue)),
-        row('단버프', select('crew', [0, 10, 15, 20].map(v => ({ v, text: v ? `풍향계 ${v}%` : NONE })), '단버프', numberValue))),
-      group('파티',
-        row('캐릭터', h('span', { class: 'pair' },
-          pictured(select('essel', [{ v: 0, text: `엣셀 ${NONE}` }, { v: 5, text: '엣셀 4돌 5%' }, { v: 10, text: '최종 엣셀 10%' }], '엣셀', numberValue), v => v !== '0' ? D.PARTY_IMG.essel : ''),
-          pictured(charaSelect, v => D.PARTY_IMG[v] || ''))),
-        row('아티팩트', pictured(select('artifact', [0, 1, 2, 3, 4, 5].map(v => ({ v, text: v ? `Lv${v} · ${num(v * 0.5)}%` : NONE })), '아티팩트', numberValue), () => '', 'blank')),
-        row('메인 무기', pictured(select('weapon', D.WEAPONS.map(w => ({ v: w.id, text: w.v ? `${w.label} ${w.v}%` : NONE })), '메인 무기'), v => C.findOption(D.WEAPONS, v).img || '')),
-        row('소환석', pictured(select('myStone', D.MY_STONES.map(o => ({ v: o.id, text: o.v ? `${o.label} ${o.v}%` : NONE })), '소환석'), v => C.findOption(D.MY_STONES, v).img || '')),
-        row('프렌석', pictured(select('friendStone', D.FRIEND_STONES.map(o => ({ v: o.id, text: o.v ? `${o.label} ${o.v}%` : NONE })), '프렌석'), v => C.findOption(D.FRIEND_STONES, v).img || '')),
-        row('기타', h('span', { class: 'pair extras' },
-          picCheck('dbee', 'D-비이 3%', D.PARTY_IMG.dbee),
-          picCheck('book', '리베르 이니티스 3%', D.PARTY_IMG.book))))
+      card('퀘스트·버프', null,
+        row('고전장', () => { const p = D.BOX_PRESETS.find(x => x.v === Number(s().boxBase)) || {}; return { pick: p.label || '', val: `상자 ${num(Number(s().boxBase))}%` }; },
+          keyTiles('boxBase', '고전장 HELL', D.BOX_PRESETS.map(p => ({ v: p.v, main: p.label, sub: `${num(p.v)}%`, name: `${p.label} 상자 ${num(p.v)}%` })), 'tc-six', Number)),
+        row('트헌', () => bonus(`Lv${s().trehun}`, D.TREHUN_LEVELS[s().trehun] || 0),
+          keyTiles('trehun', '트레저 헌트 레벨', D.TREHUN_LEVELS.map((v, lv) => ({ v: lv, main: lv ? `Lv${lv}` : NONE, sub: lv ? `${v}%` : '' })), 'tc-lv', Number)),
+        row('물방울', () => bonus(`Lv${s().tears}${mul() > 1 ? ` · ${mul()}배` : ''}`, tears().rate * mul()),
+          keyTiles('tears', '물방울 레벨', D.TEARS.map((t, lv) => ({ v: lv, main: lv ? `Lv${lv}` : NONE, sub: () => lv ? `${num(t.rate * mul())}%` : '', mark: t.premium ? '패스' : '', name: t.premium ? `Lv${lv} (프리미엄 패스)` : '' })), 'tc-six', Number),
+          keyTiles('tearsMul', '물방울 배율', [1, 2, 3, 4].map(v => ({ v, main: v === 1 ? '기본' : `${v}배` })), 'tc-seg', Number)),
+        row('단버프', () => bonus('풍향계', Number(s().crew) || 0),
+          keyTiles('crew', '단버프', [0, 10, 15, 20].map(v => ({ v, main: v ? `${v}%` : NONE })), 'tc-seg', Number))),
+      card('파티', () => `합계 ${plus(r().slots.gear)}`,
+        row('캐릭터', () => {
+          const e = Number(s().essel) || 0, c = s().minic ? 3 : s().richard ? 1 : 0;
+          const names = [e === 10 ? '최종 엣셀' : e ? '엣셀 4돌' : '', c === 3 ? '미믹베리' : c ? '리처드' : ''].filter(Boolean);
+          return { pick: names.join(' + ') || NONE, val: plus(e + c), zero: !(e + c) };
+        }, h('div', { class: 'tc-pair' },
+          h('div', null, h('span', { class: 'tc-cap', text: '엣셀' }), keyTiles('essel', '엣셀', [{ v: 0, main: NONE, sub: '', name: `엣셀 ${NONE}` }, { v: 5, img: D.PARTY_IMG.essel, badge: '4돌', sub: '5%', name: '엣셀 4돌' }, { v: 10, img: D.PARTY_IMG.essel, badge: '최종', sub: '10%', name: '최종 엣셀' }], 'tc-three', Number)),
+          h('div', null, h('span', { class: 'tc-cap', text: '리처드 · 미믹베리' }), tiles('chara', '리처드 / 미믹베리', [{ v: 'none', main: NONE, sub: '', name: NONE }, { v: 'richard', img: D.PARTY_IMG.richard, sub: '1%', name: '리처드' }, { v: 'minic', img: D.PARTY_IMG.minic, sub: '3%', name: '미믹베리' }],
+            charaV, v => { s().richard = v === 'richard'; s().minic = v === 'minic'; }, 'tc-three')))),
+        row('아티팩트', () => bonus(`Lv${s().artifact}`, (Number(s().artifact) || 0) * 0.5),
+          keyTiles('artifact', '아티팩트', [0, 1, 2, 3, 4, 5].map(v => ({ v, main: v ? `Lv${v}` : NONE, sub: v ? `${num(v * 0.5)}%` : '' })), 'tc-six', Number)),
+        row('메인 무기', () => { const w = opt(D.WEAPONS, s().weapon); return bonus(w.label, w.v); },
+          keyTiles('weapon', '메인 무기', D.WEAPONS.map(w => w.v ? { v: w.id, img: w.img, sub: `${w.v}%`, name: w.label } : { v: w.id, main: NONE, sub: '', name: NONE }), 'tc-wide')),
+        row('소환석', () => { const o = opt(D.MY_STONES, s().myStone); return bonus(o.label, o.v); }, stoneTiles('myStone', '소환석', D.MY_STONES)),
+        row('프렌석', () => { const o = opt(D.FRIEND_STONES, s().friendStone); return bonus(o.label, o.v); }, stoneTiles('friendStone', '프렌석', D.FRIEND_STONES)),
+        row('기타', () => { const names = [s().dbee ? 'D-비이' : '', s().book ? '리베르 이니티스' : ''].filter(Boolean); return bonus(names.join(' + '), names.length * 3); },
+          h('div', { class: 'tc-tiles tc-two', role: 'group', 'aria-label': '기타' },
+            toggle('dbee', 'D-비이 3%', D.PARTY_IMG.dbee, 'D-비이', '3%'), toggle('book', '리베르 이니티스 3%', D.PARTY_IMG.book, '리베르 이니티스', '3%'))))
     ];
   }
 

@@ -355,52 +355,68 @@ button.chip-item:hover { filter: brightness(1.08); }
 .res-mult.capped .mult-bar { background: linear-gradient(90deg, var(--gold-2), var(--gold)); }
 .mult-text { position: relative; display: block; padding: 0 6px; font-size: 11px; line-height: 15px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; }
 
-.form-group .ribbon { margin-top: 10px; }
 .form-box {
   display: flex; flex-direction: column; gap: 5px; padding: 7px 8px;
   border-radius: 5px; background: rgba(20, 10, 5, .45);
   border: 1px solid #1d110a; box-shadow: inset 0 0 0 1px rgba(217, 183, 122, .22);
 }
-.form-row { display: grid; grid-template-columns: 50px 1fr; align-items: center; gap: 5px; }
 .form-label { font-size: 12px; font-weight: 700; color: var(--parch); white-space: nowrap; }
-.form-ctrl { display: flex; gap: 5px; min-width: 0; flex-wrap: wrap; }
-.form-ctrl select.in { flex: 1 1 110px; width: 0; }
-.form-ctrl select.in[data-key="tearsMul"] { flex: 0 0 78px; }
-/* Picture of the chosen option; the frame keeps its size even when empty so nothing moves. */
-.pic-select { display: flex; align-items: center; gap: 4px; flex: 1 1 120px; min-width: 0; }
-.pic-select select.in { flex: 1 1 0; width: 0; min-width: 0; }
-.pic {
-  flex: none; width: 28px; height: 28px; border-radius: 4px; overflow: hidden;
-  background: #120a05; border: 1px solid var(--frame); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5);
+
+/* 1.36.0 극성기 계산기: two dark cards (like the 가챠 계산기) of choice tiles. Each row: label · chosen name · bonus on one
+   fixed-height line, the tiles below. Picking only recolours tiles and rewrites the line, so nothing moves. */
+.tc-card { margin-top: 9px; }
+.tc-card-head > span:first-child { order: 0; }
+.tc-card-head::after { order: 1; }
+.tc-total { order: 2; flex: none; font-size: 12px; font-weight: 900; letter-spacing: 0; color: var(--cream); font-variant-numeric: tabular-nums; }
+.tc-row + .tc-row { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(217, 183, 122, .13); }
+.tc-head { display: flex; align-items: baseline; gap: 6px; height: 18px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; }
+.tc-head .form-label { flex: none; font-size: 12px; font-weight: 800; color: var(--gold); }
+.tc-pick { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; font-weight: 700; color: var(--parch); }
+.tc-val { flex: none; font-size: 12.5px; font-weight: 900; color: #9fe08a; font-variant-numeric: tabular-nums; }
+.tc-val.zero { color: var(--muted); opacity: .7; }
+.tc-tiles { display: grid; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
+.tc-tiles.tc-six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tc-tiles.tc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tc-tiles.tc-wide { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); }
+.tc-tiles.tc-seg { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 4px; }
+.tc-tiles.tc-lv { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+.tc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tc-cap { display: block; height: 14px; margin: 0 0 2px 2px; font-size: 10px; font-weight: 700; line-height: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* D-비이 and 리베르 이니티스: two wide tiles, picture at left and the full name beside it */
+.tc-tiles.tc-two { grid-template-columns: 1fr 1fr; }
+.tc-two .tc-tile { flex-direction: row; justify-content: flex-start; gap: 6px; height: 42px; padding: 0 6px; }
+.tc-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.tc-two .tc-main { font-size: 11px; letter-spacing: -.5px; }
+.tc-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 0; height: 40px; padding: 2px 1px; border-radius: 6px; cursor: pointer; color: var(--parch);
+  font: inherit; background: linear-gradient(180deg, rgba(255, 240, 210, .05), rgba(0, 0, 0, .28));
+  border: 1px solid rgba(217, 183, 122, .26); transition: background .12s, border-color .12s, box-shadow .12s;
 }
-.pic img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.pic.blank { visibility: hidden; }
-/* 엣셀 and 리처드·미믹베리 side by side on one line. */
-.pair { display: flex; gap: 4px; flex: 1 1 100%; min-width: 0; }
-.pair .pic-select { flex: 1 1 0; } /* same 28px picture and gap as single rows, so every drop-down starts at one column */
-.pair.extras .pic-select { flex: 1 1 auto; } /* both grow by the same amount: equal spare room in each box, row still ends with the others */
-.pic-check .check { flex: 1 1 auto; }
-.pic.off img { opacity: .35; filter: grayscale(.6); }
-.pic-check .check { padding: 4px 4px 4px 3px; gap: 3px; font-size: 11px; letter-spacing: -.4px; white-space: nowrap; min-width: 0; }
-/* Smaller drawn arrow instead of the browser's wide one, so the full text fits. */
-.pair select.in {
-  -webkit-appearance: none; appearance: none;
-  padding: 5px 11px 5px 3px; font-size: 11.5px; letter-spacing: -.3px;
-  background-image: linear-gradient(45deg, transparent 50%, var(--parch) 50%), linear-gradient(135deg, var(--parch) 50%, transparent 50%);
-  background-position: calc(100% - 7px) 52%, calc(100% - 3px) 52%;
-  background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;
+.tc-tile.pic { height: 54px; }
+.tc-seg .tc-tile { height: 26px; }
+.tc-tile:hover { border-color: rgba(243, 205, 109, .7); }
+.tc-tile:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(243, 205, 109, .7); }
+.tc-tile[aria-pressed="true"] {
+  color: #3a2205; border-color: #fff3c4;
+  background: linear-gradient(180deg, #ffe6a3, var(--gold) 55%, var(--gold-2));
+  box-shadow: 0 0 0 1px #5a3a10, 0 0 7px rgba(243, 205, 109, .55);
 }
-.check-img { width: 18px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px #000; flex: none; }
-/* D-비이 and 리베르 이니티스 on one line. */
-.checks { display: flex; gap: 4px; min-width: 0; flex: 1 1 100%; }
-.checks .check { flex: 0 1 auto; min-width: 0; padding: 3px 5px 3px 4px; gap: 3px; font-size: 12px; letter-spacing: -.3px; }
-.checks .check span:last-child { white-space: nowrap; }
-.check { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 4px; font-size: 12.5px; border-radius: 4px; background: #24150d; border: 1px solid var(--frame); cursor: pointer; white-space: nowrap; }
-.check input { position: absolute; opacity: 0; pointer-events: none; }
-.check-box { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--frame-hi); background: #120a05; display: inline-flex; align-items: center; justify-content: center; }
-.check input:checked + .check-box { background: var(--gold); border-color: #fff3c4; }
-.check input:checked + .check-box::after { content: "✓"; font-size: 11px; font-weight: 900; color: #3a2205; }
-.check input:focus-visible + .check-box { outline: 2px solid var(--gold); outline-offset: 2px; }
+.tc-main { font-size: 12px; font-weight: 900; line-height: 1.1; letter-spacing: -.3px; white-space: nowrap; }
+.tc-sub { font-size: 10px; font-weight: 800; line-height: 1.1; letter-spacing: -.3px; white-space: nowrap; opacity: .85; font-variant-numeric: tabular-nums; }
+.tc-sub:empty { display: none; }
+.tc-tile[aria-pressed="true"] .tc-sub { opacity: 1; }
+.tc-pic { position: relative; width: 32px; height: 32px; border-radius: 5px; overflow: hidden; background: #120a05; box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); }
+.tc-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tc-tile.pic:not([aria-pressed="true"]) .tc-pic img { filter: grayscale(.45) brightness(.7); }
+.tc-badge {
+  position: absolute; right: 0; bottom: 0; padding: 0 2px; border-top-left-radius: 4px;
+  font-size: 8.5px; font-weight: 900; line-height: 11px; color: #fff3c4; background: rgba(10, 5, 2, .82);
+}
+.tc-mark {
+  position: absolute; top: -5px; right: -2px; padding: 0 3px; border-radius: 6px; font-size: 8px; font-weight: 900; line-height: 11px;
+  color: #3a2205; background: radial-gradient(circle at 35% 30%, #fff4c8, var(--gold) 60%); border: 1px solid #5a3a10;
+}
 
 #toast {
   position: fixed; left: 50%; bottom: 14px; transform: translate(-50%, 20px); z-index: 30;
