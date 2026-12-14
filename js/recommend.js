@@ -76,7 +76,7 @@
         in: '»', zero: '0', acct: 'ID', star: '★', no: 'NO', zzz: 'zZ', code: '#ID', cy: 'Cy', pd: 'PD', h24: '24h',
         comic: '4컷', fes: 'FES', cafe: 'CAFE', mat: '◆', season: '할·수', dual: '1+1', host: 'HOST',
         quota: '목표', share: '단', manner: '10연', heart: '♥', pal: '퐞+', tr: '번역', limit: 'LIMIT', unit: 'No.2',
-        hang: '항', science: '과학', buffcrew: 'BUFF', aclass: 'A조', lowcrew: '전승', jp: 'JP'
+        hang: '항', science: '과학', buffcrew: 'BUFF', aclass: 'A조', lowcrew: '전승', jp: 'JP', plus: '+99'
       }[name] || '';
       return h('span', { class: `gl-icon gl-g gl-g-${name}`, 'aria-hidden': 'true' }, mark);
     }
@@ -106,22 +106,39 @@
             // each form stays whole on one line (림○○'s season forms broke after 클 at 300px)
             term.aka ? h('span', { class: 'gl-aka' }, term.aka.split(' · ').flatMap((form, i) => [i ? ' · ' : null, h('span', { class: 'gl-aka-one', text: form })])) : null),
           h('p', { class: 'gl-desc', text: term.d }))))));
-    // 1.30.0 tag filter (전체 + G.TAGS, one row of equal buttons): shows only that tag's words, still in 가나다 order. Groups left
-    // empty are hidden. Pressing only recolours the buttons, so the row never moves.
+    // 1.30.0 tag filter (전체 + G.TAGS, one row of equal buttons) and 1.35.0 search box: a row is shown when it has the pressed
+    // tag and the typed text is in its word, other forms or meaning (spaces ignored; only-consonant text like ㄱㅈ matches the
+    // word's first consonants). Groups left empty are hidden. Typing and pressing never move the box or the buttons.
     const all = '전체';
-    const tagBtns = [all, ...G.TAGS].map(tag => h('button', {
-      type: 'button', class: 'gl-tag-btn', dataset: { tag }, 'aria-pressed': String(tag === all), onclick: () => setTag(tag)
-    }, tag));
-    function setTag(tag) {
+    let tag = all, query = '';
+    const tagBtns = [all, ...G.TAGS].map(t => h('button', {
+      type: 'button', class: 'gl-tag-btn', dataset: { tag: t }, 'aria-pressed': String(t === all), onclick: () => { tag = t; apply(); }
+    }, t));
+    const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+    const norm = text => text.toLowerCase().replace(/[\s·]+/g, '');
+    const cho = text => [...text].map(ch => { const c = ch.charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch; }).join('');
+    const hay = new Map(sections.flatMap(sec => [...sec.querySelectorAll('.gl-row')]).map(row => {
+      const t = row.querySelector('.gl-term').textContent, aka = row.querySelector('.gl-aka')?.textContent || '';
+      return [row, { text: norm(t + aka + row.querySelector('.gl-desc').textContent), cho: cho(norm(t + aka)) }];
+    }));
+    const empty = h('p', { class: 'gl-empty', hidden: true, text: '찾는 단어가 없어요' });
+    const box = h('input', {
+      type: 'search', class: 'gl-search', placeholder: '단어 검색 (예: 과학, ㄱㅈ)', 'aria-label': '용어집 단어 검색',
+      autocomplete: 'off', spellcheck: 'false', oninput: () => { query = norm(box.value); apply(); }
+    });
+    function apply() {
       for (const b of tagBtns) b.setAttribute('aria-pressed', String(b.dataset.tag === tag));
+      const onlyCho = query && /^[ㄱ-ㅎ]+$/.test(query);
+      let total = 0;
       for (const sec of sections) {
         let shown = 0;
         for (const row of sec.querySelectorAll('.gl-row')) {
-          row.hidden = tag !== all && row.dataset.kind !== tag;
+          const x = hay.get(row);
+          row.hidden = (tag !== all && row.dataset.kind !== tag) || (query && !(onlyCho ? x.cho.includes(query) : x.text.includes(query)));
           row.classList.remove('gl-ctx');
           if (!row.hidden) shown++;
         }
-        // a parent of another tag stays as a faint heading line (word only) above its shown sub-words, so they keep their place
+        // a hidden parent stays as a faint heading line (word only) above its shown sub-words, so they keep their place
         for (const row of sec.querySelectorAll('.gl-row:not(.gl-sub)')) {
           if (!row.hidden) continue;
           let k = row.nextElementSibling, kid = false;
@@ -129,10 +146,14 @@
           if (kid) { row.hidden = false; row.classList.add('gl-ctx'); }
         }
         sec.hidden = !shown;
+        total += shown;
       }
+      empty.hidden = total > 0;
     }
     return h('div', { class: 'gl-wrap' },
+      box,
       h('nav', { class: 'gl-tags', 'aria-label': '용어집 태그' }, tagBtns),
+      empty,
       sections);
   }
 

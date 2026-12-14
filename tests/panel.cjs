@@ -238,9 +238,9 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(gl.count >= 50 && gl.subs >= 10 && gl.subsOk && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
     await expect(page.locator('.gl-jump, .gl-jump-btn')).toHaveCount(0); // 1.30.0: the ㄱ~ㅎ jump buttons were removed (user's request)
-    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말무기', '신파', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
-    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '위리진', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
+    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '위리진', '노르마', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) }) });
     await expect(row('엘멘화').locator('.gl-aka')).toHaveText('갈갈');
     await expect(row('엄마').locator('.gl-desc')).toContainText('고난이도 레이드 베르수시아 혹은 베르수시아 소환석');
@@ -269,15 +269,24 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(row('바보').locator('.gl-kind')).toHaveText('캐릭터');
     // 1.33.0 (user's request): crew words are 인게임, 과학 in the user's words, 레페 / 그페 / 기간제 all show the single draw ticket
     for (const t of ['버프단', 'A클단', '저공단']) await expect(row(t).locator('.gl-kind')).toHaveText('인게임');
-    await expect(row('과학').locator('.gl-desc')).toHaveText('물욕센서. 보통 천장쳤는데 나오면 과학임');
+    await expect(row('과학').locator('.gl-desc')).toHaveText('천장쳤는데 나오면 과학임'); // 1.35.0 wording
     for (const t of ['레페', '그페', '기간제']) assert.equal(await row(t).locator('.gl-icon img').getAttribute('src'), 'img/gacha/ticket-1.webp', t + ' icon');
     await expect(row('장군').locator('.gl-aka')).toHaveText('신석');
-    // 1.34.0 (user's wording): new words and 노루 / 리세계 / 장군 as given; sub-words under 서프 / 페스 / 스좆; 무기 tag became 편성
+    // 1.34.0 (user's wording): new words and 노루 / 리세계 / 장군 as given; sub-words under 서프 / 페스 / 스좆
     for (const [t, text] of [['노루', '고전장 안달리고 쉬면 노루임'], ['리세계', '13년차 게임의 스타트라인. 보통 20-30만원'], ['가챠핀', '12월과 주년에만 진행하는 가챠이벤'], ['갸오오', '4차직업 베르세르크'], ['스좆', '주기적으로 파는 3150엔짜리 쓰알확정 스타레전드 패키지. 내부 확률이 개별 최저 7%까지 떨어짐.'], ['셀렉스좆', '스좆에서 구성품을 고를 수 있게 해준 진화형 패키지'], ['한정서프', '주년에 파는건 작년 캐릭터까지, 10월에 파는건 재작년 캐릭터까지 고를 수 있는 한정캐릭터 선택권. 중요도 매우 높음.'], ['페스', '쓰알 확률이 6%로 늘어나고 신규캐릭터+한정캐릭터가 나오는 가챠기간. 이 시스템 때문에 통상구간은 별 의미없고 99%는 이때 사용해야함.'], ['장군', '옵티머스 시리즈로 분류되는 아그니스, 바루나 등의 소환석(=신석)을 메인으로 사용해 리미티드 무기 위주로 장판을 채우는 과금유저용 편성. 들어가는 재화가 매우 많고 어중간하게 따라가면 마찐이 더 강하거나 가성비로 이겨먹기 때문에 게임에 익숙해지기 전까지는 건드리지 말것.']])
       await expect(row(t).locator('.gl-desc')).toHaveText(text);
     for (const [t, up] of [['한정서프', '서프'], ['레페', '페스'], ['그페', '페스'], ['셀렉스좆', '스좆']]) assert.equal(await row(t).getAttribute('data-up'), up, t + ' under ' + up);
     await expect(row('서프').locator('.gl-aka')).not.toContainText('한정서프');
-    for (const t of ['단구야', '○리진', '장판', '수총']) await expect(row(t).locator('.gl-kind')).toHaveText('편성');
+    // 1.35.0 (user's request): the 편성 tag split into 무기 / 소환석; class words go to 캐릭터, the rest to 인게임
+    for (const [t, k] of [['단구야', '소환석'], ['양면', '소환석'], ['마찐', '소환석'], ['장군', '소환석'], ['문어', '소환석'], ['각인석', '소환석'], ['○리진', '캐릭터'], ['갸오오', '캐릭터'], ['노버', '인게임'], ['장판', '무기'], ['수총', '무기'], ['절권', '무기'], ['배수', '무기']])
+      await expect(row(t).locator('.gl-kind')).toHaveText(k);
+    // 1.35.0: 마찐 / 장군 / 풀과학 are no longer sub-words; 통상 under 페스, 극기·극오·극파 under 종말무기, 신기·신오·신파 under 파무
+    for (const t of ['마찐', '장군', '풀과학']) assert.equal(await row(t).getAttribute('data-up'), null, t + ' is not a sub-word');
+    for (const [t, up] of [['통상', '페스'], ['극기', '종말무기'], ['극오', '종말무기'], ['극파', '종말무기'], ['신기', '파무'], ['신오', '파무'], ['신파', '파무']]) assert.equal(await row(t).getAttribute('data-up'), up, t + ' under ' + up);
+    for (const [t, text] of [['옹기봇', '콜로서스. 보통 화마찐 얘기'], ['장어', '리바이어던. 보통 수마찐 얘기'], ['문어', '바루나. 보통 수장군 얘기'], ['쁠알', '무기/소환석(+99)>캐릭터(+300)에 바를 수 있는 스텟 아이템. 탈착 가능.'], ['히히반지', '결혼반지'], ['옥수수', '메릿사벨'], ['암닭', '잔다르크 (암)'], ['빡통', '베아트릭스'], ['각인석', '크레스트 시리즈로 분류되는 수르트, 용길공주 등의 소환석. 메인 착용시 +1각인으로 시작, 콜효과로 +1각인 주는 효과가 있음.'], ['아키에스석', '아키에스 시리즈로 분류되는 로단, 바스테트 등의 소환석. 속성에 따라 서브옵션으로 어빌/평타/오의(예정) 뎀증과 상한을 굉장히 파격적으로 뚫어줌.'], ['절권', '레페캐릭터 라인하르자 무기'], ['악멸', '그페캐릭터 시바 무기']])
+      await expect(row(t).locator('.gl-desc')).toHaveText(text);
+    await expect(row('아키에스석').locator('.gl-aka')).toHaveText('로단석');
+    await expect(row('페니팽이').locator('.gl-desc')).toContainText('페니의');
     assert.equal(await page.locator('.gl-group', { has: row('레페') }).locator('.gl-cho').textContent(), 'ㅍ');
     await expect(row('엄마').locator('.gl-aka')).not.toContainText('엄마석');
     await expect(row('엄마').locator('.gl-desc')).not.toContainText('갤맘');
@@ -286,7 +295,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.equal(await page.locator('.gl-group', { has: row('○○항') }).locator('.gl-cho').textContent(), 'ㅎ');
     await expect(row('히히').locator('.gl-desc')).toHaveText('히히이로카네. 최종 해방에 쓰는 재료. 특정 레이드의 보상으로 드물게 나옴.');
     // 1.30.1 (user's rule): a word named after a weapon skill shows that skill's icon (not a weapon); a series word shows a real member
-    for (const [term, icon] of [['관파', 'skill-impalement'], ['부스트', 'skill-optimus'], ['허사', 'chain-falsehood'], ['다마', 'damascus'], ['루미', 'rhomphaia'], ['팡단검', 'futsuno'], ['수총', 'hraesvelgr'], ['극기', 'pendulum-sagacity'], ['신기', 'anklet-ascendance'], ['배수', 'ws-backwater'], ['공각', 'awakening'], ['약사', 'bhaisa'], ['눈물', 'journey-drop'], ['휸숭이', 'fif'], ['트헌', 'treasure-hunt'], ['찰나', 'ws-moment'], ['노루', 'roe-deer'], ['똥', 'extinction-vestige'], ['리밋', 'series-grand'], ['림○○', 'series-grand'], ['버프단', 'crew'], ['A클단', 'crew'], ['저공단', 'crew'], ['○○항', 'status-atk-up'], ['돌', 'uncap']])
+    for (const [term, icon] of [['관파', 'skill-impalement'], ['부스트', 'skill-optimus'], ['허사', 'chain-falsehood'], ['다마', 'damascus'], ['루미', 'rhomphaia'], ['팡단검', 'futsuno'], ['수총', 'hraesvelgr'], ['극기', 'pendulum-sagacity'], ['신기', 'anklet-ascendance'], ['배수', 'ws-backwater'], ['공각', 'awakening'], ['약사', 'bhaisa'], ['눈물', 'journey-drop'], ['휸숭이', 'fif'], ['트헌', 'treasure-hunt'], ['찰나', 'ws-moment'], ['노루', 'roe-deer'], ['똥', 'extinction-vestige'], ['리밋', 'series-grand'], ['림○○', 'series-grand'], ['버프단', 'crew'], ['A클단', 'crew'], ['저공단', 'crew'], ['○○항', 'status-atk-up'], ['돌', 'uncap'], ['종말무기', 'dark-opus'], ['신파', 'anklet-oblivion'], ['문어', 'varuna'], ['각인석', 'surtr'], ['아키에스석', 'lodern'], ['절권', 'fist-destruction'], ['악멸', 'purifying-thunderbolt'], ['발프검', 'orderbringer'], ['암닭', 'jeanne-dark'], ['옥수수', 'melissabelle'], ['빡통', 'beatrix'], ['히히반지', 'perpetuity-ring']])
       assert.equal(await row(term).locator('.gl-icon img').getAttribute('src'), `img/glossary/${icon}.webp`, term + ' icon');
     // 1.29.0 (user's rule): meanings say what a word means and how players see it — no "how people write it" notes or
     // title examples; every word carries a kind tag (무기 / 캐릭 / 레이드 …)
@@ -297,7 +306,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // 1.30.1 (user's rule): meanings use the players' game words (리미티드, 그랜드 페스, 신석/장군), not gbf.wiki's English-derived ones
     assert.deepEqual(glNotes.filter(d => /그랑데|옵티머스|Impalement|Deathstrike/.test(d) && !d.startsWith('옵티머스 시리즈로 분류되는')), [] /* 장군 is the user's own sentence (1.34.0) */, '용어집 meanings use players\' words');
     const kinds = await page.locator('.gl-row').evaluateAll(rows => rows.map(r => r.querySelector('.gl-kind')?.textContent || ''));
-    const GL_TAGS = ['커뮤', '가챠', '인게임', '편성', '캐릭터'];
+    const GL_TAGS = ['커뮤', '가챠', '인게임', '무기', '소환석', '캐릭터'];
     assert.ok(kinds.every(k => GL_TAGS.includes(k)), '용어집 tags: ' + kinds.join(','));
     assert.ok(GL_TAGS.every(t => kinds.filter(k => k === t).length >= 5), '용어집 every tag has words: ' + kinds.join(','));
     await expect(row('머장').locator('.gl-kind')).toHaveText('캐릭터');
@@ -316,7 +325,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // empty groups; the button row keeps its size.
     await expect(page.locator('.gl-tag-btn')).toHaveText(['전체', ...GL_TAGS]);
     await expect(page.locator('.gl-tag-btn[aria-pressed="true"]')).toHaveText(/^전체/);
-    const bars = () => page.evaluate(() => ['.gl-tags'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.height, r.width]; })
+    const bars = () => page.evaluate(() => ['.gl-tags', '.gl-search'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.height, r.width]; })
       .concat([...document.querySelectorAll('.gl-tag-btn')].map(b => b.getBoundingClientRect().width)));
     const glBars = await bars();
     for (const width of [300, 360, 480]) {
@@ -347,6 +356,22 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     }
     await page.locator('.gl-tag-btn', { hasText: '전체' }).click();
     assert.equal(await page.locator('.gl-row:visible').count(), kinds.length, '전체 shows every word again');
+    // 1.35.0 search box: matches the word, its other forms and meaning; consonant-only text matches first consonants;
+    // a parent of a found sub-word stays as a faint line; nothing found → one "no word" line; the box and buttons stay put
+    const visTerms = () => page.locator('.gl-row:visible:not(.gl-ctx) .gl-term').allTextContents();
+    const ctxTerms = () => page.locator('.gl-row.gl-ctx:visible .gl-term').allTextContents();
+    const box = page.locator('.gl-search');
+    await box.fill('과학'); assert.deepEqual((await visTerms()).sort(), ['과학', '풀과학'], '과학 search');
+    await box.fill('노루'); assert.deepEqual(await visTerms(), ['노루', '노루마'], '노루 search'); assert.deepEqual(await ctxTerms(), ['고좆'], '고좆 stays as a faint line');
+    await box.fill('로단석'); assert.deepEqual(await visTerms(), ['아키에스석'], 'other-form search');
+    await box.fill('ㄱㅈ'); assert.ok((await visTerms()).includes('고좆') && !(await visTerms()).includes('과학'), 'consonant search: ' + await visTerms());
+    await box.fill('시바'); await page.locator('.gl-tag-btn', { hasText: '소환석' }).click(); await expect(page.locator('.gl-empty')).toBeVisible();
+    await page.locator('.gl-tag-btn', { hasText: '무기' }).click(); assert.deepEqual(await visTerms(), ['악멸'], 'search + tag');
+    await expect(page.locator('.gl-empty')).toBeHidden();
+    await box.fill('없는단어zz'); await expect(page.locator('.gl-empty')).toBeVisible(); assert.equal(await page.locator('.gl-group:visible').count(), 0);
+    assert.deepEqual(await bars(), glBars, 'searching keeps the box and buttons still');
+    await box.fill(''); await page.locator('.gl-tag-btn', { hasText: '전체' }).click();
+    assert.equal(await page.locator('.gl-row:visible').count(), kinds.length, 'clearing the search shows every word again');
     assert.equal(await page.locator('.gl-group:visible').count(), await page.locator('.gl-group').count());
     await page.setViewportSize({ width: 360, height: 760 });
     await page.evaluate(() => window.scrollTo(0, 0));
