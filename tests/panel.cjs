@@ -225,20 +225,22 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // 용어집 (2026-12-09): gallery words in 가나다 order under their first consonant, each with an icon; rude forms are left out; nothing spills out at narrow widths.
     const gl = await page.evaluate(() => {
       const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', key = w => w.replace(/^○+/, ''), ini = w => { const c = key(w).charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : key(w)[0]; };
-      const groups = [...document.querySelectorAll('.gl-group')].map(g => ({ cho: g.querySelector('.gl-cho').textContent, terms: [...g.querySelectorAll('.gl-term')].map(t => t.textContent) }));
+      const groups = [...document.querySelectorAll('.gl-group')].map(g => ({ cho: g.querySelector('.gl-cho').textContent, terms: [...g.querySelectorAll('.gl-row:not(.gl-sub) .gl-term')].map(t => t.textContent) }));
+      // 1.34.0: a sub-word sits right under its parent (or its parent's other sub-words), outside the 가나다 order
+      const subsOk = [...document.querySelectorAll('.gl-sub')].every(r => { let p = r.previousElementSibling; while (p && p.classList.contains('gl-sub')) p = p.previousElementSibling; return p && p.querySelector('.gl-term').textContent === r.dataset.up; });
       const all = groups.flatMap(g => g.terms);
       return {
-        count: all.length, sorted: all.every((t, i) => !i || key(all[i - 1]) < key(t)), // 1.32.0: a leading ○ is skipped (○○항 sits with ㅎ)
+        count: all.length, subs: document.querySelectorAll('.gl-sub').length, subsOk, sorted: all.every((t, i) => !i || key(all[i - 1]) < key(t)), // 1.32.0: a leading ○ is skipped (○○항 sits with ㅎ)
         grouped: groups.every(g => g.terms.length && g.terms.every(t => ini(t) === g.cho)),
         icons: [...document.querySelectorAll('.gl-row')].every(r => { const i = r.querySelector('.gl-icon'); return i && (i.classList.contains('gl-g') || i.querySelector('img')); }),
-        rude: /좆|씨발|시발/.test(document.querySelector('.gl-wrap').textContent)
+        rude: /씨발|시발/.test(document.querySelector('.gl-wrap').textContent)
       };
     });
-    assert.ok(gl.count >= 50 && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
+    assert.ok(gl.count >= 50 && gl.subs >= 10 && gl.subsOk && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
     await expect(page.locator('.gl-jump, .gl-jump-btn')).toHaveCount(0); // 1.30.0: the ㄱ~ㅎ jump buttons were removed (user's request)
-    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
-    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
+    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '위리진', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) }) });
     await expect(row('엘멘화').locator('.gl-aka')).toHaveText('갈갈');
     await expect(row('엄마').locator('.gl-desc')).toContainText('고난이도 레이드 베르수시아 혹은 베르수시아 소환석');
@@ -256,7 +258,6 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(row('허사').locator('.gl-desc')).toHaveText('벨리알 체인을 사용해 종말 무기의 세번째 스킬에 부여할 수 있는 스킬. 추격이 붙는 대신 오의 게이지 -100% 디메리트가 달림.');
     await expect(row('부스트').locator('.gl-desc')).toContainText('장군의 가호 증가 스킬');
     await expect(row('관파').locator('.gl-desc')).toContainText('방어력 무시');
-    await expect(page.locator('.gl-term', { hasText: /^페스$/ })).toHaveCount(0);
     // 1.31.0 (user's request): 할○○ · 수○○ … are other forms of 림○○ (no 리밋○○ form), 히히 in the user's words, plain name shortenings (캇체, 하제) out
     await expect(row('림○○').locator('.gl-aka')).toContainText('할○○');
     await expect(row('림○○').locator('.gl-aka')).not.toContainText('리밋');
@@ -271,6 +272,13 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(row('과학').locator('.gl-desc')).toHaveText('물욕센서. 보통 천장쳤는데 나오면 과학임');
     for (const t of ['레페', '그페', '기간제']) assert.equal(await row(t).locator('.gl-icon img').getAttribute('src'), 'img/gacha/ticket-1.webp', t + ' icon');
     await expect(row('장군').locator('.gl-aka')).toHaveText('신석');
+    // 1.34.0 (user's wording): new words and 노루 / 리세계 / 장군 as given; sub-words under 서프 / 페스 / 스좆; 무기 tag became 편성
+    for (const [t, text] of [['노루', '고전장 안달리고 쉬면 노루임'], ['리세계', '13년차 게임의 스타트라인. 보통 20-30만원'], ['가챠핀', '12월과 주년에만 진행하는 가챠이벤'], ['갸오오', '4차직업 베르세르크'], ['스좆', '주기적으로 파는 3150엔짜리 쓰알확정 스타레전드 패키지. 내부 확률이 개별 최저 7%까지 떨어짐.'], ['셀렉스좆', '스좆에서 구성품을 고를 수 있게 해준 진화형 패키지'], ['한정서프', '주년에 파는건 작년 캐릭터까지, 10월에 파는건 재작년 캐릭터까지 고를 수 있는 한정캐릭터 선택권. 중요도 매우 높음.'], ['페스', '쓰알 확률이 6%로 늘어나고 신규캐릭터+한정캐릭터가 나오는 가챠기간. 이 시스템 때문에 통상구간은 별 의미없고 99%는 이때 사용해야함.'], ['장군', '옵티머스 시리즈로 분류되는 아그니스, 바루나 등의 소환석(=신석)을 메인으로 사용해 리미티드 무기 위주로 장판을 채우는 과금유저용 편성. 들어가는 재화가 매우 많고 어중간하게 따라가면 마찐이 더 강하거나 가성비로 이겨먹기 때문에 게임에 익숙해지기 전까지는 건드리지 말것.']])
+      await expect(row(t).locator('.gl-desc')).toHaveText(text);
+    for (const [t, up] of [['한정서프', '서프'], ['레페', '페스'], ['그페', '페스'], ['셀렉스좆', '스좆']]) assert.equal(await row(t).getAttribute('data-up'), up, t + ' under ' + up);
+    await expect(row('서프').locator('.gl-aka')).not.toContainText('한정서프');
+    for (const t of ['단구야', '○리진', '장판', '수총']) await expect(row(t).locator('.gl-kind')).toHaveText('편성');
+    assert.equal(await page.locator('.gl-group', { has: row('레페') }).locator('.gl-cho').textContent(), 'ㅍ');
     await expect(row('엄마').locator('.gl-aka')).not.toContainText('엄마석');
     await expect(row('엄마').locator('.gl-desc')).not.toContainText('갤맘');
     await expect(row('자발').locator('.gl-aka')).toHaveCount(0);
@@ -287,18 +295,17 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // 1.30.0 (user's rule): no opinion asides (사족) such as how people feel about it or predictions
     assert.deepEqual(glNotes.filter(d => /평이|평가|반응|원망|감탄|자랑거리|예상|경계|1순위|대표|욕과 칭찬|목소리/.test(d)), [], '용어집 meanings carry no asides');
     // 1.30.1 (user's rule): meanings use the players' game words (리미티드, 그랜드 페스, 신석/장군), not gbf.wiki's English-derived ones
-    assert.deepEqual(glNotes.filter(d => /그랑데|옵티머스|Impalement|Deathstrike/.test(d)), [], '용어집 meanings use players\' words');
+    assert.deepEqual(glNotes.filter(d => /그랑데|옵티머스|Impalement|Deathstrike/.test(d) && !d.startsWith('옵티머스 시리즈로 분류되는')), [] /* 장군 is the user's own sentence (1.34.0) */, '용어집 meanings use players\' words');
     const kinds = await page.locator('.gl-row').evaluateAll(rows => rows.map(r => r.querySelector('.gl-kind')?.textContent || ''));
-    const GL_TAGS = ['커뮤', '가챠', '인게임', '무기', '캐릭터'];
+    const GL_TAGS = ['커뮤', '가챠', '인게임', '편성', '캐릭터'];
     assert.ok(kinds.every(k => GL_TAGS.includes(k)), '용어집 tags: ' + kinds.join(','));
     assert.ok(GL_TAGS.every(t => kinds.filter(k => k === t).length >= 5), '용어집 every tag has words: ' + kinds.join(','));
     await expect(row('머장').locator('.gl-kind')).toHaveText('캐릭터');
-    await expect(row('수총').locator('.gl-kind')).toHaveText('무기');
     await page.locator('.gl-row img').evaluateAll(imgs => Promise.all(imgs.map(i => { i.loading = 'eager'; return i.decode().catch(() => null); })));
     assert.deepEqual(await page.locator('.gl-row img').evaluateAll(imgs => imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'))), [], '용어집 icons load');
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
-      const spill = await page.locator('.gl-row').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1 || r.querySelector('.gl-icon').getBoundingClientRect().width !== 34).map(r => r.textContent));
+      const spill = await page.locator('.gl-row').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1 || r.querySelector('.gl-icon').getBoundingClientRect().width !== (r.matches('.gl-sub') ? 28 : 34)).map(r => r.textContent));
       assert.deepEqual(spill, [], `용어집 rows fit at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 400 });
@@ -324,15 +331,19 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     for (const tag of GL_TAGS) {
       await page.locator('.gl-tag-btn', { hasText: tag }).click();
       const st = await page.evaluate(() => ({
-        shown: [...document.querySelectorAll('.gl-row')].filter(r => r.offsetParent).map(r => r.querySelector('.gl-kind').textContent),
-        terms: [...document.querySelectorAll('.gl-row')].filter(r => r.offsetParent).map(r => r.querySelector('.gl-term').textContent),
+        shown: [...document.querySelectorAll('.gl-row:not(.gl-ctx)')].filter(r => r.offsetParent).map(r => r.querySelector('.gl-kind').textContent),
+        terms: [...document.querySelectorAll('.gl-row:not(.gl-sub):not(.gl-ctx)')].filter(r => r.offsetParent).map(r => r.querySelector('.gl-term').textContent),
+        // 1.34.0: every shown sub-word still has its parent line above it; a faint parent line (.gl-ctx) only stands over shown sub-words
+        loneOk: [...document.querySelectorAll('.gl-sub')].filter(r => r.offsetParent).every(r => { let p = r.previousElementSibling; while (p && p.classList.contains('gl-sub')) p = p.previousElementSibling; return p && p.offsetParent; })
+          && [...document.querySelectorAll('.gl-ctx')].every(c => c.offsetParent && c.nextElementSibling?.classList.contains('gl-sub')),
         emptyShown: [...document.querySelectorAll('.gl-group')].filter(g => g.offsetParent && !g.querySelector('.gl-row:not([hidden])')).length,
         pressed: [...document.querySelectorAll('.gl-tag-btn[aria-pressed="true"]')].map(b => b.dataset.tag)
       }));
       assert.ok(st.shown.length === kinds.filter(k => k === tag).length && st.shown.every(k => k === tag), tag + ' filter shows only its words: ' + st.shown);
       assert.deepEqual(st.terms, [...st.terms].sort((a, b) => { const x = a.replace(/^○+/, ''), y = b.replace(/^○+/, ''); return x < y ? -1 : x > y ? 1 : 0; }), tag + ' filter keeps 가나다 order');
-      assert.ok(!st.emptyShown && st.pressed.join() === tag, tag + ' filter groups/buttons: ' + JSON.stringify(st));
+      assert.ok(!st.emptyShown && st.loneOk && st.pressed.join() === tag, tag + ' filter groups/buttons: ' + JSON.stringify(st));
       assert.deepEqual(await bars(), glBars, tag + ' filter keeps the button row still');
+      if (tag === '인게임') assert.ok(await page.locator('.gl-row.gl-ctx').filter({ has: page.locator('.gl-term', { hasText: /^고좆$/ }) }).isVisible(), '고좆 stays as a faint line over A클단');
     }
     await page.locator('.gl-tag-btn', { hasText: '전체' }).click();
     assert.equal(await page.locator('.gl-row:visible').count(), kinds.length, '전체 shows every word again');

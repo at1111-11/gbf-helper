@@ -86,14 +86,18 @@
   function glossary() {
     const G = root.GBF_GLOSSARY;
     const groups = [];
-    for (const term of [...G.TERMS].sort((a, b) => { const x = a.t.replace(/^○+/, ''), y = b.t.replace(/^○+/, ''); return x < y ? -1 : x > y ? 1 : 0; })) {
+    const order = (a, b) => { const x = a.t.replace(/^○+/, ''), y = b.t.replace(/^○+/, ''); return x < y ? -1 : x > y ? 1 : 0; };
+    // 1.34.0 (user's request): a sub-word (up: parent) is listed right under its parent, whatever its own first consonant
+    const kids = new Map();
+    for (const term of G.TERMS) if (term.up) kids.set(term.up, [...(kids.get(term.up) || []), term]);
+    for (const term of [...G.TERMS].filter(t => !t.up).sort(order)) {
       const cho = G.initial(term.t);
       if (!groups.length || groups[groups.length - 1].cho !== cho) groups.push({ cho, terms: [] });
-      groups[groups.length - 1].terms.push(term);
+      groups[groups.length - 1].terms.push(term, ...(kids.get(term.t) || []).sort(order));
     }
     const sections = groups.map((g, k) => h('section', { class: 'gl-group', id: `gl-cho-${k}`, dataset: { cho: g.cho } },
       h('h3', { class: 'gl-cho' }, h('span', { text: g.cho })),
-      g.terms.map(term => h('div', { class: 'gl-row', dataset: { kind: term.k } },
+      g.terms.map(term => h('div', { class: term.up ? 'gl-row gl-sub' : 'gl-row', dataset: term.up ? { kind: term.k, up: term.up } : { kind: term.k } },
         glossaryIcon(term.icon),
         h('div', { class: 'gl-text' },
           h('div', { class: 'gl-head' },
@@ -114,7 +118,15 @@
         let shown = 0;
         for (const row of sec.querySelectorAll('.gl-row')) {
           row.hidden = tag !== all && row.dataset.kind !== tag;
+          row.classList.remove('gl-ctx');
           if (!row.hidden) shown++;
+        }
+        // a parent of another tag stays as a faint heading line (word only) above its shown sub-words, so they keep their place
+        for (const row of sec.querySelectorAll('.gl-row:not(.gl-sub)')) {
+          if (!row.hidden) continue;
+          let k = row.nextElementSibling, kid = false;
+          for (; k && k.classList.contains('gl-sub'); k = k.nextElementSibling) if (!k.hidden) kid = true;
+          if (kid) { row.hidden = false; row.classList.add('gl-ctx'); }
         }
         sec.hidden = !shown;
       }
