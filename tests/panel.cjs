@@ -238,9 +238,9 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(gl.count >= 50 && gl.subs >= 10 && gl.subsOk && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
     await expect(page.locator('.gl-jump, .gl-jump-btn')).toHaveCount(0); // 1.30.0: the ㄱ~ㅎ jump buttons were removed (user's request)
-    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말무기', '신파', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말', '신파', '메테라활', '시저검', '유엘도', '쿠비라창', '바알도', '라파엘권', '림샤를검', '멸진검', '무겐활', '클샤렘하프', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
-    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '위리진', '노르마', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
+    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '위리진', '노르마', '종말무기', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) }) });
     await expect(row('엘멘화').locator('.gl-aka')).toHaveText('갈갈');
     await expect(row('엄마').locator('.gl-desc')).toContainText('고난이도 레이드 베르수시아 혹은 베르수시아 소환석');
@@ -280,12 +280,16 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // 1.35.0 (user's request): the 편성 tag split into 무기 / 소환석; class words go to 캐릭터, the rest to 인게임
     for (const [t, k] of [['단구야', '소환석'], ['양면', '소환석'], ['마찐', '소환석'], ['장군', '소환석'], ['문어', '소환석'], ['각인석', '소환석'], ['○리진', '캐릭터'], ['갸오오', '캐릭터'], ['노버', '인게임'], ['장판', '무기'], ['수총', '무기'], ['절권', '무기'], ['배수', '무기']])
       await expect(row(t).locator('.gl-kind')).toHaveText(k);
-    // 1.35.0: 마찐 / 장군 / 풀과학 are no longer sub-words; 통상 under 페스, 극기·극오·극파 under 종말무기, 신기·신오·신파 under 파무
+    // 1.35.0: 마찐 / 장군 / 풀과학 are no longer sub-words; 통상 under 페스, 극기·극오·극파 (and 허사, 1.37.0) under 종말, 신기·신오·신파 under 파무
     for (const t of ['마찐', '장군', '풀과학']) assert.equal(await row(t).getAttribute('data-up'), null, t + ' is not a sub-word');
-    for (const [t, up] of [['통상', '페스'], ['극기', '종말무기'], ['극오', '종말무기'], ['극파', '종말무기'], ['신기', '파무'], ['신오', '파무'], ['신파', '파무']]) assert.equal(await row(t).getAttribute('data-up'), up, t + ' under ' + up);
+    for (const [t, up] of [['통상', '페스'], ['극기', '종말'], ['극오', '종말'], ['극파', '종말'], ['허사', '종말'], ['신기', '파무'], ['신오', '파무'], ['신파', '파무']]) assert.equal(await row(t).getAttribute('data-up'), up, t + ' under ' + up);
     for (const [t, text] of [['옹기봇', '콜로서스. 보통 화마찐 얘기'], ['장어', '리바이어던. 보통 수마찐 얘기'], ['문어', '바루나. 보통 수장군 얘기'], ['쁠알', '무기/소환석(+99)>캐릭터(+300)에 바를 수 있는 스텟 아이템. 탈착 가능.'], ['히히반지', '결혼반지'], ['옥수수', '메릿사벨'], ['암닭', '잔다르크 (암)'], ['빡통', '베아트릭스'], ['각인석', '크레스트 시리즈로 분류되는 수르트, 용길공주 등의 소환석. 메인 착용시 +1각인으로 시작, 콜효과로 +1각인 주는 효과가 있음.'], ['아키에스석', '아키에스 시리즈로 분류되는 로단, 바스테트 등의 소환석. 속성에 따라 서브옵션으로 어빌/평타/오의(예정) 뎀증과 상한을 굉장히 파격적으로 뚫어줌.'], ['절권', '레페캐릭터 라인하르자 무기'], ['악멸', '그페캐릭터 시바 무기']])
       await expect(row(t).locator('.gl-desc')).toHaveText(text);
     await expect(row('아키에스석').locator('.gl-aka')).toHaveText('로단석');
+    // 1.37.0 (user): 고좆 / 노루 / 노루마 are 인게임 (talk about the game's event); weapon nicknames say whose weapon it is
+    for (const t of ['고좆', '노루', '노루마']) await expect(row(t).locator('.gl-kind')).toHaveText('인게임');
+    for (const [t, who] of [['메테라활', '메테라'], ['시저검', '시저'], ['유엘도', '유엘'], ['쿠비라창', '쿠비라'], ['바알도', '바알'], ['라파엘권', '라파엘'], ['림샤를검', '샤를'], ['멸진검', '무겐'], ['무겐활', '무겐'], ['클샤렘하프', '샬렘']]) { await expect(row(t).locator('.gl-desc')).toContainText(who); await expect(row(t).locator('.gl-kind')).toHaveText('무기'); }
+    await expect(row('멸진검').locator('.gl-aka')).toHaveText('무겐검');
     await expect(row('페니팽이').locator('.gl-desc')).toContainText('페니의');
     assert.equal(await page.locator('.gl-group', { has: row('레페') }).locator('.gl-cho').textContent(), 'ㅍ');
     await expect(row('엄마').locator('.gl-aka')).not.toContainText('엄마석');
@@ -295,7 +299,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.equal(await page.locator('.gl-group', { has: row('○○항') }).locator('.gl-cho').textContent(), 'ㅎ');
     await expect(row('히히').locator('.gl-desc')).toHaveText('히히이로카네. 최종 해방에 쓰는 재료. 특정 레이드의 보상으로 드물게 나옴.');
     // 1.30.1 (user's rule): a word named after a weapon skill shows that skill's icon (not a weapon); a series word shows a real member
-    for (const [term, icon] of [['관파', 'skill-impalement'], ['부스트', 'skill-optimus'], ['허사', 'chain-falsehood'], ['다마', 'damascus'], ['루미', 'rhomphaia'], ['팡단검', 'futsuno'], ['수총', 'hraesvelgr'], ['극기', 'pendulum-sagacity'], ['신기', 'anklet-ascendance'], ['배수', 'ws-backwater'], ['공각', 'awakening'], ['약사', 'bhaisa'], ['눈물', 'journey-drop'], ['휸숭이', 'fif'], ['트헌', 'treasure-hunt'], ['찰나', 'ws-moment'], ['노루', 'roe-deer'], ['똥', 'extinction-vestige'], ['리밋', 'series-grand'], ['림○○', 'series-grand'], ['버프단', 'crew'], ['A클단', 'crew'], ['저공단', 'crew'], ['○○항', 'status-atk-up'], ['돌', 'uncap'], ['종말무기', 'dark-opus'], ['신파', 'anklet-oblivion'], ['문어', 'varuna'], ['각인석', 'surtr'], ['아키에스석', 'lodern'], ['절권', 'fist-destruction'], ['악멸', 'purifying-thunderbolt'], ['발프검', 'orderbringer'], ['암닭', 'jeanne-dark'], ['옥수수', 'melissabelle'], ['빡통', 'beatrix'], ['히히반지', 'perpetuity-ring']])
+    for (const [term, icon] of [['관파', 'skill-impalement'], ['부스트', 'skill-optimus'], ['허사', 'chain-falsehood'], ['다마', 'damascus'], ['루미', 'rhomphaia'], ['팡단검', 'futsuno'], ['수총', 'hraesvelgr'], ['극기', 'pendulum-sagacity'], ['신기', 'anklet-ascendance'], ['배수', 'ws-backwater'], ['공각', 'awakening'], ['약사', 'bhaisa'], ['눈물', 'journey-drop'], ['휸숭이', 'fif'], ['트헌', 'treasure-hunt'], ['찰나', 'ws-moment'], ['노루', 'roe-deer'], ['똥', 'extinction-vestige'], ['리밋', 'series-grand'], ['림○○', 'series-grand'], ['버프단', 'crew'], ['A클단', 'crew'], ['저공단', 'crew'], ['○○항', 'status-atk-up'], ['돌', 'uncap'], ['종말', 'dark-opus'], ['메테라활', 'aetherial-maverick'], ['멸진검', 'extinction-blade'], ['신파', 'anklet-oblivion'], ['문어', 'varuna'], ['각인석', 'surtr'], ['아키에스석', 'lodern'], ['절권', 'fist-destruction'], ['악멸', 'purifying-thunderbolt'], ['발프검', 'orderbringer'], ['암닭', 'jeanne-dark'], ['옥수수', 'melissabelle'], ['빡통', 'beatrix'], ['히히반지', 'perpetuity-ring']])
       assert.equal(await row(term).locator('.gl-icon img').getAttribute('src'), `img/glossary/${icon}.webp`, term + ' icon');
     // 1.29.0 (user's rule): meanings say what a word means and how players see it — no "how people write it" notes or
     // title examples; every word carries a kind tag (무기 / 캐릭 / 레이드 …)
@@ -352,7 +356,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
       assert.deepEqual(st.terms, [...st.terms].sort((a, b) => { const x = a.replace(/^○+/, ''), y = b.replace(/^○+/, ''); return x < y ? -1 : x > y ? 1 : 0; }), tag + ' filter keeps 가나다 order');
       assert.ok(!st.emptyShown && st.loneOk && st.pressed.join() === tag, tag + ' filter groups/buttons: ' + JSON.stringify(st));
       assert.deepEqual(await bars(), glBars, tag + ' filter keeps the button row still');
-      if (tag === '인게임') assert.ok(await page.locator('.gl-row.gl-ctx').filter({ has: page.locator('.gl-term', { hasText: /^고좆$/ }) }).isVisible(), '고좆 stays as a faint line over A클단');
+      if (tag === '캐릭터') assert.ok(await page.locator('.gl-row.gl-ctx').filter({ has: page.locator('.gl-term', { hasText: /^리밋$/ }) }).isVisible(), '리밋 stays as a faint line over 림○○'); // 1.37.0: 고좆 is 인게임 now, so its sub-words no longer need a faint parent there
     }
     await page.locator('.gl-tag-btn', { hasText: '전체' }).click();
     assert.equal(await page.locator('.gl-row:visible').count(), kinds.length, '전체 shows every word again');
@@ -631,85 +635,96 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.waitForTimeout(150); // let the fragment text settle its size
     await expect(page.locator('#resItem')).toHaveText('0.359%');
     await expect(page.locator('#resItemRuns')).toHaveText('평균 278.5회에 1개');
-    // 1.36.0 redesign: two dark cards of choice tiles (no drop-downs); each row's head line shows the pick and its bonus
-    const tile = (key, v) => page.locator(`#calc-trehun [data-key="${key}"] .tc-tile[data-v="${v}"]`);
-    const picked = key => page.locator(`#calc-trehun [data-key="${key}"] .tc-tile[aria-pressed="true"]`).getAttribute('data-v');
-    const titles = key => page.locator(`#calc-trehun [data-key="${key}"] .tc-tile`).evaluateAll(b => b.map(x => x.title));
-    const subs = key => page.locator(`#calc-trehun [data-key="${key}"] .tc-tile`).evaluateAll(b => b.map(x => x.querySelector('.tc-sub')?.textContent || ''));
-    const head = label => page.locator('#calc-trehun .tc-row').filter({ has: page.locator('.form-label', { hasText: new RegExp(`^${label}$`) }) }).locator('.tc-head');
-    assert.equal(await page.locator('#calc-trehun select').count(), 0, 'no drop-downs left');
-    assert.deepEqual([await picked('tears'), await picked('essel'), await picked('myStone'), await picked('friendStone'), await picked('chara'), await picked('trehun')], ['4', '10', 'kaguya4', 'kaguya4', 'none', '0']);
+    // 1.37.0: compact dark cards, one line per item — steppers for levels, small buttons for 단버프, drop-downs with the
+    // chosen picture for lists, picture chips for D-비이 / 리베르 이니티스 (the 1.36 tile cards were too big, user's request)
+    const sel = key => page.locator(`#calc-trehun select[data-key="${key}"]`);
+    const stepVal = key => page.locator(`#calc-trehun .tc-step[data-key="${key}"] .tc-step-val`);
+    const stepBtn = (key, i) => page.locator(`#calc-trehun .tc-step[data-key="${key}"] .tc-step-btn`).nth(i);
+    const picOf = key => sel(key).locator('xpath=preceding-sibling::span[contains(@class,"tc-pic")]/img').getAttribute('src').catch(() => null);
+    assert.equal(await page.locator('#calc-trehun .tc-tile').count(), 0, 'no 1.36 tiles left');
+    await expect(stepVal('tears')).toHaveText('Lv4 · 10%');
+    await expect(stepVal('trehun')).toHaveText('X');
+    await expect(stepVal('artifact')).toHaveText('X');
+    assert.deepEqual([await sel('essel').inputValue(), await sel('myStone').inputValue(), await sel('friendStone').inputValue(), await sel('chara').inputValue()], ['10', 'kaguya4', 'kaguya4', 'none']);
+    await expect(page.locator('#calc-trehun .tc-pill[aria-pressed="true"]')).toHaveText('20%');
     assert.equal(await page.locator('[data-key="itemBase"]').count(), 0);
-    assert.deepEqual(await titles('boxBase'), ['90헬 상자 2%', '95헬 상자 2.5%', '100헬 상자 3%', '150헬 상자 3.5%', '200헬 상자 4%', '250헬 상자 4.5%']);
+    assert.deepEqual(await sel('boxBase').locator('option').allInnerTexts(), ['90헬 · 상자 2%', '95헬 · 상자 2.5%', '100헬 · 상자 3%', '150헬 · 상자 3.5%', '200헬 · 상자 4%', '250헬 · 상자 4.5%']);
     const tabText = await page.locator('#calc-trehun').innerText();
     assert.ok(!/×|1개 이상|에셀|크루|트헌 계산기|트레저 헌트|단 서포트|친구 소환석|없음|이벤트|개\)|미닉 |D비이/.test(tabText.replace(/엣셀/g, '')), 'no formula, chance line or old wording');
-    await expect(tile('tears', 4).locator('.tc-sub')).toHaveText('10%');
-    await expect(tile('tears', 5).locator('.tc-mark')).toHaveText('패스');
-    await expect(tile('trehun', 0)).toHaveText('X');
-    assert.deepEqual(await titles('weapon'), ['X', '셉티안 버너', '스노우플레이크', '올리버', '다마스커스 나이프']);
-    assert.deepEqual(await subs('weapon'), ['', '2%', '2%', '5%', '10%']);
-    assert.deepEqual(await titles('friendStone'), ['X', '노비요 4돌', '화이트 래빗 3돌', '블랙 래빗 3돌', '갓 래빗', '카구야 노돌', '카구야 3돌', '카구야 4돌']);
-    assert.deepEqual(await subs('friendStone'), ['', '15%', '15%', '15%', '20%', '20%', '25%', '30%']);
-    assert.deepEqual(await titles('chara'), ['X', '리처드', '미믹베리']);
-    assert.equal(await tile('essel', 10).locator('img').getAttribute('src'), 'img/party/p-essel.webp');
-    assert.equal(await tile('myStone', 'kaguya4').locator('img').getAttribute('src'), 'img/party/p-kaguya.webp');
-    await expect(tile('myStone', 'kaguya4').locator('.tc-badge')).toHaveText('4돌');
-    assert.equal(await tile('weapon', 'damascus').locator('img').getAttribute('src'), 'img/party/p-damascus.webp');
-    assert.equal(await tile('weapon', 'none').locator('img').count(), 0);
-    const pairTop = await page.locator('.tc-pair [data-key]').evaluateAll(g => g.map(x => Math.round(x.getBoundingClientRect().top)));
-    assert.ok(pairTop.length === 2 && pairTop[0] === pairTop[1], '엣셀 and 리처드·미믹베리 sit side by side on one line');
-    await expect(page.locator('.tc-pair .tc-cap')).toHaveText(['엣셀', '리처드 · 미믹베리']);
-    await expect(page.locator('#calc-trehun [data-key="dbee"]')).toHaveText('D-비이3%');
-    await expect(page.locator('#calc-trehun [data-key="book"]')).toHaveText('리베르 이니티스3%');
-    checks.push('Party: every choice is a tile with its picture (엣셀, 카구야 + 돌 mark, 다마스커스, 미믹베리…) and its %; stone list is 노비요 4돌 → 래빗 → 갓 래빗 → 카구야 노돌/3돌/4돌');
+    assert.deepEqual(await sel('weapon').locator('option').allInnerTexts(), ['X', '셉티안 버너 2%', '스노우플레이크 2%', '올리버 5%', '다마스커스 나이프 10%']);
+    assert.deepEqual(await sel('friendStone').locator('option').allInnerTexts(), ['X', '노비요 4돌 15%', '화이트 래빗 3돌 15%', '블랙 래빗 3돌 15%', '갓 래빗 20%', '카구야 노돌 20%', '카구야 3돌 25%', '카구야 4돌 30%']);
+    assert.deepEqual(await sel('chara').locator('option').allInnerTexts(), ['X', 'SR 리처드 1%', '미믹베리 3%']); // 1.37.0: it is SR 리처드 (user)
+    assert.equal(await picOf('essel'), 'img/party/p-essel.webp');
+    assert.equal(await picOf('myStone'), 'img/party/p-kaguya.webp');
+    assert.equal(await picOf('weapon'), null);
+    const pairRow = await page.locator('.tc-pair').evaluate(e => { const r = [...e.querySelectorAll('select')].map(s => s.getBoundingClientRect()); return Math.abs(r[0].top - r[1].top) < 2 && r[1].right <= e.getBoundingClientRect().right + 1; });
+    assert.ok(pairRow, '엣셀 and SR 리처드·미믹베리 sit side by side on one line');
+    await expect(page.locator('#calc-trehun .tc-chip')).toHaveText(['D-비이 3%', '리베르 이니티스 3%']);
+    checks.push('Party: drop-downs with the chosen picture (엣셀, 카구야, 다마스커스, 미믹베리…) in a fixed frame; stone list is 노비요 4돌 → 래빗 → 갓 래빗 → 카구야 노돌/3돌/4돌; SR 리처드');
     await expect(page.locator('#calc-trehun .res-top')).toHaveText('평균 278.5회에 1개(드롭률 0.359%)');
     assert.equal(await page.locator('#resBox').count(), 0, 'no box rate');
     const sizes = await page.locator('#calc-trehun .res-top').evaluate(e => [parseFloat(getComputedStyle(e.querySelector('.res-big')).fontSize), parseFloat(getComputedStyle(e.querySelector('.res-rate')).fontSize)]);
     assert.ok(sizes[0] > sizes[1] + 4, 'average runs are larger than the drop rate');
     assert.deepEqual(await page.locator('#calc-trehun .form-label').allInnerTexts(), ['고전장', '트헌', '물방울', '단버프', '캐릭터', '아티팩트', '메인 무기', '소환석', '프렌석', '기타']);
     await expect(page.locator('#calc-trehun .tc-card-head')).toHaveText(['퀘스트·버프', '파티합계 +70%']);
-    await expect(head('소환석')).toHaveText('소환석카구야 4돌+30%');
-    await expect(head('트헌')).toHaveText('트헌X+0%');
-    await expect(head('고전장')).toHaveText('고전장90헬상자 2%');
-    await expect(head('캐릭터')).toHaveText('캐릭터최종 엣셀+10%');
     await expect(page.locator('.shard-info')).toHaveText('은 기본 60개 / 고전장 박스 50개 / 갈갈하면 15개를 얻어요.최종 45개 + 쬐종 80개 + 각성 170개 = 총합 295개가 필요해요.');
     await expect(page.locator('.shard-info p').first().locator('img.shard-ico')).toHaveCount(1);
     await expect(page.locator('.shard-info .em')).toHaveCount(7);
     checks.push('극성기 계산기: defaults 물방울 Lv4 · 최종 엣셀 · 카구야 4돌 ×2 give 0.359% (avg 278.5 runs); only 90~250헬 box choices; no item-rate box, formula or chance line');
 
-    const rowsBefore = await boxes(page, '.result, .tc-row, .tc-head, .tc-tile');
-    await tile('trehun', 10).click();
+    const watchCalc = '.result, .tc-line, .tc-pic, .tc-step, .tc-step-btn, .tc-pill, .tc-chip, .tc-select';
+    const rowsBefore = await boxes(page, watchCalc);
+    for (let i = 0; i < 12; i++) await stepBtn('trehun', 1).click({ force: true });
+    await expect(stepVal('trehun')).toHaveText('Lv10 · 70%');
+    assert.equal(await stepBtn('trehun', 1).isDisabled(), true, '+ stops at Lv10');
     await expect(page.locator('#resItem')).toHaveText('0.48%');
     await expect(page.locator('#resTotal')).toHaveText('드롭 배율 381.48% → 300% (81.48% 초과)');
-    await expect(head('트헌')).toHaveText('트헌Lv10+70%');
-    await tile('boxBase', 4.5).click();
+    await sel('boxBase').selectOption('4.5');
     await expect(page.locator('#resItem')).toHaveText('1.08%');
-    await tile('weapon', 'damascus').click();
+    await sel('weapon').selectOption('damascus');
+    assert.equal(await picOf('weapon'), 'img/party/p-damascus.webp');
     await expect(page.locator('#calc-trehun .tc-total')).toHaveText('합계 +80%');
-    await tile('chara', 'minic').click(); await tile('tearsMul', 2).click();
-    await expect(tile('tears', 4).locator('.tc-sub')).toHaveText('20%');
-    await expect(head('물방울')).toHaveText('물방울Lv4 · 2배+20%');
-    await expect(head('캐릭터')).toHaveText('캐릭터최종 엣셀 + 미믹베리+13%');
-    assert.equal(await tile('tears', 4).getAttribute('aria-pressed'), 'true');
-    assert.deepEqual(await boxes(page, '.result, .tc-row, .tc-head, .tc-tile'), rowsBefore, 'calculator layout moved');
-    await tile('weapon', 'none').click(); await tile('tearsMul', 1).click();
-    checks.push('Changing values updates the result (트헌 Lv10 → 0.48% at the 300% cap, shown as 381.48% → 300% (81.48% over), 250헬 → 1.08%) and each row\'s pick and bonus line, without moving anything');
+    await sel('tearsMul').selectOption('2');
+    await expect(stepVal('tears')).toHaveText('Lv4 · 20%');
+    await sel('chara').selectOption('minic');
+    assert.equal(await picOf('chara'), 'img/party/p-mimic.webp');
+    await page.locator('.tc-pill', { hasText: /^X$/ }).click();
+    await expect(page.locator('#calc-trehun .tc-pill[aria-pressed="true"]')).toHaveText('X');
+    assert.deepEqual(await boxes(page, watchCalc), rowsBefore, 'calculator layout moved');
+    await sel('weapon').selectOption('none'); await sel('tearsMul').selectOption('1'); await page.locator('.tc-pill', { hasText: '20%' }).click();
+    checks.push('Changing values updates the result (트헌 Lv10 → 0.48% at the 300% cap, shown as 381.48% → 300% (81.48% over), 250헬 → 1.08%) and the 파티 total, without moving anything');
 
-    await page.locator('#calc-trehun [data-key="dbee"]').click();
+    await page.locator('#calc-trehun .tc-chip[data-key="dbee"]').click();
     await page.reload(); await ready();
     await expect(page.locator('#tab-trehun')).toBeVisible();
-    assert.equal(await picked('boxBase'), '4.5');
-    assert.equal(await picked('chara'), 'minic');
-    assert.equal(await page.locator('#calc-trehun [data-key="dbee"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await sel('boxBase').inputValue(), '4.5');
+    assert.equal(await sel('chara').inputValue(), 'minic');
+    await expect(stepVal('trehun')).toHaveText('Lv10 · 70%');
+    assert.equal(await page.locator('#calc-trehun .tc-chip[data-key="dbee"]').getAttribute('aria-pressed'), 'true');
+    checks.push('Calculator values and the open tab are remembered after reopening');
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
-      // the 패스 mark sits on the tile's corner on purpose; the name, % and picture must stay inside the tile
-      const spill = await page.locator('#calc-trehun .tc-tile, #calc-trehun .tc-head').evaluateAll(els => els.filter(e => { const r = e.getBoundingClientRect();
-        return [...e.querySelectorAll(e.matches('.tc-head') ? '.tc-val' : '.tc-main, .tc-sub, .tc-pic')].some(k => { const q = k.getBoundingClientRect(); return q.width > 0 && q.left < r.left - 0.5 || q.right > r.right + 0.5 || k.scrollWidth > k.clientWidth + 1; }); }).map(e => e.textContent));
-      assert.deepEqual(spill, [], `극성기 계산기 tiles and head lines fit at ${width}px`);
+      const bad = await page.evaluate(() => {
+        const out = [];
+        const c = document.createElement('canvas').getContext('2d');
+        for (const line of document.querySelectorAll('#calc-trehun .tc-line')) {
+          const r = line.getBoundingClientRect(), label = line.querySelector('.form-label').getBoundingClientRect(), ctrl = line.querySelector('.tc-ctrl').getBoundingClientRect();
+          if (r.height > 34 || label.top > ctrl.bottom || ctrl.right > r.right + 0.5) out.push('line ' + line.textContent);
+        }
+        for (const s of document.querySelectorAll('#calc-trehun .tc-select')) { const cs = getComputedStyle(s); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+          if (c.measureText(s.options[s.selectedIndex].text).width > s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.5) out.push('select ' + s.dataset.key); }
+        for (const e of document.querySelectorAll('#calc-trehun .tc-chip, #calc-trehun .tc-step-val, #calc-trehun .tc-pill')) if (e.scrollWidth > e.clientWidth + 1) out.push('cut ' + e.textContent);
+        return out;
+      });
+      assert.deepEqual(bad, [], `극성기 계산기 rows stay one line and show their text in full at ${width}px`);
     }
-    await page.setViewportSize({ width: 360, height: 760 });
-    checks.push('Calculator values and the open tab are remembered after reopening');
+    await sel('essel').selectOption('5'); await sel('chara').selectOption('richard');
+    for (const width of [300, 360]) {
+      await page.setViewportSize({ width, height: 760 });
+      const cut = await page.locator('.tc-pair select').evaluateAll(els => els.filter(s => { const c = document.createElement('canvas').getContext('2d'); const cs = getComputedStyle(s); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; return c.measureText(s.options[s.selectedIndex].text).width > s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.5; }).map(s => s.options[s.selectedIndex].text));
+      assert.deepEqual(cut, [], `엣셀 4돌 5% and SR 리처드 1% are shown in full at ${width}px`);
+    }
+    await sel('essel').selectOption('10'); await sel('chara').selectOption('minic');
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
       await page.waitForTimeout(100);
