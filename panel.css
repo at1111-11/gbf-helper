@@ -911,6 +911,13 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gl-tag-btn:hover, .gl-tag-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(243, 205, 109, .7), 0 2px 4px rgba(20, 10, 3, .45); }
 .gl-tag-btn[aria-pressed="true"] { color: #fffaf0; background: var(--tag-solid, #8a6236); border-color: rgba(255, 240, 210, .75); }
 .gl-desc { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: #f3ead8; word-break: keep-all; overflow-wrap: anywhere; }
+/* 1.39.0 a weapon word's skills: small icon + text per line on a darker inset band */
+.gl-skills { list-style: none; margin: 5px 0 0; padding: 4px 6px; border-radius: 6px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1px rgba(217, 183, 122, .14); }
+.gl-skill { display: flex; align-items: flex-start; gap: 6px; padding: 2px 0; }
+.gl-skill + .gl-skill { border-top: 1px dashed rgba(217, 183, 122, .14); }
+.gl-sk-ico { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); }
+.gl-sk-text { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.45; color: #e9dcc0; word-break: keep-all; overflow-wrap: anywhere; }
+.gl-sk-lv { display: inline-block; margin-right: 4px; padding: 0 4px; border-radius: 3px; font-size: 9.5px; font-weight: 800; line-height: 14px; vertical-align: 1px; color: #2a1a08; background: #d9b77a; }
 /* drawn symbols for words with no game icon */
 .gl-g { position: relative; font: 900 13px/1 system-ui, sans-serif; color: #fff3c4; text-shadow: 0 1px 1px #000; }
 .gl-g-in { font-size: 20px; background: linear-gradient(180deg, #4277b3, #1d3c63); }
@@ -936,6 +943,8 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gl-g-buffcrew, .gl-g-aclass, .gl-g-lowcrew { font-size: 11px; background: linear-gradient(180deg, #57843f, #2a4620); }
 .gl-g-aclass { font-size: 13px; }
 .gl-g-jp { font-size: 13px; background: linear-gradient(180deg, #b8453a, #5e1d17); }
+/* 1.39.0: 서프 — the wide 「Surprise Special Draw Set」 banner showed only a cut-off middle at 34px */
+.gl-g-surprise { font: italic 900 16px/1 Georgia, serif; color: #fff4c0; text-shadow: 0 1px 2px #5a1000; background: linear-gradient(160deg, #e2503a, #8a1c12 60%, #5a0f08); }
 .gl-g-plus { font-size: 11px; color: #3b2412; text-shadow: 0 1px 0 rgba(255, 245, 210, .6); background: radial-gradient(circle at 50% 35%, #fff1b8, #d0a03a); }
 .gl-g-dual { font-size: 11px; background: linear-gradient(180deg, #4277b3, #1d3c63); }
 .gl-g-quota, .gl-g-tr { font-size: 11px; background: linear-gradient(180deg, #57843f, #2a4620); }

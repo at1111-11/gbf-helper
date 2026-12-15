@@ -95,7 +95,14 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
       assert.ok(fit, `summary boxes: evenly spaced totals, centered countdown, nothing cut at ${w}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    assert.deepEqual(await page.locator('#tab-monthly .shop').evaluateAll(els => els.map(e => e.dataset.group).filter(g => g !== 'weekly')), ['fp', 'pendant', 'casino', 'skyleap', 'daily', 'treasure', 'sandbox', 'dailybonus']);
+    assert.deepEqual(await page.locator('#tab-monthly .shop').evaluateAll(els => els.map(e => e.dataset.group).filter(g => g !== 'weekly')), ['fp', 'pendant', 'casino', 'skyleap', 'daily', 'treasure', 'sandbox', 'armilla', 'dailybonus']);
+    // 1.39.0 (user): 셰로샵 모래시계 → 아티팩트 옵변권 (2개 × 10회 = 20), above 데일리 보너스
+    const armilla = page.locator('#tab-monthly .shop[data-group="armilla"]');
+    await expect(armilla.locator('.shop-title b')).toHaveText('옵변권');
+    await expect(armilla.locator('.shop-thumb img')).toHaveAttribute('src', 'img/shop-armilla.webp');
+    await expect(armilla.locator('.chip-item .item-ico')).toHaveAttribute('src', 'img/item-armilla.webp');
+    await expect(armilla.locator('.chip-qty')).toHaveText('×20');
+    assert.match(await armilla.locator('.chip-item').getAttribute('title'), /모래시계 1개당 2개 × 10회/);
     // 데일리 보너스 (last row): banner and one [☐ 확인] chip with no icon or number; ticking it keeps the chip's size and the totals.
     const bonus = page.locator('#tab-monthly .shop[data-group="dailybonus"]');
     await expect(bonus.locator('.shop-thumb img')).toHaveAttribute('src', 'img/shop-dailybonus.webp');
@@ -238,9 +245,9 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(gl.count >= 50 && gl.subs >= 10 && gl.subsOk && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
     await expect(page.locator('.gl-jump, .gl-jump-btn')).toHaveCount(0); // 1.30.0: the ㄱ~ㅎ jump buttons were removed (user's request)
-    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말', '신파', '메테라활', '시저검', '유엘도', '쿠비라창', '바알도', '라파엘권', '림샤를검', '멸진검', '무겐활', '클샤렘하프', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말', '신파', '메테라활', '시저검', '유엘도', '쿠비라창', '바알도', '라파엘권', '샤를검', '멸진검', '무겐활', '클샤렘하프', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
-    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '위리진', '노르마', '종말무기', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
+    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '위리진', '노르마', '종말무기', '림샤를검', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term}$`) }) });
     await expect(row('엘멘화').locator('.gl-aka')).toHaveText('갈갈');
     await expect(row('엄마').locator('.gl-desc')).toContainText('고난이도 레이드 베르수시아 혹은 베르수시아 소환석');
@@ -288,8 +295,21 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(row('아키에스석').locator('.gl-aka')).toHaveText('로단석');
     // 1.37.0 (user): 고좆 / 노루 / 노루마 are 인게임 (talk about the game's event); weapon nicknames say whose weapon it is
     for (const t of ['고좆', '노루', '노루마']) await expect(row(t).locator('.gl-kind')).toHaveText('인게임');
-    for (const [t, who] of [['메테라활', '메테라'], ['시저검', '시저'], ['유엘도', '유엘'], ['쿠비라창', '쿠비라'], ['바알도', '바알'], ['라파엘권', '라파엘'], ['림샤를검', '샤를'], ['멸진검', '무겐'], ['무겐활', '무겐'], ['클샤렘하프', '샬렘']]) { await expect(row(t).locator('.gl-desc')).toContainText(who); await expect(row(t).locator('.gl-kind')).toHaveText('무기'); }
+    for (const [t, who] of [['메테라활', '메테라'], ['시저검', '시저'], ['유엘도', '유엘'], ['쿠비라창', '쿠비라'], ['바알도', '바알'], ['라파엘권', '라파엘'], ['샤를검', '샤를'], ['멸진검', '무겐'], ['무겐활', '무겐'], ['클샤렘하프', '샬렘']]) { await expect(row(t).locator('.gl-desc')).toContainText(who); await expect(row(t).locator('.gl-kind')).toHaveText('무기'); }
     await expect(row('멸진검').locator('.gl-aka')).toHaveText('무겐검');
+    // 1.39.0 (user): weapon words list the weapon's skills (icon + text, unlock level); 루미너스 at Lv250; not 종말 / 파무 / 루미
+    const skills = t => row(t).locator('.gl-skill');
+    for (const [t, n] of [['라파엘권', 3], ['샤를검', 2], ['메테라활', 3], ['유엘도', 3], ['시저검', 3], ['발프검', 3], ['멸진검', 3], ['무겐활', 2], ['쿠비라창', 2], ['바알도', 3], ['클샤렘하프', 2], ['절권', 2], ['악멸', 2], ['페니팽이', 3], ['수총', 3], ['팡단검', 3]]) await expect(skills(t)).toHaveCount(n);
+    for (const t of ['종말', '파무', '루미', '극기', '신기', '허사']) await expect(skills(t)).toHaveCount(0);
+    await expect(skills('바알도')).toHaveText(['삼수(대) — 연속 공격 확률 대폭 상승', '기교(중) — 크리티컬 확률 상승', 'Lv120공인(소) — 공격력 소폭 상승']);
+    await expect(skills('바알도').locator('.gl-sk-lv')).toHaveText(['Lv120']);
+    for (const t of ['수총', '팡단검']) await expect(row(t).locator('.gl-desc')).toContainText('옵션은 Lv250 기준');
+    await expect(skills('수총').nth(1)).toContainText('데미지 상한 4%');
+    const skIcons = await page.locator('.gl-sk-ico').evaluateAll(a => Promise.all(a.map(i => { i.loading = 'eager'; return i.decode().then(() => i.naturalWidth, () => 0); })));
+    assert.ok(skIcons.length >= 40 && skIcons.every(w => w === 64), 'every skill icon loads');
+    assert.equal(await row('퐞').locator('.gl-icon img').getAttribute('src'), 'img/glossary/gbf-logo.webp');
+    for (const t of ['서프', '한정서프']) await expect(row(t).locator('.gl-icon.gl-g-surprise')).toHaveText('SP');
+    checks.push('용어집: weapon words list their skills with the skill icon (Lv250 for 루미너스), 샤를검, 퐞·서프 icons redone');
     await expect(row('페니팽이').locator('.gl-desc')).toContainText('페니의');
     assert.equal(await page.locator('.gl-group', { has: row('레페') }).locator('.gl-cho').textContent(), 'ㅍ');
     await expect(row('엄마').locator('.gl-aka')).not.toContainText('엄마석');
@@ -450,6 +470,21 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.locator('[data-id="skyleap-half"] .btn').click();
     await page.getByRole('button', { name: '편집 끝' }).click();
     await expect(page.locator('[data-group="fp"] .chip-name')).toHaveText('<img src=x onerror=alert(1)>');
+    // 1.39.0 (user): a shop added in [편집] goes above 데일리 보너스, which always stays the bottom row
+    await page.getByRole('button', { name: '편집', exact: true }).click();
+    await page.locator('.add-group input').fill('이벤트 교환');
+    await page.locator('.add-group').getByRole('button', { name: '교환소 추가' }).click();
+    const newGroup = page.locator('.edit-shop').last().locator('xpath=preceding-sibling::section[1]');
+    await newGroup.locator('form.add .qty').fill('5');
+    await newGroup.locator('form.add').getByRole('button', { name: '추가' }).click();
+    await page.getByRole('button', { name: '편집 끝' }).click();
+    const shopOrder = await page.locator('#tab-monthly .shops .shop').evaluateAll(els => els.map(e => e.querySelector('.shop-title b').textContent));
+    assert.deepEqual(shopOrder.slice(-3), ['옵변권', '이벤트 교환', '데일리 보너스'], 'a new shop goes above 데일리 보너스');
+    await page.getByRole('button', { name: '편집', exact: true }).click();
+    await page.locator('.edit-shop', { hasText: '이벤트 교환' }).getByRole('button', { name: '묶음 삭제' }).click();
+    await page.locator('.edit-shop', { hasText: '이벤트 교환' }).getByRole('button', { name: '한 번 더' }).click();
+    await page.getByRole('button', { name: '편집 끝' }).click();
+    await expect(page.locator('#tab-monthly .shops .shop', { hasText: '이벤트 교환' })).toHaveCount(0);
     assert.equal(await page.locator('img[src="x"]').count(), 0);
     await expect(page.locator('[data-id="skyleap-half"]')).toHaveCount(0);
     assert.equal(await stock('half'), '100'); // casino done

@@ -135,8 +135,10 @@
     const overrides = m.overrides || {};
     const progress = m.progress || {};
     const custom = m.custom || { groups: [], items: {} };
-    const all = defaults.map(g => Object.assign({}, g, { custom: false }))
-      .concat((custom.groups || []).map(g => Object.assign({}, g, { items: [], custom: true })));
+    // Groups marked last (데일리 보너스) come after the user's own groups, so everything added sits above them.
+    const own = defaults.map(g => Object.assign({}, g, { custom: false }));
+    const all = own.filter(g => !g.last)
+      .concat((custom.groups || []).map(g => Object.assign({}, g, { items: [], custom: true })), own.filter(g => g.last));
     return all.map(g => {
       const extra = ((custom.items || {})[g.id] || []).map(i => Object.assign({}, i, { custom: true }));
       const items = g.items.map(i => Object.assign({}, i, { custom: false })).concat(extra).map(i => {
