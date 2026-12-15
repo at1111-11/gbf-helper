@@ -247,7 +247,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(gl.count >= 50 && gl.subs >= 10 && gl.subsOk && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
     await expect(page.locator('.gl-jump, .gl-jump-btn')).toHaveCount(0); // 1.30.0: the ㄱ~ㅎ jump buttons were removed (user's request)
-    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말', '신파', '메테라활(풍관파)', '시저검', '유엘도(화관파)', '쿠비라창', '바알도', '라파엘권', '샤를검(풍레조)', '멸진검', '무겐활', '클샤렘하프', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(1);
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '호기', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말', '신파', '메테라활(풍관파)', '시저검', '유엘도(화관파)', '쿠비라창', '바알도', '라파엘권', '샤를검(풍레조)', '멸진검', '무겐활', '클샤렘하프', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸/시바활', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
     for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '위리진', '노르마', '종말무기', '림샤를검', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) }) });
@@ -292,7 +292,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // 1.35.0: 마찐 / 장군 / 풀과학 are no longer sub-words; 통상 under 페스, 극기·극오·극파 (and 허사, 1.37.0) under 종말, 신기·신오·신파 under 파무
     for (const t of ['마찐', '장군', '풀과학']) assert.equal(await row(t).getAttribute('data-up'), null, t + ' is not a sub-word');
     for (const [t, up] of [['통상', '페스'], ['극기', '종말'], ['극오', '종말'], ['극파', '종말'], ['허사', '종말'], ['신기', '파무'], ['신오', '파무'], ['신파', '파무']]) assert.equal(await row(t).getAttribute('data-up'), up, t + ' under ' + up);
-    for (const [t, text] of [['옹기봇', '콜로서스. 보통 화마찐 얘기'], ['장어', '리바이어던. 보통 수마찐 얘기'], ['문어', '바루나. 보통 수장군 얘기'], ['쁠알', '무기/소환석(+99)>캐릭터(+300)에 바를 수 있는 스텟 아이템. 탈착 가능.'], ['히히반지', '결혼반지'], ['옥수수', '메릿사벨'], ['암닭', '잔다르크 (암)'], ['빡통', '베아트릭스'], ['각인석', '크레스트 시리즈로 분류되는 수르트, 용길공주 등의 소환석. 메인 착용시 +1각인으로 시작, 콜효과로 +1각인 주는 효과가 있음.'], ['아키에스석', '아키에스 시리즈로 분류되는 로단, 바스테트 등의 소환석. 속성에 따라 서브옵션으로 어빌/평타/오의(예정) 뎀증과 상한을 굉장히 파격적으로 뚫어줌.'], ['절권', '레페캐릭터 라인하르자 무기'], ['악멸', '그페캐릭터 시바 무기']])
+    for (const [t, text] of [['옹기봇', '콜로서스. 보통 화마찐 얘기'], ['장어', '리바이어던. 보통 수마찐 얘기'], ['문어', '바루나. 보통 수장군 얘기'], ['쁠알', '무기/소환석(+99)>캐릭터(+300)에 바를 수 있는 스텟 아이템. 탈착 가능.'], ['히히반지', '결혼반지'], ['옥수수', '메릿사벨'], ['암닭', '잔다르크 (암)'], ['빡통', '베아트릭스'], ['각인석', '크레스트 시리즈로 분류되는 수르트, 용길공주 등의 소환석. 메인 착용시 +1각인으로 시작, 콜효과로 +1각인 주는 효과가 있음.'], ['아키에스석', '아키에스 시리즈로 분류되는 로단, 바스테트 등의 소환석. 속성에 따라 서브옵션으로 어빌/평타/오의(예정) 뎀증과 상한을 굉장히 파격적으로 뚫어줌.'], ['절권', '레페캐릭터 라인하르자 무기'], ['악멸/시바활', '그페캐릭터 시바 무기']])
       await expect(row(t).locator('.gl-desc')).toHaveText(text);
     await expect(row('아키에스석').locator('.gl-aka')).toHaveText('로단석');
     // 1.37.0 (user): 고좆 / 노루 / 노루마 are 인게임 (talk about the game's event); weapon nicknames say whose weapon it is
@@ -301,7 +301,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(row('멸진검').locator('.gl-aka')).toHaveText('무겐검');
     // 1.39.0 (user): weapon words list the weapon's skills (icon + text, unlock level); 루미너스 at Lv250; not 종말 / 파무 / 루미
     const skills = t => row(t).locator('.gl-skill');
-    for (const [t, n] of [['라파엘권', 3], ['샤를검(풍레조)', 2], ['메테라활(풍관파)', 3], ['유엘도(화관파)', 3], ['시저검', 3], ['발프검', 3], ['멸진검', 3], ['무겐활', 2], ['쿠비라창', 2], ['바알도', 3], ['클샤렘하프', 2], ['절권', 2], ['악멸', 2], ['페니팽이', 3], ['수총', 3], ['팡단검', 3]]) await expect(skills(t)).toHaveCount(n);
+    for (const [t, n] of [['라파엘권', 3], ['샤를검(풍레조)', 2], ['메테라활(풍관파)', 3], ['유엘도(화관파)', 3], ['시저검', 3], ['발프검', 3], ['멸진검', 3], ['무겐활', 2], ['쿠비라창', 2], ['바알도', 3], ['클샤렘하프', 2], ['절권', 2], ['악멸/시바활', 2], ['페니팽이', 3], ['수총', 3], ['팡단검', 3]]) await expect(skills(t)).toHaveCount(n);
     for (const t of ['종말', '파무', '루미', '극기', '신기', '허사']) await expect(skills(t)).toHaveCount(0);
     await expect(skills('바알도')).toHaveText(['삼수(대) — 연속 공격 확률 대폭 상승', '기교(중) — 크리티컬 확률 상승', 'Lv120공인(소) — 공격력 소폭 상승']);
     await expect(skills('바알도').locator('.gl-sk-lv')).toHaveText(['Lv120']);
@@ -314,8 +314,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     checks.push('용어집: weapon words list their skills with the skill icon (Lv250 for 루미너스), 샤를검, 퐞·서프 icons redone');
     // 1.40.0 (user): every limited weapon by its nickname, described "레페캐릭터 X 무기" / "그페캐릭터 X 무기"; bigger skill icons
     for (const [t, d] of [['미카권', '레페캐릭터 미카보시 무기'], ['월엔', '그페캐릭터 산달폰(흙) 무기'], ['인경편', '그페캐릭터 브로디아 무기'], ['갈릴', '그페캐릭터 에우로페 무기'],
-      ['아크', '레페캐릭터 노아 무기'], ['에덴', '그페캐릭터 루시오 무기'], ['절권', '레페캐릭터 라인하르자 무기'], ['악멸', '그페캐릭터 시바 무기'], ['유엘도(화관파)', '레페캐릭터 유엘'],
-      ['라파엘권', '레페캐릭터 라파엘 무기'], ['샤를검(풍레조)', '그페캐릭터 샤를 무기'], ['페니팽이', '그페캐릭터 페니 무기'], ['케라쿠', '그페캐릭터 무겐 무기'], ['라그나로크', '레페캐릭터 이드 무기']]) {
+      ['아크', '레페캐릭터 노아 무기'], ['에덴', '그페캐릭터 루시오 무기'], ['절권', '레페캐릭터 라인하르자 무기'], ['악멸/시바활', '그페캐릭터 시바 무기'], ['유엘도(화관파)', '레페캐릭터 유엘'],
+      ['라파엘권', '레페캐릭터 라파엘 무기'], ['샤를검(풍레조)', '그페캐릭터 샤를 무기'], ['페니팽이', '그페캐릭터 페니 무기'], ['케라쿠', '그페캐릭터 무겐 무기'], ['이드검', '레페캐릭터 이드 무기']]) {
       await expect(row(t).locator('.gl-desc')).toContainText(d);
       await expect(row(t).locator('.gl-kind')).toHaveText('무기');
     }
@@ -328,16 +328,22 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     const icoBox = await row('월엔').locator('.gl-sk-ico').first().boundingBox();
     assert.ok(icoBox.width >= 27 && icoBox.height >= 27, 'skill icons are 28px');
     // 1.42.0 (user): the community word is the headword, the official name follows; a weapon's own nickname carries its skill family in brackets
-    for (const [t, aka] of [['뮤글', '뮬그레스'], ['사티피', '사티피케이트'], ['바브빠따', '바브 엘 만데브'], ['에페스(팡부스트)', '팡부'], ['포세창', '아틀란티스'],
+    for (const [t, aka] of [['뮤글', '뮤글레스'], ['사티피', '사티피케이트'], ['바브빠따', '바브 엘 만데브'], ['에페스(팡부스트)', '팡부'], ['포세창', '아틀란티스'],
       ['갈팽이(토레조)', '암박의 구장'], ['제타창(화부스트)', '오버라이드 · 화부'], ['야치마활(수부스트)', '루베우스 스티리아 · 수부'], ['사리엘도(암관파)', '익스큐셔너'],
       ['카구야단검(풍부스트)', '가구야지선자 · 풍부'], ['이위야단검(풍볼티지)', '겁풍의 익예'], ['수관파', '단죄의 여인'], ['미카권', '네뷸러 건틀릿'], ['월엔', '월드 엔드 · 월드엔드'],
       ['암볼티지', '페인 앤드 스트레인'], ['유엘도(화관파)', '천년호지'], ['샤를검(풍레조)', '휘검 클라우 솔라스 티온'], ['휸숭이', '퓐프 · 휸후'], ['머장', '시에테'], ['바보', '벨제바브 · 바브']])
       await expect(row(t).locator('.gl-aka')).toHaveText(aka);
     await expect(row('부르트강').locator('.gl-aka')).toHaveCount(0);
-    for (const gone of ['부랄', '불트강', '뮬그레스', '네뷸러 건틀릿', '퓐프', '시에테', '암박의 구장', '갈레온지팡이', '란슬단검', '오로로도', '바자도끼', '이드검', '산달검'])
+    for (const gone of ['부랄', '불트강', '뮬그레스', '네뷸러 건틀릿', '퓐프', '시에테', '암박의 구장', '갈레온지팡이', '오로로도', '바자도끼', '산달검', '이치고', '라그나로크'])
       await expect(page.locator('.gl-term', { hasText: new RegExp(`^${gone}$`) })).toHaveCount(0);
-    await expect(page.locator('.gl-aka-one', { hasText: /^(부랄|란슬단검|오로로도|바자도끼|이드검|갈레온지팡이|산달검)$/ })).toHaveCount(0);
+    await expect(page.locator('.gl-aka-one', { hasText: /^(부랄|오로로도|바자도끼|갈레온지팡이|산달검|뮬그레스|쿠사바)$/ })).toHaveCount(0);
     for (const [t, forms] of [['부스트', '팡부'], ['관파', '화관파'], ['레조', '암레조'], ['볼티지', '팡볼티지']]) { await expect(row(t).locator('.gl-aka')).toContainText(forms); await expect(row(t).locator('.gl-kind')).toHaveText('무기'); }
+    // 1.43.0 (user): more community names, the family in brackets where the weapon has one; 이쿠사바 has no other form
+    for (const [t, aka] of [['란슬단검', '나이트 오브 아이스'], ['옥타도', '낙조도·운은'], ['이드검', '라그나로크'], ['바드라도끼', '보리심퇴'], ['금기사창', '세라스테스'], ['레이하프', '슈냐'],
+      ['악멸/시바활', '악멸의 천둥'], ['운하일', '운 하일'], ['히토후리', '이치고히토후리'], ['바사라도(팡관파)', '천간지지도·술지위'], ['루오권(팡레조)', '위광의 역린'],
+      ['유니하프(팡볼티지)', '하르모니아'], ['지크검', '헬덴휨네'], ['미카엘도끼(화볼티지)', '크림슨 스케일']]) await expect(row(t).locator('.gl-aka')).toHaveText(aka);
+    await expect(row('이쿠사바').locator('.gl-aka')).toHaveCount(0);
+    checks.push('용어집 1.43: 란슬단검·옥타도·이드검·바드라도끼·금기사창·레이하프·악멸/시바활·운하일·히토후리·바사라도(팡관파)·루오권(팡레조)·유니하프(팡볼티지)·지크검·미카엘도끼(화볼티지); 뮤글레스; 이쿠사바 no other form');
     checks.push('용어집 1.42: community word first, official name after (뮤글 · 뮬그레스, 갈팽이(토레조) · 암박의 구장, 카구야단검(풍부스트), 수관파 · 단죄의 여인); 레조·볼티지 rows; guessed names gone');
     checks.push('용어집: all limited weapons by nickname (미카권·월엔·인경편·갈릴·아크 …) with 레페/그페캐릭터 wording, weapon picture and skills; skill icons 28px');
     await expect(row('페니팽이').locator('.gl-desc')).toContainText('그페캐릭터 페니 무기');
@@ -349,7 +355,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.equal(await page.locator('.gl-group', { has: row('○○항') }).locator('.gl-cho').textContent(), 'ㅎ');
     await expect(row('히히').locator('.gl-desc')).toHaveText('히히이로카네. 최종 해방에 쓰는 재료. 특정 레이드의 보상으로 드물게 나옴.');
     // 1.30.1 (user's rule): a word named after a weapon skill shows that skill's icon (not a weapon); a series word shows a real member
-    for (const [term, icon] of [['관파', 'skill-impalement'], ['부스트', 'skill-optimus'], ['허사', 'chain-falsehood'], ['다마', 'damascus'], ['루미', 'rhomphaia'], ['팡단검', 'futsuno'], ['수총', 'hraesvelgr'], ['극기', 'pendulum-sagacity'], ['신기', 'anklet-ascendance'], ['배수', 'ws-backwater'], ['공각', 'awakening'], ['약사', 'bhaisa'], ['눈물', 'journey-drop'], ['휸숭이', 'fif'], ['트헌', 'treasure-hunt'], ['찰나', 'ws-moment'], ['노루', 'roe-deer'], ['똥', 'extinction-vestige'], ['리밋', 'series-grand'], ['림○○', 'series-grand'], ['버프단', 'crew'], ['A클단', 'crew'], ['저공단', 'crew'], ['○○항', 'status-atk-up'], ['돌', 'uncap'], ['종말', 'dark-opus'], ['메테라활(풍관파)', 'aetherial-maverick'], ['멸진검', 'extinction-blade'], ['신파', 'anklet-oblivion'], ['문어', 'varuna'], ['각인석', 'surtr'], ['아키에스석', 'lodern'], ['절권', 'fist-destruction'], ['악멸', 'purifying-thunderbolt'], ['발프검', 'orderbringer'], ['암닭', 'jeanne-dark'], ['옥수수', 'melissabelle'], ['빡통', 'beatrix'], ['히히반지', 'perpetuity-ring']])
+    for (const [term, icon] of [['관파', 'skill-impalement'], ['부스트', 'skill-optimus'], ['허사', 'chain-falsehood'], ['다마', 'damascus'], ['루미', 'rhomphaia'], ['팡단검', 'futsuno'], ['수총', 'hraesvelgr'], ['극기', 'pendulum-sagacity'], ['신기', 'anklet-ascendance'], ['배수', 'ws-backwater'], ['공각', 'awakening'], ['약사', 'bhaisa'], ['눈물', 'journey-drop'], ['휸숭이', 'fif'], ['트헌', 'treasure-hunt'], ['찰나', 'ws-moment'], ['노루', 'roe-deer'], ['똥', 'extinction-vestige'], ['리밋', 'series-grand'], ['림○○', 'series-grand'], ['버프단', 'crew'], ['A클단', 'crew'], ['저공단', 'crew'], ['○○항', 'status-atk-up'], ['돌', 'uncap'], ['종말', 'dark-opus'], ['메테라활(풍관파)', 'aetherial-maverick'], ['멸진검', 'extinction-blade'], ['신파', 'anklet-oblivion'], ['문어', 'varuna'], ['각인석', 'surtr'], ['아키에스석', 'lodern'], ['절권', 'fist-destruction'], ['악멸/시바활', 'purifying-thunderbolt'], ['발프검', 'orderbringer'], ['암닭', 'jeanne-dark'], ['옥수수', 'melissabelle'], ['빡통', 'beatrix'], ['히히반지', 'perpetuity-ring']])
       assert.equal(await row(term).locator('.gl-icon img').getAttribute('src'), `img/glossary/${icon}.webp`, term + ' icon');
     // 1.29.0 (user's rule): meanings say what a word means and how players see it — no "how people write it" notes or
     // title examples; every word carries a kind tag (무기 / 캐릭 / 레이드 …)
@@ -422,7 +428,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await box.fill('네뷸러'); assert.deepEqual(await visTerms(), ['미카권']);
     await box.fill('ㄱㅈ'); assert.ok((await visTerms()).includes('고좆') && !(await visTerms()).includes('과학'), 'consonant search: ' + await visTerms());
     await box.fill('시바'); await page.locator('.gl-tag-btn', { hasText: '소환석' }).click(); await expect(page.locator('.gl-empty')).toBeVisible();
-    await page.locator('.gl-tag-btn', { hasText: '무기' }).click(); assert.deepEqual(await visTerms(), ['악멸'], 'search + tag');
+    await page.locator('.gl-tag-btn', { hasText: '무기' }).click(); assert.deepEqual(await visTerms(), ['악멸/시바활'], 'search + tag');
     await expect(page.locator('.gl-empty')).toBeHidden();
     await box.fill('없는단어zz'); await expect(page.locator('.gl-empty')).toBeVisible(); assert.equal(await page.locator('.gl-group:visible').count(), 0);
     assert.deepEqual(await bars(), glBars, 'searching keeps the box and buttons still');
