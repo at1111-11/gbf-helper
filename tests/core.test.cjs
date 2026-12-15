@@ -261,3 +261,21 @@ test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at l
   assert.equal(C.gachaAtLeast(100, 3, 3), 1);
   assert.equal(C.gachaAtLeast(0, 300, 1), 0);
 });
+
+test('monthly shop order from [편집] ▲▼ (1.40.0)', () => {
+  const ids = m => C.resolveGroups(D.GROUPS, C.normalizeMonthly ? C.normalizeMonthly(m) : m, D.KINDS).map(g => g.id);
+  const base = ids({});
+  assert.equal(base[base.length - 1], 'dailybonus');
+  // a saved order is followed
+  const moved = base.slice(); [moved[0], moved[1]] = [moved[1], moved[0]];
+  assert.deepEqual(ids({ order: moved }), moved);
+  // a shop missing from an older saved order (a new default) lands before the next shop that follows it by default
+  const old = moved.filter(id => id !== 'armilla');
+  const got = ids({ order: old });
+  assert.equal(got.indexOf('armilla'), got.indexOf('dailybonus') - 1);
+  // unknown ids are dropped; an old custom shop goes above 데일리 보너스
+  const withCustom = ids({ order: ['nope', ...old], custom: { groups: [{ id: 'g-1', name: 'x' }], items: {} } });
+  assert.deepEqual(withCustom.slice(-3), ['armilla', 'g-1', 'dailybonus']);
+  assert.ok(!withCustom.includes('nope'));
+  assert.deepEqual(C.orderGroups([{ id: 'a' }, { id: 'b' }], []).map(g => g.id), ['a', 'b']);
+});

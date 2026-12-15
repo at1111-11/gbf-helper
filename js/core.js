@@ -67,7 +67,7 @@
   function emptyMonthly() {
     return {
       period: null, progress: {}, hidden: [], overrides: {}, treasureKinds: {}, userQty: {},
-      custom: { groups: [], items: {} }, collapsed: {}, hideDone: false, filter: 'all', lastReset: null
+      custom: { groups: [], items: {} }, order: [], collapsed: {}, hideDone: false, filter: 'all', lastReset: null
     };
   }
 
@@ -82,6 +82,7 @@
       items: Object.assign({}, out.custom && out.custom.items)
     };
     out.collapsed = Object.assign({}, out.collapsed);
+    out.order = Array.isArray(out.order) ? out.order.filter(x => typeof x === 'string') : [];
     const oldHalfKinds = typeof out.treasureKinds === 'object' && out.treasureKinds ? out.treasureKinds['treasure-half'] : (typeof out.treasureKinds === 'number' ? out.treasureKinds : undefined);
     out.treasureKinds = normalizeKinds(out.treasureKinds);
     out.userQty = {};
@@ -137,9 +138,9 @@
     const custom = m.custom || { groups: [], items: {} };
     // Groups marked last (데일리 보너스) come after the user's own groups, so everything added sits above them.
     const own = defaults.map(g => Object.assign({}, g, { custom: false }));
-    const all = own.filter(g => !g.last)
+    const base = own.filter(g => !g.last)
       .concat((custom.groups || []).map(g => Object.assign({}, g, { items: [], custom: true })), own.filter(g => g.last));
-    return all.map(g => {
+    return orderGroups(base, m.order).map(g => {
       const extra = ((custom.items || {})[g.id] || []).map(i => Object.assign({}, i, { custom: true }));
       const items = g.items.map(i => Object.assign({}, i, { custom: false })).concat(extra).map(i => {
         const merged = Object.assign({}, i, overrides[i.id] || {});
@@ -155,6 +156,21 @@
       });
       return Object.assign(g, { items });
     });
+  }
+
+  // The user's shop order (편집 ▲▼). A shop missing from the saved order (a new default) goes right before
+  // the next shop that follows it in the default order, so new shops still land above 데일리 보너스.
+  function orderGroups(base, order) {
+    if (!Array.isArray(order) || !order.length) return base;
+    const byId = new Map(base.map(g => [g.id, g]));
+    const out = [];
+    for (const id of order) if (byId.has(id) && !out.includes(byId.get(id))) out.push(byId.get(id));
+    base.forEach((g, idx) => {
+      if (out.includes(g)) return;
+      const next = base.slice(idx + 1).find(x => out.includes(x));
+      if (next) out.splice(out.indexOf(next), 0, g); else out.push(g);
+    });
+    return out;
   }
 
   function remaining(groups) {
@@ -304,7 +320,7 @@
   const core = {
     gachaDraws, gachaChance, gachaAtLeast, drawsForChance,
     TOTAL_CAP, periodKey, nextReset, weekKey, nextWeeklyReset, normalizeWeekly, applyWeeklyReset, jstParts, formatLeft, emptyMonthly, normalizeMonthly,
-    applyMonthlyReset, resolveGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, remaining, calcDrop, runsForChance, round4, findOption
+    applyMonthlyReset, resolveGroups, orderGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, remaining, calcDrop, runsForChance, round4, findOption
   };
   root.GBF_CORE = core;
   if (typeof module !== 'undefined' && module.exports) module.exports = core;

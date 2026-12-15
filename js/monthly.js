@@ -53,7 +53,7 @@
   function statusBar(groups) {
     const now = new Date();
     const { left, total } = C.remaining(groups);
-    return summaryBox(['gold', 'half', 'seed', 'quartz'].map(kind =>
+    return summaryBox(['gold', 'half', 'seed', 'quartz', 'armilla'].map(kind =>
       stockEl(D.KINDS[kind].img, total[kind] - left[kind], total[kind], kind, `${D.KINDS[kind].full} · 이번 달 교환한 수량`)),
     now, C.nextReset(now), 'resetLeft', 'resetAt');
   }
@@ -184,7 +184,8 @@
       g.img ? h('img', { src: g.img, alt: g.name }) : h('span', { class: 'thumb-text', text: g.name }));
   }
 
-  function shopRow(g) {
+  function shopRow(g, idx, groups) {
+    if (editing) return editRow(g, idx, groups);
     const items = g.items.filter(i => !i.hidden);
     if (!items.length) return null;
     const done = items.filter(i => i.complete).length;
@@ -213,100 +214,85 @@
     st.overrides[i.id] = Object.assign({}, st.overrides[i.id], { [key]: value });
   }
 
-  function editItem(i, g) {
+  // Edit chip: the item's button turns it on/off; the number field sets how many (Enter or leaving the field applies).
+  function editChip(i, g) {
     const st = m();
     const kind = kindOf(i);
-    const action = i.custom
-      ? h('button', {
-        type: 'button', class: 'btn tiny danger', text: '삭제', onclick: () => {
-          st.custom.items[g.id] = (st.custom.items[g.id] || []).filter(x => x.id !== i.id);
-          delete st.progress[i.id];
-          commit();
-        }
-      })
-      : h('button', {
-        type: 'button', class: 'btn tiny', text: i.hidden ? '보이기' : '숨기기', onclick: () => {
-          st.hidden = i.hidden ? st.hidden.filter(x => x !== i.id) : st.hidden.concat(i.id);
-          commit();
-        }
-      });
-    return h('div', { class: 'edit-item' + (i.hidden ? ' is-hidden' : ''), dataset: { id: i.id } },
-      itemIcon(kind),
-      h('input', { class: 'in name', value: i.name, maxlength: 30, 'aria-label': '이름', onchange: e => { setField(i, g.id, 'name', e.target.value.trim()); commit(); } }),
-      i.check ? null : h('input', { class: 'in qty', type: 'number', min: 0, max: 99999, value: String(i.perKind ? i.perQty : i.qty), 'aria-label': i.perKind ? '종류당 수량' : '수량', onchange: e => { setField(i, g.id, 'qty', Math.max(0, Math.min(99999, Number(e.target.value) || 0))); commit(); } }),
-      action);
+    const on = !i.hidden;
+    const toggle = h('button', {
+      type: 'button', class: 'tchip-toggle', dataset: { toggle: i.id },
+      'aria-pressed': on ? 'true' : 'false', 'aria-label': `${i.name} ${on ? '켜짐' : '꺼짐'}`, title: on ? '눌러서 끄기' : '눌러서 켜기',
+      onclick: () => { st.hidden = on ? st.hidden.concat(i.id) : st.hidden.filter(x => x !== i.id); commit(); }
+    }, h('span', { class: 'opt-box', 'aria-hidden': 'true' }),
+      i.check ? h('span', { class: 'chip-name', text: i.name }) : itemIcon(kind),
+      !i.check && (i.label || kind === 'other') ? h('span', { class: 'chip-name', text: i.label || i.name }) : null,
+      i.check ? null : h('span', { class: 'chip-qty', text: i.perKind ? `×` : '×' }));
+    if (i.check) return h('span', { class: `chip-item tchip edit-chip` + (on ? '' : ' off'), dataset: { id: i.id } }, toggle);
+    const saved = i.perKind ? i.perQty : i.qty;
+    const input = h('input', {
+      class: 'kinds-in wide', type: 'number', min: 0, max: 99999, step: 1, inputmode: 'numeric', value: String(saved), dataset: { qty: i.id },
+      'aria-label': `${i.name} ${i.perKind ? '트레저 1종당 수량' : '수량'}`
+    });
+    input.addEventListener('change', () => {
+      if (input.value === '') { input.value = String(saved); return; }
+      setField(i, g.id, 'qty', C.clampQty(input.value));
+      commit();
+    });
+    return h('span', { class: `chip-item tchip edit-chip kind-${kind}` + (on ? '' : ' off'), dataset: { id: i.id } }, toggle,
+      h('form', { class: 'kinds', novalidate: true, onsubmit: e => { e.preventDefault(); input.blur(); } }, input));
   }
 
-  function addItemForm(g) {
-    const kind = h('select', { class: 'in kind', 'aria-label': '종류' },
-      Object.entries(D.KINDS).map(([id, k]) => h('option', { value: id, text: k.label })));
-    const name = h('input', { class: 'in name', maxlength: 30, placeholder: '이름(선택)', 'aria-label': '새 항목 이름' });
-    const qty = h('input', { class: 'in qty', type: 'number', min: 0, max: 99999, value: '1', 'aria-label': '새 항목 수량' });
-    return h('form', {
-      class: 'edit-item add', onsubmit: e => {
-        e.preventDefault();
-        const st = m();
-        const label = name.value.trim() || D.KINDS[kind.value].label;
-        (st.custom.items[g.id] || (st.custom.items[g.id] = [])).push({
-          id: 'c-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          kind: kind.value, name: label, qty: Math.max(0, Math.min(99999, Number(qty.value) || 0)), cost: ''
-        });
-        commit();
-        toast(`"${label}" 항목을 추가했어요`);
-      }
-    }, kind, name, qty, h('button', { class: 'btn tiny primary', type: 'submit', text: '추가' }));
+  function moveGroup(groups, idx, dir) {
+    const ids = groups.map(g => g.id);
+    const to = idx + dir;
+    if (to < 0 || to >= ids.length) return;
+    [ids[idx], ids[to]] = [ids[to], ids[idx]];
+    m().order = ids;
+    commit();
   }
 
-  function editShop(g) {
+  function editRow(g, idx, groups) {
+    const on = g.items.filter(i => !i.hidden).length;
+    const arrow = (dir, label) => h('button', {
+      type: 'button', class: 'move-btn', dataset: { move: dir < 0 ? 'up' : 'down' }, text: dir < 0 ? '▲' : '▼',
+      disabled: dir < 0 ? idx === 0 : idx === groups.length - 1, 'aria-label': `${g.name} ${label}`, title: label,
+      onclick: () => moveGroup(groups, idx, dir)
+    });
+    return h('section', { class: 'shop editing' + (on ? '' : ' all-off'), dataset: { group: g.id } },
+      thumb(g, null, g.name),
+      h('div', { class: 'shop-body' },
+        h('div', { class: 'shop-title' },
+          h('b', { text: g.name }),
+          h('span', { class: 'move' }, arrow(-1, '위로'), arrow(1, '아래로'))),
+        h('div', { class: 'chips' }, g.items.map(i => editChip(i, g)))));
+  }
+
+  function editHelp() {
     const st = m();
-    return h('section', { class: 'edit-shop', dataset: { group: g.id } },
-      h('div', { class: 'edit-head' },
-        g.img ? h('img', { class: 'edit-thumb', src: g.img, alt: '' }) : null,
-        h('b', { text: g.name }),
-        g.custom ? confirmButton('묶음 삭제', '한 번 더', () => {
-          st.custom.groups = st.custom.groups.filter(x => x.id !== g.id);
-          for (const i of st.custom.items[g.id] || []) delete st.progress[i.id];
-          delete st.custom.items[g.id];
-          commit();
-        }, 'btn tiny danger') : null),
-      g.items.map(i => editItem(i, g)),
-      addItemForm(g));
-  }
-
-  function editFooter() {
-    const st = m();
-    const name = h('input', { class: 'in', maxlength: 24, placeholder: '새 교환소 이름 (예: 이벤트 교환)', 'aria-label': '새 교환소 이름' });
-    return h('div', { class: 'edit-footer' },
-      h('form', {
-        class: 'add-group', onsubmit: e => {
-          e.preventDefault();
-          const label = name.value.trim();
-          if (!label) return;
-          st.custom.groups.push({ id: 'g-' + Date.now().toString(36), name: label, sub: '직접 추가' });
-          commit();
-        }
-      }, name, h('button', { class: 'btn tiny primary', type: 'submit', text: '교환소 추가' })),
-      confirmButton('숨김·수정 되돌리기', '한 번 더 누르면 되돌려요', () => {
+    return h('div', { class: 'edit-help' },
+      h('span', { text: '체크로 켜고 끄기 · 숫자로 수량 · ▲▼로 순서' }),
+      confirmButton('되돌리기', '한 번 더', () => {
         st.hidden = [];
         st.overrides = {};
+        st.order = [];
         commit();
         toast('기본 목록으로 되돌렸어요');
-      }, 'btn ghost'));
+      }, 'btn tiny ghost'));
   }
 
   function render() {
     const host = document.getElementById('tab-monthly');
     if (!host || !app) return;
     const groups = C.resolveGroups(D.GROUPS, m(), D.KINDS);
-    const rows = editing ? groups.map(editShop) : groups.map(shopRow).filter(Boolean);
+    const rows = groups.map(shopRow).filter(Boolean);
     host.replaceChildren(...[
-      editing ? null : h('h2', { class: 'ribbon' }, h('span', { text: '주간 교환' })),
-      editing ? null : weeklyBar(),
-      editing ? null : h('div', { class: 'weekly-list' }, weeklyRow()),
-      h('h2', { class: 'ribbon' }, h('span', { text: editing ? '교환소 편집' : '월간 교환' })),
-      editing ? null : statusBar(groups),
-      h('div', { class: editing ? 'edit-list' : 'shops' }, rows.length ? rows : h('p', { class: 'empty', text: '표시할 교환소가 없어요. [편집]에서 숨긴 항목을 되돌릴 수 있어요.' })),
-      editing ? editFooter() : null,
+      h('h2', { class: 'ribbon' }, h('span', { text: '주간 교환' })),
+      weeklyBar(),
+      h('div', { class: 'weekly-list' }, weeklyRow()),
+      h('h2', { class: 'ribbon' }, h('span', { text: '월간 교환' })),
+      statusBar(groups),
+      editing ? editHelp() : null,
+      h('div', { class: 'shops' + (editing ? ' is-editing' : '') }, rows.length ? rows : h('p', { class: 'empty', text: '표시할 교환소가 없어요. [편집]에서 꺼 둔 항목을 다시 켤 수 있어요.' })),
       h('div', { class: 'footer' },
         h('button', { type: 'button', class: 'btn' + (editing ? ' primary' : ''), text: editing ? '편집 끝' : '편집', onclick: () => { editing = !editing; render(); } }),
         editing ? null : confirmButton('이번 달 체크 지우기', '한 번 더 누르면 지워져요', () => {

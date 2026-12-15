@@ -176,6 +176,14 @@ select.in option { background: #2a1910; }
   .status-reset small { font-size: 11px; }
   .status-reset b { font-size: 13px; }
 }
+/* 1.40.0: five monthly totals (옵변권 added) still fit side by side in a 300px panel */
+@media (max-width: 340px) {
+  .status { padding-left: 5px; padding-right: 5px; }
+  .stock { gap: 2px; }
+  .stock .item-ico { width: 15px; height: 15px; }
+  .stock-num { font-size: 11.5px; }
+  .stock small { font-size: 9px; letter-spacing: -.3px; }
+}
 
 /* Weekly caps: one row styled like the monthly shops (thumbnail, title with countdown, chips). */
 .weekly-list { margin-bottom: 4px; }
@@ -311,21 +319,37 @@ button.chip-item:hover { filter: brightness(1.08); }
 }
 .hint-mark:hover .tip, .hint-mark:focus-visible .tip { visibility: visible; opacity: 1; }
 
-/* Edit mode */
-.edit-list { display: flex; flex-direction: column; gap: 6px; }
-.edit-shop { padding: 6px; border-radius: 5px; background: rgba(20, 10, 5, .45); border: 1px solid #1d110a; }
-.edit-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-.edit-head b { flex: 1; }
-.edit-thumb { width: 58px; height: 30px; object-fit: contain; border-radius: 2px; background: #1a0f08; }
-.edit-item { display: flex; align-items: center; gap: 5px; padding: 2px 0; }
-.edit-item .name { flex: 1; }
-.edit-item .qty { width: 64px; flex: none; }
-.edit-item .kind { width: 64px; flex: none; }
-.edit-item.is-hidden { opacity: .45; }
-.edit-item.add { margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--frame); }
-.edit-footer { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.add-group { display: flex; gap: 6px; }
-.add-group .in { flex: 1; }
+/* Edit mode: the same shop rows, edited in place. Each chip gets a check box (on/off) and a number field;
+   the count becomes ▲▼ to move the shop. Turned-off items stay in place, faded. */
+.edit-help {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 6px; padding: 4px 6px 4px 9px; border-radius: 5px;
+  background: rgba(243, 205, 109, .12); border: 1px dashed rgba(217, 183, 122, .5);
+  font-size: 11.5px; color: var(--gold); font-weight: 700;
+}
+.shops.is-editing .shop { box-shadow: inset 0 0 0 1px rgba(243, 205, 109, .45); }
+.shop.editing .shop-thumb { cursor: default; }
+.shop.editing .shop-thumb:hover img { filter: none; }
+.shop.editing.all-off .shop-thumb img { filter: grayscale(.85) brightness(.6); }
+.shop.editing.all-off .shop-title b { color: var(--muted); }
+.edit-chip .opt-box {
+  width: 11px; height: 11px; margin-left: 4px; border-radius: 2px; flex: none; position: relative; box-sizing: border-box;
+  border: 1.5px solid #5a3a1f; background: #fff3c4;
+}
+.edit-chip .opt-box::after { content: "✓"; position: absolute; left: 0; top: -4px; font-size: 11px; line-height: 1; color: #4a2c06; font-weight: 900; }
+.edit-chip.off { background: linear-gradient(180deg, #6b5a48, #4d3e30); color: #b9a68b; border-color: #2a1c12; box-shadow: none; }
+.edit-chip.off .item-ico { filter: grayscale(1) brightness(.7); }
+.edit-chip.off .opt-box { background: #3a2c20; border-color: #2a1c12; }
+.edit-chip.off .opt-box::after { content: none; }
+.edit-chip.off .kinds-in { opacity: .6; }
+.edit-chip .chip-name { padding-right: 2px; }
+.move { margin-left: auto; display: inline-flex; gap: 3px; align-self: center; }
+.move-btn {
+  width: 22px; height: 18px; padding: 0; border-radius: 3px; line-height: 1; font-size: 10px;
+  border: 1px solid #5a3a1f; background: linear-gradient(180deg, #f7e9c9, var(--parch-2)); color: var(--ink);
+}
+.move-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.move-btn:disabled { opacity: .3; cursor: default; }
 
 /* ---------- Treasure hunt tab ---------- */
 .result {
@@ -913,9 +937,9 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gl-desc { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: #f3ead8; word-break: keep-all; overflow-wrap: anywhere; }
 /* 1.39.0 a weapon word's skills: small icon + text per line on a darker inset band */
 .gl-skills { list-style: none; margin: 5px 0 0; padding: 4px 6px; border-radius: 6px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1px rgba(217, 183, 122, .14); }
-.gl-skill { display: flex; align-items: flex-start; gap: 6px; padding: 2px 0; }
+.gl-skill { display: flex; align-items: center; gap: 7px; padding: 3px 0; min-height: 32px; }
 .gl-skill + .gl-skill { border-top: 1px dashed rgba(217, 183, 122, .14); }
-.gl-sk-ico { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); }
+.gl-sk-ico { flex: none; width: 28px; height: 28px; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); }
 .gl-sk-text { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.45; color: #e9dcc0; word-break: keep-all; overflow-wrap: anywhere; }
 .gl-sk-lv { display: inline-block; margin-right: 4px; padding: 0 4px; border-radius: 3px; font-size: 9.5px; font-weight: 800; line-height: 14px; vertical-align: 1px; color: #2a1a08; background: #d9b77a; }
 /* drawn symbols for words with no game icon */
