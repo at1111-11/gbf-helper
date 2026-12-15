@@ -77,8 +77,8 @@ test('checklist totals and remaining amounts', () => {
   const m = C.normalizeMonthly({ progress: { 'fp-gold': 1, 'casino-seed': 1 } });
   const groups = C.resolveGroups(D.GROUPS, m, D.KINDS);
   const { left, total } = C.remaining(groups);
-  assert.deepEqual(total, { gold: 2, half: 1010, seed: 1700, quartz: 40, other: 0 });
-  assert.deepEqual(left, { gold: 1, half: 1010, seed: 1500, quartz: 40, other: 0 });
+  assert.deepEqual(total, { gold: 2, half: 1010, seed: 1700, quartz: 40, armilla: 20, other: 0 });
+  assert.deepEqual(left, { gold: 1, half: 1010, seed: 1500, quartz: 40, armilla: 20, other: 0 });
   assert.equal(groups.find(g => g.id === 'fp').items[0].name, '골드문');
 });
 
@@ -95,7 +95,7 @@ test('treasure trades: 반홍 total written by the user, 시드 = 50 × kinds', 
   assert.equal(set.half.qty, 300);
   assert.equal(set.seed.kinds, 5);
   assert.equal(set.seed.qty, 250);
-  assert.deepEqual(set.sum.total, { gold: 2, half: 450 + 300 + 300, seed: 1050 + 250, quartz: 40, other: 0 });
+  assert.deepEqual(set.sum.total, { gold: 2, half: 450 + 300 + 300, seed: 1050 + 250, quartz: 40, armilla: 20, other: 0 });
   const done = pick({ userQty: { 'treasure-half': 300 }, progress: { 'treasure-half': 1 } });
   assert.equal(done.half.complete, true);
   assert.equal(done.sum.left.half, 450 + 300); // + 샌드박스 반홍 300

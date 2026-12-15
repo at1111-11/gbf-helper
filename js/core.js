@@ -158,8 +158,8 @@
   }
 
   function remaining(groups) {
-    const left = { gold: 0, half: 0, seed: 0, quartz: 0, other: 0 };
-    const total = { gold: 0, half: 0, seed: 0, quartz: 0, other: 0 };
+    const left = { gold: 0, half: 0, seed: 0, quartz: 0, armilla: 0, other: 0 };
+    const total = { gold: 0, half: 0, seed: 0, quartz: 0, armilla: 0, other: 0 };
     for (const g of groups) {
       for (const i of g.items) {
         if (i.hidden) continue;
