@@ -242,7 +242,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
         count: all.length, subs: document.querySelectorAll('.gl-sub').length, subsOk, sorted: all.every((t, i) => !i || key(all[i - 1]) < key(t)), // 1.32.0: a leading ○ is skipped (○○항 sits with ㅎ)
         grouped: groups.every(g => g.terms.length && g.terms.every(t => ini(t) === g.cho)),
         icons: [...document.querySelectorAll('.gl-row')].every(r => { const i = r.querySelector('.gl-icon'); return i && (i.classList.contains('gl-g') || i.querySelector('img')); }),
-        rude: /씨발|(?<!퍼)시발/.test(document.querySelector('.gl-wrap').textContent)
+        rude: /씨발|(?<!퍼)시발(?!검)/.test(document.querySelector('.gl-wrap').textContent)
       };
     });
     assert.ok(gl.count >= 50 && gl.subs >= 10 && gl.subsOk && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
@@ -301,7 +301,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(row('멸진검').locator('.gl-aka')).toHaveText('무겐검');
     // 1.39.0 (user): weapon words list the weapon's skills (icon + text, unlock level); 루미너스 at Lv250; not 종말 / 파무 / 루미
     const skills = t => row(t).locator('.gl-skill');
-    for (const [t, n] of [['라파엘권', 3], ['샤를검(풍레조)', 2], ['메테라활(풍관파)', 3], ['유엘도(화관파)', 3], ['시저검', 3], ['발프검', 3], ['멸진검', 3], ['무겐활', 2], ['쿠비라창', 2], ['바알도', 3], ['클샤렘하프', 2], ['절권', 2], ['악멸/시바활', 2], ['페니팽이', 3], ['수총', 3], ['팡단검', 3]]) await expect(skills(t)).toHaveCount(n);
+    for (const [t, n] of [['라파엘권', 3], ['샤를검(풍레조)', 2], ['메테라활(풍관파)', 3], ['유엘도(화관파)', 3], ['시저검', 3], ['발프검', 3], ['멸진검', 3], ['무겐활', 2], ['쿠비라창', 2], ['바알도', 3], ['클샤렘하프', 2], ['절권', 2], ['악멸/시바활', 2], ['페니팽이', 3], ['수총', 4], ['팡단검', 4]]) await expect(skills(t)).toHaveCount(n);
     for (const t of ['종말', '파무', '루미', '극기', '신기', '허사']) await expect(skills(t)).toHaveCount(0);
     await expect(skills('바알도')).toHaveText(['삼수(대) — 연속 공격 확률 대폭 상승', '기교(중) — 크리티컬 확률 상승', 'Lv120공인(소) — 공격력 소폭 상승']);
     await expect(skills('바알도').locator('.gl-sk-lv')).toHaveText(['Lv120']);
@@ -346,10 +346,18 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // 1.44.0 (user): more community names, 토속성 (element words 화·수·토·풍·광·암), 퍼시발, no 호기, 밤통, one tidy pass over the meanings
     for (const [t, aka] of [['리유니온', null], ['코스하프', '디아테시아'], ['드랑부랄', '블루 스피어'], ['가브단검(수볼티지)', '수천의 복음'], ['리치도끼(암볼티지)', '페인 앤드 스트레인'],
       ['나기나타', '야하타 나기나타'], ['화룡도끼', '염위의 익겸']]) { if (aka) await expect(row(t).locator('.gl-aka')).toHaveText(aka); else await expect(row(t).locator('.gl-aka')).toHaveCount(0); }
-    for (const [t, d] of [['지크검', '레페캐릭터 지크프리트 무기 (토속성 검'], ['화레조', '레페캐릭터 퍼시발 무기 (화속성 검'], ['월엔', '그페캐릭터 산달폰(토) 무기 (토속성 검'], ['팡속', '광속성. 팡전장']])
+    for (const [t, d] of [['지크검', '레페캐릭터 지크프리트 무기 (토속성 검'], ['시발검(화레조)', '레페캐릭터 퍼시발 무기 (화속성 검'], ['월엔', '그페캐릭터 산달폰(토) 무기 (토속성 검'], ['팡속', '광속성. 팡전장']])
       await expect(row(t).locator('.gl-desc')).toContainText(d);
     await expect(row('밤통').locator('.gl-desc')).toHaveText('솔로모나스의 현자들의 원류인 엘밤통에서 따옴');
-    await expect(row('밤통').locator('.gl-icon.gl-g-bam')).toHaveText('밤통');
+    // 1.46.0 (user): real wiki pictures — 밤통 = the Solomonis ring, 복지 = the raid assist popup
+    for (const [t, icon] of [['밤통', 'solomonis-ring'], ['복지', 'raid-assist']]) assert.equal(await row(t).locator('.gl-icon img').getAttribute('src'), `img/glossary/${icon}.webp`);
+    await expect(row('서불석').locator('.gl-kind')).toHaveText('소환석');
+    await expect(row('퐞').locator('.gl-desc')).toContainText('그랑블루 판타지 → 푸른 좆 → 퐞');
+    // 루미너스 at Lv250: every skill in its last form plus the 4th skill (Lv230); 수총's third skill no longer lowers multiattack
+    await expect(skills('수총').nth(2)).toContainText('메인: 물 속성 아군 데미지 보충 10만·데미지 상한 10% 상승'); await expect(skills('수총').nth(2)).not.toContainText('연속 공격 확률');
+    await expect(skills('수총').nth(3)).toContainText('200회 이상');
+    await expect(skills('팡단검').nth(3)).toContainText('천벌');
+    for (const t of ['수총', '팡단검']) await expect(row(t).locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv230']);
     for (const gone of ['호기', '리유', '디아테시아', '야하타']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${gone}$`) })).toHaveCount(0);
     const descs = await page.locator('.gl-desc').allTextContents();
     assert.deepEqual(descs.filter(d => /\.$|(불|물|흙|바람|빛|어둠) 속성|퍼시벌|드랍율|세번째|나왔을때/.test(d)), [], 'every meaning reads alike');
