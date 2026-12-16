@@ -1301,12 +1301,16 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
         await page.getByRole('tab', { name: tab }).click();
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.ok(over <= 0, `${tab} overflows by ${over}px at ${width}px`);
+        // 1.45.0: no "…" on raid names, 고전장 numbers or 패턴표 phase names (슈퍼 바하무트, 12만 7,600, 하늘 용들의 시련 · 광륜 were cut at 300~320px)
+        const cut = await page.evaluate(() => [...document.querySelectorAll('.sr-card .sr-name, .gw-stat b, .gw-stat small, .pt-phase span')]
+          .filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 0.5).map(e => e.textContent.trim()));
+        assert.deepEqual(cut, [], `${tab} text cut at ${width}px`);
       }
       const clippedTabs = await page.locator('.tile-text').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 0.5).map(e => e.textContent));
       assert.deepEqual(clippedTabs, [], `tab names cut at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    checks.push('고전장, 검색기, 패턴표 and the six tabs fit at 300/360/480px (no tab name cut)');
+    checks.push('고전장, 검색기, 패턴표 and the six tabs fit at 300/360/480px (no tab name, raid name, honor or phase name cut)');
     assert.deepEqual(errors, []);
     assert.deepEqual(outside, [], 'the extension must not request anything outside itself');
     checks.push('No script errors and no network requests outside the extension');

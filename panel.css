@@ -1160,3 +1160,16 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
   .gc-total-line { font-size: 10.5px; }
   .gc-odds-foot { font-size: 10px; }
 }
+
+/* 1.45.0: narrow panels (300~340px) — the longest raid name (슈퍼 바하무트) and honor (12만 7,600) fit, and a long 패턴표 phase name wraps, without "…" */
+@media (max-width: 340px) {
+  .sr-card .sr-name { padding: 2px 1px; letter-spacing: -.5px; }
+  .gw-main { gap: 5px; }
+  .gw-pic { width: 70px; height: 49px; }
+  .gw-stats { grid-template-columns: 1.1fr 1fr 1fr; gap: 2px; }
+  .gw-stat small { font-size: 9.5px; letter-spacing: -.2px; }
+  .gw-stat { padding: 2px 3px; }
+  .gw-stat b { font-size: 10.5px; letter-spacing: -.3px; }
+  .pt-phase { flex-wrap: wrap; row-gap: 0; }
+  .pt-phase span { white-space: normal; }
+}
