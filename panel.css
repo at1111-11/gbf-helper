@@ -1064,8 +1064,11 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 [data-kind="무기"], [data-tag="무기"] { --tag-fg: #ffc98a; --tag-bg: rgba(255, 170, 80, .14); --tag-line: rgba(255, 170, 80, .38); --tag-solid: #b06a24; }
 [data-kind="소환석"], [data-tag="소환석"] { --tag-fg: #f2e27a; --tag-bg: rgba(230, 210, 80, .13); --tag-line: rgba(230, 210, 80, .36); --tag-solid: #8c7a1e; }
 [data-kind="캐릭터"], [data-tag="캐릭터"] { --tag-fg: #ffb3c8; --tag-bg: rgba(255, 130, 170, .13); --tag-line: rgba(255, 130, 170, .36); --tag-solid: #a8466a; }
-/* 1.30.0 tag filter row on top of the 용어집 (it replaced the ㄱ~ㅎ jump buttons). Pressing only recolours a button (same size), so the rows never move. */
-.gl-tags { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: 0 0 10px; }
+[data-tag="New"] { --tag-fg: #ffe08a; --tag-bg: rgba(255, 196, 70, .14); --tag-line: rgba(255, 196, 70, .48); --tag-solid: #b87314; }
+/* 1.30.0 tag filter row on top of the 용어집 (1.49.1 adds New at the end for reviewing newly added terms).
+   Flex weights give 3-char Korean tags slightly more room than 2-char/New tags so all 8 fit on one row even at 300px,
+   and pressing only recolours a button (same size), so the rows never move. */
+.gl-tags { display: flex; gap: 3px; margin: 0 0 10px; }
 /* 1.35.0 search box above the tag row; the "no word" line takes the list's place, so the box and buttons stay put */
 .gl-search { display: block; box-sizing: border-box; width: 100%; height: 30px; margin: 0 0 6px; padding: 0 12px; border-radius: 15px;
   font: 13px/1 system-ui, sans-serif; color: #f6ecd6; background: #24170c; border: 1.5px solid rgba(217, 183, 122, .45); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5); }
@@ -1073,11 +1076,12 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .gl-search:focus { outline: none; border-color: rgba(243, 205, 109, .85); }
 .gl-empty { margin: 14px 0; text-align: center; font-size: 12.5px; color: rgba(243, 234, 216, .7); }
 .gl-tag-btn {
-  min-width: 0; height: 26px; padding: 0 2px; border-radius: 13px; cursor: pointer; white-space: nowrap;
-  font: 700 clamp(11px, 3.4vw, 12.5px)/1 system-ui, sans-serif; color: var(--tag-fg, #f3e6c8);
+  flex: 1 1 0; min-width: 0; height: 26px; padding: 0 1px; border-radius: 13px; cursor: pointer; white-space: nowrap;
+  font: 700 clamp(9.5px, 3.1vw, 12px)/1 system-ui, sans-serif; color: var(--tag-fg, #f3e6c8);
   background: #2c1c10; border: 1.5px solid var(--tag-line, rgba(217, 183, 122, .45));
   box-shadow: 0 2px 4px rgba(20, 10, 3, .45); transition: background .12s, color .12s, box-shadow .12s;
 }
+.gl-tag-btn[data-tag="인게임"], .gl-tag-btn[data-tag="소환석"], .gl-tag-btn[data-tag="캐릭터"] { flex: 1.28 1 0; }
 .gl-tag-btn:hover, .gl-tag-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(243, 205, 109, .7), 0 2px 4px rgba(20, 10, 3, .45); }
 .gl-tag-btn[aria-pressed="true"] { color: #fffaf0; background: var(--tag-solid, #8a6236); border-color: rgba(255, 240, 210, .75); }
 .gl-desc { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: #f3ead8; word-break: keep-all; overflow-wrap: anywhere; }

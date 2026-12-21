@@ -391,15 +391,15 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(skills('수총').nth(3)).toContainText('200회 이상');
     await expect(skills('팡단검').nth(3)).toContainText('천벌');
     for (const t of ['수총', '팡단검']) await expect(row(t).locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv230']);
-    // 1.48.0~1.49.0 (user): all 12 루미너스 weapons at Lv250 with community headwords & official names in aka, 가레온 spelling, and new terms
-    for (const [t, aka] of [['개풍', '개풍절도'], ['히구', '히구라시'], ['흑칠', '흑칠태도'], ['흐룬팅', null], ['안드', '안드로메다'], ['무르시', '무르시엘라고'], ['롬페야', null], ['우라면', '우라면금색지장 · 웃긴권'], ['키갈', '에레쉬키갈'], ['조시', '조시모스 · 멋진책']]) {
+    // 1.48.0~1.49.1 (user): all 12 루미너스 weapons at Lv250 with community headwords & official names in aka, 가레온 spelling, and new terms
+    for (const [t, aka] of [['개풍', '개풍절도'], ['히구', '히구라시'], ['흑칠', '흑칠태도'], ['흐룬팅', null], ['안드', '안드로메다'], ['무르시', '무르시엘라고'], ['롬페야', null], ['우라면(웃긴권)', '우라면금색지장'], ['키갈', '에레쉬키갈'], ['조시(멋진책)', '조시모스']]) {
       await expect(row(t).locator('.gl-desc')).toContainText('루미너스');
       await expect(row(t).locator('.gl-desc')).toContainText('옵션은 Lv250 기준');
       await expect(skills(t)).toHaveCount(4);
       await expect(row(t).locator('.gl-kind')).toHaveText('무기');
       if (aka) await expect(row(t).locator('.gl-aka')).toHaveText(aka); else await expect(row(t).locator('.gl-aka')).toHaveCount(0);
     }
-    await expect(row('조시').locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv250']);
+    await expect(row('조시(멋진책)').locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv250']);
     await expect(row('갈팽이(토레조)').locator('.gl-desc')).toContainText('가레온');
     await expect(page.locator('.gl-desc', { hasText: '갈레온' })).toHaveCount(0);
     for (const t of ['영걸', '극의', '인계', '추격', '트제', '천사석', '육룡석', '룰렛', '영웅', '쬐종', '○○베리', '투클라', '공방', '연전', '마운트', '디스펠가드', '반액', '풀체', '난격'])
@@ -448,9 +448,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.locator('.rc-banner[data-target="rc-sec-glossary"]').evaluate(b => b.click());
     await page.waitForTimeout(700);
     assert.ok(await page.evaluate(() => { const c = document.getElementById('rc-sec-glossary').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return c.top >= top - 1 && c.top < window.innerHeight; }), '용어집 section is scrolled into view');
-    // 1.30.0 tag filter: 전체 + five tags in one row on top. A tag shows only its words (still 가나다 order) and hides
-    // empty groups; the button row keeps its size.
-    await expect(page.locator('.gl-tag-btn')).toHaveText(['전체', ...GL_TAGS]);
+    // 1.30.0 tag filter: 전체 + official tags + New (1.49.1 review filter, not an official tag) in one row on top.
+    await expect(page.locator('.gl-tag-btn')).toHaveText(['전체', ...GL_TAGS, 'New']);
     await expect(page.locator('.gl-tag-btn[aria-pressed="true"]')).toHaveText(/^전체/);
     const bars = () => page.evaluate(() => ['.gl-tags', '.gl-search'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.height, r.width]; })
       .concat([...document.querySelectorAll('.gl-tag-btn')].map(b => b.getBoundingClientRect().width)));
@@ -481,6 +480,20 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
       assert.deepEqual(await bars(), glBars, tag + ' filter keeps the button row still');
       if (tag === '캐릭터') assert.ok(await page.locator('.gl-row.gl-ctx').filter({ has: page.locator('.gl-term', { hasText: /^리밋$/ }) }).isVisible(), '리밋 stays as a faint line over 림○○'); // 1.37.0: 고좆 is 인게임 now, so its sub-words no longer need a faint parent there
     }
+    // 1.49.1 New filter: shows only newly added terms (keeping their real official tag chips, never 'New'), keeps button row still
+    await page.locator('.gl-tag-btn[data-tag="New"]').click();
+    const newSt = await page.evaluate(() => ({
+      count: [...document.querySelectorAll('.gl-row:not(.gl-ctx)')].filter(r => r.offsetParent).length,
+      allMarked: [...document.querySelectorAll('.gl-row:not(.gl-ctx)')].filter(r => r.offsetParent).every(r => r.dataset.isNew === '1' && r.querySelector('.gl-kind').textContent !== 'New'),
+      hasJoshi: [...document.querySelectorAll('.gl-row:not(.gl-ctx) .gl-term')].some(e => e.offsetParent && e.textContent === '조시(멋진책)')
+    }));
+    assert.ok(newSt.count === 29 && newSt.allMarked && newSt.hasJoshi, 'New filter shows only newly added terms with real tags: ' + JSON.stringify(newSt));
+    assert.deepEqual(await bars(), glBars, 'New filter keeps the button row still');
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.locator('#rc-sec-glossary').evaluate(el => el.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(100);
+    await page.screenshot({ path: path.join(out, 'glossary-new.png') });
+    await page.setViewportSize({ width: 360, height: 400 });
     await page.locator('.gl-tag-btn', { hasText: '전체' }).click();
     assert.equal(await page.locator('.gl-row:visible').count(), kinds.length, '전체 shows every word again');
     // 1.35.0 search box: matches the word, its other forms and meaning; consonant-only text matches first consonants;

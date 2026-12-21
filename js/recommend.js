@@ -97,7 +97,7 @@
     }
     const sections = groups.map((g, k) => h('section', { class: 'gl-group', id: `gl-cho-${k}`, dataset: { cho: g.cho } },
       h('h3', { class: 'gl-cho' }, h('span', { text: g.cho })),
-      g.terms.map(term => h('div', { class: term.up ? 'gl-row gl-sub' : 'gl-row', dataset: term.up ? { kind: term.k, up: term.up } : { kind: term.k } },
+      g.terms.map(term => h('div', { class: term.up ? 'gl-row gl-sub' : 'gl-row', dataset: Object.assign({ kind: term.k }, term.up ? { up: term.up } : null, term.n ? { isNew: '1' } : null) },
         glossaryIcon(term.icon),
         h('div', { class: 'gl-text' },
           h('div', { class: 'gl-head' },
@@ -110,12 +110,11 @@
           term.sk ? h('ul', { class: 'gl-skills' }, term.sk.map(k => h('li', { class: 'gl-skill' },
             h('img', { class: 'gl-sk-ico', src: k.icon, alt: '', loading: 'lazy' }),
             h('span', { class: 'gl-sk-text' }, k.lv ? h('span', { class: 'gl-sk-lv', text: k.lv }) : null, k.text)))) : null)))));
-    // 1.30.0 tag filter (전체 + G.TAGS, one row of equal buttons) and 1.35.0 search box: a row is shown when it has the pressed
-    // tag and the typed text is in its word, other forms or meaning (spaces ignored; only-consonant text like ㄱㅈ matches the
-    // word's first consonants). Groups left empty are hidden. Typing and pressing never move the box or the buttons.
-    const all = '전체';
+    // 1.30.0 tag filter (전체 + G.TAGS; 1.49.1 adds New for reviewing newly added terms without assigning an official tag) and 1.35.0 search box.
+    const all = '전체', recent = 'New';
     let tag = all, query = '';
-    const tagBtns = [all, ...G.TAGS].map(t => h('button', {
+    const hasNew = G.TERMS.some(t => t.n);
+    const tagBtns = [all, ...G.TAGS, ...(hasNew ? [recent] : [])].map(t => h('button', {
       type: 'button', class: 'gl-tag-btn', dataset: { tag: t }, 'aria-pressed': String(t === all), onclick: () => { tag = t; apply(); }
     }, t));
     const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -138,7 +137,8 @@
         let shown = 0;
         for (const row of sec.querySelectorAll('.gl-row')) {
           const x = hay.get(row);
-          row.hidden = (tag !== all && row.dataset.kind !== tag) || (query && !(onlyCho ? x.cho.includes(query) : x.text.includes(query)));
+          const tagMiss = tag === recent ? !row.dataset.isNew : (tag !== all && row.dataset.kind !== tag);
+          row.hidden = tagMiss || (query && !(onlyCho ? x.cho.includes(query) : x.text.includes(query)));
           row.classList.remove('gl-ctx');
           if (!row.hidden) shown++;
         }
