@@ -280,7 +280,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     });
     assert.ok(gl.count >= 50 && gl.subs >= 10 && gl.subsOk && gl.sorted && gl.grouped && !gl.rude && gl.icons, '용어집 order and grouping: ' + JSON.stringify(gl));
     await expect(page.locator('.gl-jump, .gl-jump-btn')).toHaveCount(0); // 1.30.0: the ㄱ~ㅎ jump buttons were removed (user's request)
-    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말', '신파', '메테라활(풍관파)', '시저검', '유엘도(화관파)', '쿠비라창', '바알도', '라파엘권', '샤를검(풍레조)', '멸진검', '무겐활', '클샤렘하프', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸/시바활', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(1);
+    for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '룰렛', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말', '신파', '메테라활(풍관파)', '시저검', '유엘도(화관파)', '쿠비라창', '바알도', '라파엘권', '샤를검(풍레조)', '멸진검', '무겐활', '클샤렘하프', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸/시바활', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
     for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '단련', '위리진', '노르마', '종말무기', '림샤를검', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) }) });
@@ -315,7 +315,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     for (const t of ['레페', '그페', '기간제']) assert.equal(await row(t).locator('.gl-icon img').getAttribute('src'), 'img/gacha/ticket-1.webp', t + ' icon');
     await expect(row('장군').locator('.gl-aka')).toHaveText('신석');
     // 1.34.0 (user's wording): new words and 노루 / 리세계 / 장군 as given; sub-words under 서프 / 페스 / 스좆
-    for (const [t, text] of [['노루', '고전장 안 달리고 쉬면 노루임'], ['리세계', '13년 차 게임의 스타트라인. 보통 20~30만 원'], ['가챠핀', '12월과 주년에만 진행하는 가챠 이벤트'], ['갸오오', '4차 직업 베르세르크'], ['스좆', '주기적으로 파는 3150엔짜리 쓰알 확정 스타레전드 패키지. 내부 확률이 개별 최저 7%까지 떨어짐'], ['셀렉스좆', '스좆에서 구성품을 고를 수 있게 한 진화형 패키지'], ['한정서프', '주년에 파는 건 작년 캐릭터까지, 10월에 파는 건 재작년 캐릭터까지 고를 수 있는 한정 캐릭터 선택권. 중요도 매우 높음'], ['페스', '쓰알 확률이 6%로 늘어나고 신규 캐릭터와 한정 캐릭터가 나오는 가챠 기간. 이 시스템 때문에 통상 구간은 별 의미 없고 99%는 이때 사용해야 함'], ['장군', '옵티머스 시리즈로 분류되는 아그니스, 바루나 등의 소환석(=신석)을 메인으로 사용해 리미티드 무기 위주로 장판을 채우는 과금 유저용 편성. 들어가는 재화가 매우 많고, 어중간하게 따라가면 마찐이 더 강하거나 가성비로 이겨 먹기 때문에 게임에 익숙해지기 전까지는 건드리지 말 것']])
+    for (const [t, text] of [['노루', '고전장 안 달리고 쉬면 노루임'], ['리세계', '13년 차 게임의 스타트라인. 보통 20~30만 원'], ['룰렛', '12월과 주년에만 진행하는 무료 가챠 이벤트. 매일 룰렛을 돌려 10~100연(최대 200연)을 받음'], ['갸오오', '4차 직업 베르세르크'], ['스좆', '주기적으로 파는 3150엔짜리 쓰알 확정 스타레전드 패키지. 내부 확률이 개별 최저 7%까지 떨어짐'], ['셀렉스좆', '스좆에서 구성품을 고를 수 있게 한 진화형 패키지'], ['한정서프', '주년에 파는 건 작년 캐릭터까지, 10월에 파는 건 재작년 캐릭터까지 고를 수 있는 한정 캐릭터 선택권. 중요도 매우 높음'], ['페스', '쓰알 확률이 6%로 늘어나고 신규 캐릭터와 한정 캐릭터가 나오는 가챠 기간. 이 시스템 때문에 통상 구간은 별 의미 없고 99%는 이때 사용해야 함'], ['장군', '옵티머스 시리즈로 분류되는 아그니스, 바루나 등의 소환석(=신석)을 메인으로 사용해 리미티드 무기 위주로 장판을 채우는 과금 유저용 편성. 들어가는 재화가 매우 많고, 어중간하게 따라가면 마찐이 더 강하거나 가성비로 이겨 먹기 때문에 게임에 익숙해지기 전까지는 건드리지 말 것']])
       await expect(row(t).locator('.gl-desc')).toHaveText(text);
     for (const [t, up] of [['한정서프', '서프'], ['레페', '페스'], ['그페', '페스'], ['셀렉스좆', '스좆']]) assert.equal(await row(t).getAttribute('data-up'), up, t + ' under ' + up);
     await expect(row('서프').locator('.gl-aka')).not.toContainText('한정서프');
@@ -402,8 +402,12 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(row('조시(멋진책)').locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv250']);
     await expect(row('갈팽이(토레조)').locator('.gl-desc')).toContainText('가레온');
     await expect(page.locator('.gl-desc', { hasText: '갈레온' })).toHaveCount(0);
-    for (const t of ['영걸', '극의', '인계', '추격', '트제', '천사석', '육룡석', '룰렛', '영웅', '쬐종', '○○베리', '투클라', '공방', '연전', '마운트', '디스펠가드', '반액', '풀체', '난격'])
-      await expect(page.locator('.gl-term', { hasText: new RegExp(`^${t}$`) })).toHaveCount(1);
+    for (const t of ['영걸', '극의', '인계', '추격', '트제', '천사석', '육룡석', '룰렛', '겁쟁이', '상남자', '가챠핀(브레이크) 모드', '무크(브레이크킵) 모드', '슈퍼무크', '영웅', '쬐종', '○○베리', '투클라', '공방', '연전', '마운트', '디스펠가드', '반값', '풀체', '난격'])
+      await expect(page.locator('.gl-term', { hasText: new RegExp(`^${t.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(1);
+    for (const t of ['겁쟁이', '상남자', '가챠핀(브레이크) 모드', '무크(브레이크킵) 모드', '슈퍼무크']) assert.equal(await row(t).getAttribute('data-up'), '룰렛', t + ' under 룰렛');
+    await expect(row('극의').locator('.gl-desc')).toContainText('뎀증');
+    await expect(row('육룡석').locator('.gl-desc')).toContainText('단면+육룡+2부스트');
+    await expect(row('트제').locator('.gl-desc')).toContainText('스택을 12까지');
     await expect(row('단구야').locator('.gl-desc')).toContainText('드랍률');
     await expect(row('똥').locator('.gl-desc')).toContainText('드랍 재료');
     for (const gone of ['호기', '리유', '디아테시아', '야하타']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${gone}$`) })).toHaveCount(0);
@@ -487,7 +491,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
       allMarked: [...document.querySelectorAll('.gl-row:not(.gl-ctx)')].filter(r => r.offsetParent).every(r => r.dataset.isNew === '1' && r.querySelector('.gl-kind').textContent !== 'New'),
       hasJoshi: [...document.querySelectorAll('.gl-row:not(.gl-ctx) .gl-term')].some(e => e.offsetParent && e.textContent === '조시(멋진책)')
     }));
-    assert.ok(newSt.count === 29 && newSt.allMarked && newSt.hasJoshi, 'New filter shows only newly added terms with real tags: ' + JSON.stringify(newSt));
+    assert.ok(newSt.count === 34 && newSt.allMarked && newSt.hasJoshi, 'New filter shows only newly added terms with real tags: ' + JSON.stringify(newSt));
     assert.deepEqual(await bars(), glBars, 'New filter keeps the button row still');
     await page.setViewportSize({ width: 360, height: 760 });
     await page.locator('#rc-sec-glossary').evaluate(el => el.scrollIntoView({ block: 'start' }));
