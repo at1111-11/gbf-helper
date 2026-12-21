@@ -208,10 +208,11 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.locator('.rc-banner[data-target="rc-sec-setting"]').evaluate(b => b.click());
     await page.waitForTimeout(700);
     assert.ok(await page.evaluate(() => { const c = document.getElementById('rc-sec-setting').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return c.top >= top - 1 && c.top < window.innerHeight; }), '브라우저 세팅 section is scrolled into view');
-    // 1.47.0 브라우저 세팅: 5 setup steps + 4 extensions, copy buttons never move layout, no link points at the game
-    await expect(page.locator('.st-step')).toHaveCount(9);
-    await expect(page.locator('.st-flag-group.is-on .st-flag')).toHaveCount(7);
-    await expect(page.locator('.st-flag-group.is-off .st-flag')).toHaveCount(5);
+    // 1.47.1 브라우저 세팅: no intro line, 4 merged setup steps + 4 extensions, copy buttons never move layout, no link points at the game
+    await expect(page.locator('.st-intro')).toHaveCount(0);
+    await expect(page.locator('.st-step')).toHaveCount(8);
+    await expect(page.locator('.st-flag-box.is-on .st-flag')).toHaveCount(7);
+    await expect(page.locator('.st-flag-box.is-off .st-flag')).toHaveCount(5);
     assert.equal(await page.locator('.st-wrap .st-code').last().evaluate(e => e.textContent.split('\n').length), 5, 'AdGuard has 5 filter lines');
     assert.ok(await page.locator('.st-wrap a[href]').evaluateAll(as => as.length === 7 && as.every(a => !/granbluefantasy/i.test(a.getAttribute('href')))), 'setting links never point to the game');
     const stWatch = '.st-step, .st-copy-btn, .st-flag';
@@ -228,7 +229,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     }
     await page.setViewportSize({ width: 360, height: 760 });
     await page.locator('.st-wrap').screenshot({ path: path.join(out, 'setting.png') });
-    checks.push('저널 브라우저 세팅: Setting 배너(유튜버와 용어집 사이), 5단계+확장 4개, 복사 시 움직임 없음, 게임 주소 링크 없음, 300/360/480px 넘침 없음');
+    checks.push('저널 브라우저 세팅: Setting 배너(유튜버와 용어집 사이), 4단계+확장 4개, 복사 시 움직임 없음, 게임 주소 링크 없음, 300/360/480px 넘침 없음');
     await page.evaluate(() => window.scrollTo(0, 0));
     assert.ok(await page.locator('#tab-recommend .rc-desc').allInnerTexts().then(t => t.every(x => !x.trim().endsWith('.'))), 'no trailing period');
     assert.ok(await page.locator('#tab-recommend .rc-desc').evaluateAll(d => d.every(x => getComputedStyle(x).textAlign === 'center')), 'descriptions are centered');
@@ -247,7 +248,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // fonts.check() cannot see a letter missing from the cut-down file; measure each letter against plain fallbacks
     // (1.24.0: 기공사 노아's "기공초에추천" fell back to another font until the file was fetched again)
     const missing = await page.evaluate(() => {
-      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body, #tab-recommend .rc-link, #tab-recommend .st-title, #tab-recommend .st-intro, #tab-recommend .st-link, #tab-recommend .st-sub, #tab-recommend .gl-term, #tab-recommend .gl-cho')].map(e => e.textContent).join('').replace(/\s/g, ''))];
+      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body, #tab-recommend .rc-link, #tab-recommend .st-title, #tab-recommend .st-link, #tab-recommend .st-sub, #tab-recommend .gl-term, #tab-recommend .gl-cho')].map(e => e.textContent).join('').replace(/\s/g, ''))];
       const c = document.createElement('canvas').getContext('2d');
       return t.filter(ch => ['400', '700'].some(w => ['monospace', 'serif'].every(fb => {
         c.font = `${w} 40px "Gowun Batang Note", ${fb}`; const x = c.measureText(ch).width; c.font = `${w} 40px ${fb}`; return x === c.measureText(ch).width;

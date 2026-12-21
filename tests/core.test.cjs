@@ -219,7 +219,7 @@ test('extension never contacts the game or any website', () => {
     let text = fs.readFileSync(path.join(root, file), 'utf8');
     // 1.47.0: the 브라우저 세팅 guide shows the game address as text to copy (AdGuard rules, shortcut target) — only inside
     // copy: strings, never as a link (tests/panel.cjs checks no link or picture points at it)
-    if (file === 'js/setting.js') text = text.replace(/copy: \[[\s\S]*?\]\.join\('\\n'\)/g, 'copy: RULES').replace(/copy: '[^']*'/g, "copy: ''");
+    if (file === 'js/setting.js') text = text.replace(/text: \[[\s\S]*?\]\.join\('\\n'\)/g, 'text: RULES').replace(/text: '[^']*'/g, "text: ''");
     assert.ok(!/granbluefantasy|fetch\(|XMLHttpRequest|WebSocket|https?:\/\/(?!www\.w3\.org|www\.youtube\.com\/results|www\.google\.com\/search|x\.com\/search)/i.test(text.replace(/\/\/.*$/gm, '')), `${file} must not reach the network`);
   }
 });

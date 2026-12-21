@@ -1,89 +1,95 @@
-// 저널 "브라우저 세팅" section (1.47.0, 2026-12-21): a step-by-step browser setup guide for GBF, rewritten from the
-// grancypher gallery post #2967 "내가 사용하는 퐞 브라우저 세팅 V4" (2025-02). Static: nothing is saved.
-// The game address only appears inside text the user copies (shortcut target, AdGuard rules); it is never a link or a request.
+// 저널 "브라우저 세팅" section (1.47.0, 2026-12-21; redesigned 1.47.1 for readability):
+// step-by-step browser setup guide from grancypher gallery post #2967 "내가 사용하는 퐞 브라우저 세팅 V4".
+// Static: nothing is saved. The game address only appears inside copyable text (never a link or network request).
 (function (root) {
-  // Blocks inside a step, drawn in order:
-  //   p: a line (*word* bold)        tip: a ※ side note           copy: a code box with a 복사 button (label: small title)
-  //   kv: [[name, [values…]], …]     flags: { on: […], off: […] }  links: [{ label, url }]
+  // Each card has: title, summary, optional links, and items:
+  //   step: numbered action (*bold*, `code`)       tip: { tag, text } side note
+  //   table: [[rowLabel, [chips…]], …]             copy: { label, hint, text }
+  //   flags: { on: […], off: […] }
+  // Chips in table can start with "✓ " (green check), "● " (blue radio), or use "key: val" / plain text.
   const STEPS = [
-    { title: '램디스크 (ImDisk Toolkit)', items: [
-      { p: '브라우저 캐시를 램디스크(R:)에 둬서 로딩을 줄임' },
-      { links: [{ label: 'ImDisk Toolkit', url: 'https://sourceforge.net/projects/imdisk-toolkit/' }] },
-      { p: 'ImDisk Toolkit 64비트 설치 후 C 드라이브에 *ramdisk escape* 폴더 만들기' },
-      { p: '바탕화면의 *RamDisk 구성* 실행 → 탭마다 아래처럼 설정' },
-      { kv: [
-        ['기본', ['크기 1 GB', '드라이브 문자 R:', '파일 시스템 NTFS', '☑ Windows 시작 시 실행', '☑ TEMP 폴더 만들기']],
-        ['TEMP 변수 설정…', ['◉ Temp 변수 사용', '모두 설정 대상 R:\\Temp']],
-        ['고급', ['☑ 빠른 포맷', '드라이브 레이블 RamDisk']],
-        ['데이터', ['불러오기 C:\\ramdisk escape', '☑ 시스템 종료 시 동기화', '☑ 보관 속성이 있는 파일만 복사', '☑ RamDisk에서 제거된 데이터 삭제']]] },
-      { p: '확인 후 빠른 시작 경고가 뜨면 [종료 설정] → *빠른 시작 켜기* 끄기' },
-      { tip: '빠른 시작이 켜져 있으면 종료할 때 램디스크 동기화가 안 됨. 회색이라 안 눌리면 맨 위 \'현재 사용할 수 없는 설정 변경\'부터 누르기' },
-      { tip: '경고를 그냥 닫았다면 \'윈도우11 빠른 시작 켜기 해제\'를 검색해서 끄기' }] },
-    { title: '브라우저 (Iron Portable 1.09)', items: [
-      { p: 'Iron Portable 1.09 64비트 설치' },
-      { links: [{ label: 'Iron 1.09 받기', url: 'http://download1.srware.net/old/iron/win/109/' }] },
-      { p: '수동으로 스킬창을 넘길 때 슬라이드 모션 없이 바로 넘어감 (유튜브 영상에서 보던 그것)' },
-      { tip: '이 기능이 필요 없으면 일반판(SRWare Iron) 최신 버전. 리로드가 조금 더 빠르다고 함' },
-      { tip: '다른 브라우저도 됨. 다계정이거나 아이언이 싫으면 쓰던 브라우저로 이어서 따라 하기' }] },
-    { title: '설정용 · 게임용 바로가기', items: [
-      { p: 'Iron 실행 파일 → 속성 → 호환성 → *관리자 권한으로 이 프로그램 실행* 체크' },
-      { p: '바로가기를 두 개 만들고, 각각 우클릭 → 속성 → 바로가기 → *대상* 맨 끝에 한 칸 띄고 붙여넣기' },
-      { label: '설정용', copy: '--disk-cache-dir="R:\\Gbf" --disable-backgrounding-occlude --enable-native-gpu-memory-buffers --enable-zero-copy' },
-      { label: '게임용', copy: '--app=https://game.granbluefantasy.jp/#mypage --disk-cache-dir="R:\\Gbf" --disable-backgrounding-occlude --enable-native-gpu-memory-buffers --enable-zero-copy' },
-      { tip: '게임용은 주소창 등 인터페이스가 없는 창으로 열림. 불편하면 설정용 하나로 통일해도 됨' },
-      { p: '확인: R 드라이브에 *Gbf* 폴더가 생겼으면 적용 완료' },
-      { tip: '안 생기면 재부팅 → 브라우저 실행. 그래도 안 되면 아이언 일반판(SRWare)을 설치해 한 번 실행하고 재부팅' }] },
-    { title: '브라우저 플래그', items: [
-      { p: '설정용 브라우저 주소창에 붙여넣고 엔터 → 아래 항목을 Ctrl+F로 찾아 바꾸기' },
-      { copy: 'chrome://flags' },
-      { flags: {
-        on: ['Override software rendering list', 'GPU rasterization', 'Experimental Web Platform features', 'Zero-copy rasterizer', 'Parallel downloading', 'Smooth Scrolling', 'Overlay Scrollbars'],
-        off: ['Experimental QUIC protocol', 'Tab Groups Save', 'Tab Hover Card Image', 'Windows Fluent scrollbars', 'Calculate window occlusion on Windows'] } },
-      { tip: '항목 이름을 누르면 복사됨' }] },
-    { title: '전원 옵션 최고의 성능', items: [
-      { p: 'cmd(명령 프롬프트)를 열고 아래 명령어 입력' },
-      { copy: 'powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61' },
-      { p: '제어판 → 전원 옵션 → *최고의 성능* 선택' }] }
+    { title: '램디스크 (ImDisk Toolkit)', summary: '캐시를 램(R:)에 올려 로딩 단축',
+      links: [{ label: 'ImDisk 받기', url: 'https://sourceforge.net/projects/imdisk-toolkit/' }],
+      items: [
+        { step: '64비트 설치 후 `C:\\ramdisk escape` 폴더 생성' },
+        { step: '바탕화면 *RamDisk 구성* 실행 → 아래대로 설정 후 *확인*' },
+        { table: [
+          ['기본', ['크기: 1 GB', '드라이브: R:', '파일 시스템: NTFS', '✓ Windows 시작 시 실행', '✓ TEMP 폴더 만들기']],
+          ['TEMP 변수', ['● Temp 변수 사용', '모두 설정 대상: R:\\Temp']],
+          ['고급', ['레이블: RamDisk', '✓ 빠른 포맷']],
+          ['데이터', ['불러오기: C:\\ramdisk escape', '✓ 시스템 종료 시 동기화', '✓ 보관 속성 파일만 복사', '✓ 제거된 데이터 삭제']]] },
+        { step: '경고창 *종료 설정* → *빠른 시작 켜기* 해제' },
+        { tip: { tag: '안 될 때', text: '체크가 회색이면 상단 *현재 사용할 수 없는 설정 변경* 클릭 · 창을 닫았다면 \'윈도우11 빠른 시작 켜기 해제\' 검색' } }] },
+
+    { title: '브라우저 설치 · 바로가기', summary: '스킬창 슬라이드 모션 제거',
+      links: [{ label: 'Iron 1.09 받기', url: 'http://download1.srware.net/old/iron/win/109/' }],
+      items: [
+        { step: '*Iron Portable 1.09 (64비트)* 설치' },
+        { tip: { tag: '참고', text: '모션 제거 불필요 시 일반판(SRWare Iron) 최신 버전(리로드 약간 빠름) · 다른 브라우저도 동일하게 가능' } },
+        { step: '실행 파일 우클릭 → 속성 → 호환성 → *관리자 권한으로 실행* 체크' },
+        { step: '바로가기 2개 생성 → 속성 → *대상* 맨 끝에 한 칸 띄고 추가' },
+        { copy: { label: '설정용', hint: '주소창 · 확장 관리', text: '--disk-cache-dir="R:\\Gbf" --disable-backgrounding-occlude --enable-native-gpu-memory-buffers --enable-zero-copy' } },
+        { copy: { label: '게임용', hint: '주소창 없음 · 생략 가능', text: '--app=https://game.granbluefantasy.jp/#mypage --disk-cache-dir="R:\\Gbf" --disable-backgrounding-occlude --enable-native-gpu-memory-buffers --enable-zero-copy' } },
+        { step: '실행 후 `R:\\Gbf` 폴더가 생기면 적용 완료' },
+        { tip: { tag: '안 될 때', text: '재부팅 후 실행 · 그래도 안 생기면 일반판(SRWare) 설치 후 1회 실행하고 재부팅' } }] },
+
+    { title: '브라우저 플래그', summary: '설정용 브라우저에서 Ctrl+F로 찾아 변경',
+      items: [
+        { copy: { label: '주소창 입력', hint: '아래 항목 누르면 복사', text: 'chrome://flags' } },
+        { flags: {
+          on: ['Override software rendering list', 'GPU rasterization', 'Experimental Web Platform features', 'Zero-copy rasterizer', 'Parallel downloading', 'Smooth Scrolling', 'Overlay Scrollbars'],
+          off: ['Experimental QUIC protocol', 'Tab Groups Save', 'Tab Hover Card Image', 'Windows Fluent scrollbars', 'Calculate window occlusion on Windows'] } }] },
+
+    { title: '전원 옵션 (최고의 성능)', summary: '숨겨진 윈도우 최고 성능 모드 활성화',
+      items: [
+        { step: '`cmd`(명령 프롬프트)에서 아래 명령어 실행' },
+        { copy: { label: '명령어', text: 'powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61' } },
+        { step: '제어판 → 전원 옵션 → *최고의 성능* 선택' }] }
   ];
 
   const EXTENSIONS = [
-    { title: 'AdGuard', items: [
-      { p: '게임 창 좌우의 사이드바와 아래에 뜨는 크기 조절 창 제거' },
-      { links: [{ label: 'AdGuard 설치', url: 'https://chromewebstore.google.com/detail/adguard-adblocker/bgnkhhnnamicmpeenaelnjfhikgbkllg' }] },
-      { p: '설치 후 설정 → *사용자 규칙*에 붙여넣기' },
-      { label: '사용자 규칙 (5줄)', copy: [
-        '@@game-a1.granbluefantasy.jp/assets/img/sp/quest/assets/banner_campaign_exclusive_quest.png$domain=game.granbluefantasy.jp',
-        'game.granbluefantasy.jp###cnt-submenu-navi-vertical',
-        '@@game-a.granbluefantasy.jp/assets/*$domain=game.granbluefantasy.jp',
-        'game.granbluefantasy.jp##div._2ZVw0TYkWYwvh2YurVv1OG._2lsvE43T8AGADGf6xw_zWs._2GSEVm9wJNRxSdrjUOaWsg:first-child > div._2BWqQOPyLjOBWS8uhzI9ht.z5cwqEHi5T8D9u8TPHH6m:first-child > div.PO3cDgd37s3whU_lHh0h3.z5cwqEHi5T8D9u8TPHH6m._2lsvE43T8AGADGf6xw_zWs._2GSEVm9wJNRxSdrjUOaWsg > div.xP9flNycmquLzGinPitPB.z5cwqEHi5T8D9u8TPHH6m._1F1JURU_e5JumwmOliYS9x:first-child > nav.VSPSbtccLr1T90zw6B9_K.z5cwqEHi5T8D9u8TPHH6m._3GDjgeyJeTkUZsdsukD0CO._2GSEVm9wJNRxSdrjUOaWsg',
-        'game.granbluefantasy.jp###treasure-footer > div.cnt-treasure-footer.plain > div.prt-treasure-footer-setting:first-child'].join('\n') },
-      { tip: '규칙이 5줄이 되면 성공. 안 되면 메모장에 붙여 공백을 지우고 다시 붙여넣기, 그래도 안 되면 우클릭으로 직접 없애기' }] },
-    { title: '크롬 테마 Just Black', items: [
-      { p: '브라우저 위쪽 탭 줄과 스크롤바를 얇게 줄여 줌' },
-      { links: [{ label: 'Just Black 설치', url: 'https://chromewebstore.google.com/detail/just-black/aghfnjkcakhmadgdomlmlhhaocbkloab' }] },
-      { tip: '글쓴이는 다크 모드 취향이라 블랙. 기본이나 다른 색이 좋으면 생략하거나 다른 색으로' }] },
-    { title: 'Shortkeys', items: [
-      { p: '결과창을 건너뛰고 바로 소환석 선택창으로 가는 식으로 노가다 시간을 줄이거나, 백스페이스가 안 먹는 브라우저에서 빠른 리로드용' },
-      { links: [{ label: 'Shortkeys 설치', url: 'https://chromewebstore.google.com/detail/shortkeys-custom-keyboard/logpjaacgmcbpdkdchjiaagddngobkck' }] },
-      { kv: [
-        ['뒤로가기', ['Behavior: Location - Go back', 'Shortcut: Backspace']],
-        ['페이지 이동 (고기캐기 등)', ['Behavior: Bookmarks - Open bookmark/bookmarklet in current tab', 'Shortcut: 아무 단축키', '마우스 버튼에 그 단축키 넣기']]] },
-      { tip: '예: 1 → 옥수 일과 북마크, Backspace → 뒤로가기' }] },
-    { title: 'gbfdrop (채광 기록)', items: [
-      { p: 'gbfdrop 회원 가입 → 확장 프로그램 설치 → 확장 설정에서 로그인 후 취향대로 설정' },
-      { links: [{ label: 'gbfdrop', url: 'https://gbfdrop.jp/' }, { label: 'gbfdrop 설치', url: 'https://chromewebstore.google.com/detail/gbfdrop/coailcpblhkijjmmejomdilfpmjkkele' }] },
-      { kv: [['글쓴이 설정', ['집계 딜레이 500ms', '알림 켬 · 알림 대상 히히만', '아이콘 애니메이션 켬', '로컬 저장 모드 끔']]] },
-      { tip: '비밀번호가 거꾸로 입력되는 버그가 있음. 로그인이 안 되면 다른 곳에 써서 붙여넣기' }] }
+    { title: 'AdGuard', summary: '좌우 사이드바 · 하단 크기 조절 창 제거',
+      links: [{ label: '설치', url: 'https://chromewebstore.google.com/detail/adguard-adblocker/bgnkhhnnamicmpeenaelnjfhikgbkllg' }],
+      items: [
+        { step: '설정 → *사용자 규칙*에 아래 5줄 붙여넣기' },
+        { copy: { label: '사용자 규칙 (5줄)', text: [
+          '@@game-a1.granbluefantasy.jp/assets/img/sp/quest/assets/banner_campaign_exclusive_quest.png$domain=game.granbluefantasy.jp',
+          'game.granbluefantasy.jp###cnt-submenu-navi-vertical',
+          '@@game-a.granbluefantasy.jp/assets/*$domain=game.granbluefantasy.jp',
+          'game.granbluefantasy.jp##div._2ZVw0TYkWYwvh2YurVv1OG._2lsvE43T8AGADGf6xw_zWs._2GSEVm9wJNRxSdrjUOaWsg:first-child > div._2BWqQOPyLjOBWS8uhzI9ht.z5cwqEHi5T8D9u8TPHH6m:first-child > div.PO3cDgd37s3whU_lHh0h3.z5cwqEHi5T8D9u8TPHH6m._2lsvE43T8AGADGf6xw_zWs._2GSEVm9wJNRxSdrjUOaWsg > div.xP9flNycmquLzGinPitPB.z5cwqEHi5T8D9u8TPHH6m._1F1JURU_e5JumwmOliYS9x:first-child > nav.VSPSbtccLr1T90zw6B9_K.z5cwqEHi5T8D9u8TPHH6m._3GDjgeyJeTkUZsdsukD0CO._2GSEVm9wJNRxSdrjUOaWsg',
+          'game.granbluefantasy.jp###treasure-footer > div.cnt-treasure-footer.plain > div.prt-treasure-footer-setting:first-child'].join('\n') } },
+        { tip: { tag: '안 될 때', text: '5줄이 안 되면 메모장에 붙여 공백 제거 후 재입력 · 직접 우클릭 차단도 가능' } }] },
+
+    { title: '크롬 테마 Just Black', summary: '상단 탭 줄 · 스크롤바를 얇게 축소 (선택)',
+      links: [{ label: '설치', url: 'https://chromewebstore.google.com/detail/just-black/aghfnjkcakhmadgdomlmlhhaocbkloab' }],
+      items: [
+        { tip: { tag: '참고', text: '다크 모드 취향용 · 기본이나 다른 색이 좋으면 생략 가능' } }] },
+
+    { title: 'Shortkeys', summary: '결과창 스킵 · 빠른 리로드용 단축키',
+      links: [{ label: '설치', url: 'https://chromewebstore.google.com/detail/shortkeys-custom-keyboard/logpjaacgmcbpdkdchjiaagddngobkck' }],
+      items: [
+        { table: [
+          ['뒤로가기', ['Shortcut: Backspace', 'Behavior: Location - Go back']],
+          ['페이지 이동', ['Shortcut: 원하는 키 (마우스 버튼 매핑)', 'Behavior: Bookmarks - Open bookmark/bookmarklet in current tab']]] },
+        { tip: { tag: '예시', text: '고기캐기 등 · `1` → 옥수 일과 북마크 · `Backspace` → 뒤로가기' } }] },
+
+    { title: 'gbfdrop (채광 기록)', summary: '히히 · 드롭 자동 기록',
+      links: [
+        { label: '사이트', url: 'https://gbfdrop.jp/' },
+        { label: '설치', url: 'https://chromewebstore.google.com/detail/gbfdrop/coailcpblhkijjmmejomdilfpmjkkele' }],
+      items: [
+        { step: '사이트 가입 → 확장 설치 → 확장 설정에서 로그인' },
+        { table: [
+          ['추천 설정', ['딜레이: 500ms', '알림: 켬 (히히만)', '아이콘 애니: 켬', '로컬 저장: 끔']]] },
+        { tip: { tag: '안 될 때', text: '비밀번호가 거꾸로 입력되는 버그가 있음 · 다른 곳에 써서 복사·붙여넣기' } }] }
   ];
 
-  const INTRO = '포맷할 때마다 하는 루틴 · 15~20분';
-  const SOURCE = '참고 : 그랑사이퍼 갤 「내가 사용하는 퐞 브라우저 세팅 V4」 (2025.02)';
+  const SOURCE = '참고 : 그랑사이퍼 갤 「내가 사용하는 퐞 브라우저 세팅 V4」';
 
-  // Copies text; the button keeps its size while it says 복사됨 for a moment.
-  function copyText(text, btn, doneText) {
+  // Copies text; the button keeps its exact size while it shows 복사됨 briefly.
+  function copyText(text, btn) {
     const done = () => {
       btn.classList.add('is-done');
-      if (doneText) btn.dataset.done = doneText;
       clearTimeout(btn._t);
       btn._t = setTimeout(() => btn.classList.remove('is-done'), 1200);
     };
@@ -100,38 +106,66 @@
 
   function render() {
     const { h } = root.GBF_UI;
-    const rich = text => text.split(/\*([^*]+)\*/).map((part, k) => k % 2 ? h('b', { text: part }) : part).filter(x => x !== '');
     const out = { target: '_blank', rel: 'noopener noreferrer' };
-    function block(b) {
-      if (b.p) return h('p', { class: 'st-p' }, rich(b.p));
-      if (b.tip) return h('p', { class: 'st-tip' }, rich(b.tip));
-      if (b.links) return h('div', { class: 'st-links' }, b.links.map(l =>
-        h('a', Object.assign({ class: 'st-link', href: l.url, title: `${l.label} 열기` }, out), h('span', { text: l.label }))));
-      if (b.copy) {
-        const btn = h('button', { type: 'button', class: 'st-copy-btn', 'aria-label': `${b.label || b.copy} 복사`, onclick: () => copyText(b.copy, btn) }, h('span', { text: '복사' }));
-        return h('div', { class: 'st-copy' },
-          b.label ? h('div', { class: 'st-copy-label', text: b.label }) : null,
-          h('div', { class: 'st-copy-box' }, h('code', { class: 'st-code', text: b.copy }), btn));
-      }
-      if (b.kv) return h('dl', { class: 'st-kv' }, b.kv.flatMap(([k, vs]) => [
-        h('dt', { text: k }),
-        h('dd', null, vs.map(v => h('span', { class: 'st-val', text: v })))]));
-      if (b.flags) return h('div', { class: 'st-flags' }, [['on', 'Enabled'], ['off', 'Disabled']].map(([key, name]) =>
-        h('div', { class: `st-flag-group is-${key}` },
-          h('div', { class: 'st-flag-head', text: name }),
-          b.flags[key].map(f => { const btn = h('button', { type: 'button', class: 'st-flag', title: '눌러서 복사', onclick: () => copyText(f, btn) }, f); return btn; }))));
-      return null;
+    // Inline *bold* and `code` highlighting
+    const rich = text => text.split(/(\*[^*]+\*|`[^`]+`)/).filter(Boolean).map(part => {
+      if (part.startsWith('*') && part.endsWith('*')) return h('b', { text: part.slice(1, -1) });
+      if (part.startsWith('`') && part.endsWith('`')) return h('code', { class: 'st-inline', text: part.slice(1, -1) });
+      return part;
+    });
+    const chip = text => {
+      if (text.startsWith('✓ ')) return h('span', { class: 'st-chip is-check' }, h('i', { text: '✓' }), text.slice(2));
+      if (text.startsWith('● ')) return h('span', { class: 'st-chip is-radio' }, h('i', { text: '●' }), text.slice(2));
+      const idx = text.indexOf(': ');
+      if (idx > 0) return h('span', { class: 'st-chip is-pair' }, h('span', { class: 'st-ck', text: text.slice(0, idx) }), h('b', { class: 'st-cv', text: text.slice(idx + 2) }));
+      return h('span', { class: 'st-chip', text });
+    };
+    function card(s, group, i) {
+      let stepNo = 0;
+      const blocks = s.items.map(b => {
+        if (b.step) {
+          stepNo++;
+          return h('div', { class: 'st-row' },
+            h('span', { class: 'st-no', text: String(stepNo) }),
+            h('p', { class: 'st-p' }, rich(b.step)));
+        }
+        if (b.tip) return h('div', { class: `st-tip${b.tip.tag === '안 될 때' ? ' is-warn' : ''}` },
+          h('span', { class: 'st-tip-tag', text: b.tip.tag }),
+          h('span', { class: 'st-tip-text' }, rich(b.tip.text)));
+        if (b.copy) {
+          const btn = h('button', { type: 'button', class: 'st-copy-btn', 'aria-label': `${b.copy.label || b.copy.text} 복사`, onclick: () => copyText(b.copy.text, btn) }, h('span', { text: '복사' }));
+          return h('div', { class: 'st-copy' },
+            b.copy.label ? h('div', { class: 'st-copy-head' },
+              h('span', { class: 'st-copy-tag', text: b.copy.label }),
+              b.copy.hint ? h('span', { class: 'st-copy-hint', text: b.copy.hint }) : null) : null,
+            h('div', { class: 'st-copy-box' }, h('code', { class: 'st-code', text: b.copy.text }), btn));
+        }
+        if (b.table) return h('dl', { class: 'st-table' }, b.table.flatMap(([k, vs]) => [
+          h('dt', { text: k }),
+          h('dd', null, vs.map(chip))]));
+        if (b.flags) return h('div', { class: 'st-flags' }, [['on', 'Enabled'], ['off', 'Disabled']].map(([key, name]) =>
+          h('div', { class: `st-flag-box is-${key}` },
+            h('div', { class: 'st-flag-head' }, h('span', { class: 'st-flag-badge', text: name }), h('span', { class: 'st-flag-cnt', text: `${b.flags[key].length}개` })),
+            h('div', { class: 'st-flag-list' }, b.flags[key].map(f => {
+              const btn = h('button', { type: 'button', class: 'st-flag', title: '눌러서 복사', onclick: () => copyText(f, btn) }, f);
+              return btn;
+            })))));
+        return null;
+      });
+      return h('section', { class: 'st-step', id: `st-step-${group}-${i}` },
+        h('h3', { class: 'st-head' }, h('span', { class: 'st-num', text: String(i + 1) }), h('span', { class: 'st-title', text: s.title })),
+        h('div', { class: 'st-summary' },
+          h('span', { class: 'st-summary-text', text: s.summary }),
+          s.links ? h('div', { class: 'st-links' }, s.links.map(l =>
+            h('a', Object.assign({ class: 'st-link', href: l.url, title: `${l.label} 열기` }, out), h('span', { text: l.label })))) : null),
+        h('div', { class: 'st-body' }, blocks));
     }
-    const step = (s, label, i) => h('section', { class: 'st-step', id: `st-step-${label}-${i}` },
-      h('h3', { class: 'st-head' }, h('span', { class: 'st-num', text: String(i + 1) }), h('span', { class: 'st-title', text: s.title })),
-      h('div', { class: 'st-body' }, s.items.map(block)));
     return h('div', { class: 'st-wrap' },
-      h('p', { class: 'st-intro', text: INTRO }),
-      STEPS.map((s, i) => step(s, 'base', i)),
+      STEPS.map((s, i) => card(s, 'base', i)),
       h('h3', { class: 'st-sub' }, h('span', { text: '쓸만한 확장 프로그램' })),
-      EXTENSIONS.map((s, i) => step(s, 'ext', i)),
+      EXTENSIONS.map((s, i) => card(s, 'ext', i)),
       h('p', { class: 'note st-source', text: SOURCE }));
   }
 
-  root.GBF_SETTING = { STEPS, EXTENSIONS, INTRO, render };
+  root.GBF_SETTING = { STEPS, EXTENSIONS, render };
 })(globalThis);
