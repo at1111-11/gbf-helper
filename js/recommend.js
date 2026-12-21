@@ -162,16 +162,20 @@
   }
 
   // Contents at the top: one Journal-style banner per section. Pressing a banner scrolls to its section.
+  // 1.47.0 (user): 브라우저 세팅 (banner "Setting", js/setting.js) sits between 유튜버 and 용어집.
   const SECTIONS = [
     { id: 'sites', title: '사이트', banner: 'img/notes/banner-sites.webp', items: SITES },
     { id: 'youtubers', title: '유튜버', banner: 'img/notes/banner-youtubers.webp', items: YOUTUBERS },
+    { id: 'setting', title: '브라우저 세팅', banner: 'img/notes/banner-setting.webp', body: () => root.GBF_SETTING.render() },
     { id: 'glossary', title: '용어집', banner: 'img/notes/banner-glossary.webp', body: glossary }
   ];
 
+  // 로 / 으로: 으로 after a final consonant other than ㄹ (용어집으로, 세팅으로, 사이트로)
+  const ro = word => { const c = word.charCodeAt(word.length - 1) - 0xac00, j = c >= 0 && c < 11172 ? c % 28 : 0; return j && j !== 8 ? '으로' : '로'; };
   function toc() {
     return h('nav', { class: 'rc-toc', 'aria-label': '저널 목차' }, SECTIONS.map(sec =>
       h('button', {
-        type: 'button', class: 'rc-banner', dataset: { target: `rc-sec-${sec.id}` }, 'aria-label': `${sec.title}로 이동`,
+        type: 'button', class: 'rc-banner', dataset: { target: `rc-sec-${sec.id}` }, 'aria-label': `${sec.title}${ro(sec.title)} 이동`,
         onclick: () => {
           const el = document.getElementById(`rc-sec-${sec.id}`);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });

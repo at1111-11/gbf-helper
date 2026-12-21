@@ -1,5 +1,6 @@
 # Working notes and local-only files (not published)
 CLAUDE.md
+GEMINI.md
 tests/artifacts/
 tools/
 *.zip
