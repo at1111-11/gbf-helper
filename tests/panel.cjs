@@ -282,7 +282,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('.gl-jump, .gl-jump-btn')).toHaveCount(0); // 1.30.0: the ㄱ~ㅎ jump buttons were removed (user's request)
     for (const term of ['퐞', '히히', '엄마', '엘멘화', '페첸', '정가', '자발', '파상', '마찐', '복지', '근근', '쯔요', '다마할배', '매너연', '서불석', '노루', '관파', '부스트', '허사', '페니팽이', '파무', '다마', '수총', '셰로티켓', '공각', '배수', '기교', '극기', '극오', '신기', '신오', '팡단검', '리밋', '약사', '휸숭이', '○○항', '트헌', '과학', '풀과학', '눈물', '버프단', 'A클단', '저공단', '천원', '이수', '찰나', '무쌍', '난무', '필살', '방진', '기련', '페스', '한정서프', '스좆', '셀렉스좆', '가챠핀', '갸오오', '고좆', '보좆', '쓰알', '단챠', '통상', '○리진', '종말', '신파', '메테라활(풍관파)', '시저검', '유엘도(화관파)', '쿠비라창', '바알도', '라파엘권', '샤를검(풍레조)', '멸진검', '무겐활', '클샤렘하프', '노루마', '옹기봇', '장어', '문어', '쁠알', '히히반지', '옥수수', '암닭', '빡통', '각인석', '아키에스석', '절권', '악멸/시바활', '발프검']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(1);
     // 1.28.0 (user's rule): official names, plain translations and plain shortenings are not in the list; the user's own wording
-    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '조시', '키갈', '개풍', '무르시', '흑칠', '히구', '단련', '위리진', '노르마', '종말무기', '림샤를검', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(0);
+    for (const term of ['검호', '고기', '고전장', '극성기', '무브', '물방울', '미믹베리', '솔플', '오의', '갈다', '베르', '풀오토', '벨사마', '우리퐞', '단련', '위리진', '노르마', '종말무기', '림샤를검', '캇체', '하제', '할○○', '할배', '셰로픽']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) })).toHaveCount(0);
     const row = term => page.locator('.gl-row').filter({ has: page.locator('.gl-term', { hasText: new RegExp(`^${term.replace(/[()]/g, "\\$&")}$`) }) });
     await expect(row('엘멘화').locator('.gl-aka')).toHaveText('갈갈');
     await expect(row('엄마').locator('.gl-desc')).toContainText('고난이도 레이드 베르수시아 혹은 베르수시아 소환석');
@@ -391,14 +391,19 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(skills('수총').nth(3)).toContainText('200회 이상');
     await expect(skills('팡단검').nth(3)).toContainText('천벌');
     for (const t of ['수총', '팡단검']) await expect(row(t).locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv230']);
-    // 1.48.0 (user): all 12 루미너스 weapons at Lv250 (10 added alongside 수총 / 팡단검) and 드랍 spelling unified
-    for (const t of ['개풍절도', '히구라시', '흑칠태도', '흐룬팅', '안드로메다', '무르시엘라고', '롬페야', '우라면금색지장', '에레슈키갈', '조시모스']) {
+    // 1.48.0~1.49.0 (user): all 12 루미너스 weapons at Lv250 with community headwords & official names in aka, 가레온 spelling, and new terms
+    for (const [t, aka] of [['개풍', '개풍절도'], ['히구', '히구라시'], ['흑칠', '흑칠태도'], ['흐룬팅', null], ['안드', '안드로메다'], ['무르시', '무르시엘라고'], ['롬페야', null], ['우라면', '우라면금색지장 · 웃긴권'], ['키갈', '에레쉬키갈'], ['조시', '조시모스 · 멋진책']]) {
       await expect(row(t).locator('.gl-desc')).toContainText('루미너스');
       await expect(row(t).locator('.gl-desc')).toContainText('옵션은 Lv250 기준');
       await expect(skills(t)).toHaveCount(4);
       await expect(row(t).locator('.gl-kind')).toHaveText('무기');
+      if (aka) await expect(row(t).locator('.gl-aka')).toHaveText(aka); else await expect(row(t).locator('.gl-aka')).toHaveCount(0);
     }
-    await expect(row('조시모스').locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv250']);
+    await expect(row('조시').locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv250']);
+    await expect(row('갈팽이(토레조)').locator('.gl-desc')).toContainText('가레온');
+    await expect(page.locator('.gl-desc', { hasText: '갈레온' })).toHaveCount(0);
+    for (const t of ['영걸', '극의', '인계', '추격', '트제', '천사석', '육룡석', '룰렛', '영웅', '쬐종', '○○베리', '투클라', '공방', '연전', '마운트', '디스펠가드', '반액', '풀체', '난격'])
+      await expect(page.locator('.gl-term', { hasText: new RegExp(`^${t}$`) })).toHaveCount(1);
     await expect(row('단구야').locator('.gl-desc')).toContainText('드랍률');
     await expect(row('똥').locator('.gl-desc')).toContainText('드랍 재료');
     for (const gone of ['호기', '리유', '디아테시아', '야하타']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${gone}$`) })).toHaveCount(0);
