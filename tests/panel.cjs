@@ -391,6 +391,16 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(skills('수총').nth(3)).toContainText('200회 이상');
     await expect(skills('팡단검').nth(3)).toContainText('천벌');
     for (const t of ['수총', '팡단검']) await expect(row(t).locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv230']);
+    // 1.48.0 (user): all 12 루미너스 weapons at Lv250 (10 added alongside 수총 / 팡단검) and 드랍 spelling unified
+    for (const t of ['개풍절도', '히구라시', '흑칠태도', '흐룬팅', '안드로메다', '무르시엘라고', '롬페야', '우라면금색지장', '에레슈키갈', '조시모스']) {
+      await expect(row(t).locator('.gl-desc')).toContainText('루미너스');
+      await expect(row(t).locator('.gl-desc')).toContainText('옵션은 Lv250 기준');
+      await expect(skills(t)).toHaveCount(4);
+      await expect(row(t).locator('.gl-kind')).toHaveText('무기');
+    }
+    await expect(row('조시모스').locator('.gl-sk-lv')).toHaveText(['Lv150', 'Lv250']);
+    await expect(row('단구야').locator('.gl-desc')).toContainText('드랍률');
+    await expect(row('똥').locator('.gl-desc')).toContainText('드랍 재료');
     for (const gone of ['호기', '리유', '디아테시아', '야하타']) await expect(page.locator('.gl-term', { hasText: new RegExp(`^${gone}$`) })).toHaveCount(0);
     const descs = await page.locator('.gl-desc').allTextContents();
     assert.deepEqual(descs.filter(d => /\.$|(불|물|흙|바람|빛|어둠) 속성|퍼시벌|드랍율|세번째|나왔을때/.test(d)), [], 'every meaning reads alike');
@@ -685,6 +695,20 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.locator('.gc-ev.ev-story .gc-ev-more').click(); // +1 on an off banner turns it on once
     await expect(page.locator('#gcTotal')).toHaveText('138'); // 31,700 → 105 + 33
     await expect(page.locator('#gcSpark')).toHaveText('천장까지 162연');
+    // 1.48.0 (user): banner-added draws fill in a different colour right after the blue typed-draws bar
+    await page.waitForTimeout(260); // let the 0.2s bar width transition settle
+    const sparkSegs = await page.locator('.gc-spark').evaluate(el => {
+      const a = el.querySelector('.gc-spark-fill'), b = el.querySelector('.gc-spark-add');
+      const ar = a.getBoundingClientRect(), br = b.getBoundingClientRect(), er = el.getBoundingClientRect();
+      return {
+        baseW: Math.round(ar.width), addW: Math.round(br.width),
+        joined: Math.abs(br.left - ar.right) <= 1 && b.classList.contains('joined'),
+        diffBg: getComputedStyle(a).backgroundImage !== getComputedStyle(b).backgroundImage,
+        totalPct: Math.round((ar.width + br.width) / er.width * 100)
+      };
+    });
+    assert.ok(sparkSegs.baseW > 0 && sparkSegs.addW > sparkSegs.baseW && sparkSegs.joined && sparkSegs.diffBg && Math.abs(sparkSegs.totalPct - 46) <= 2, 'two-colour spark bar: ' + JSON.stringify(sparkSegs));
+    await page.locator('.gc-total').screenshot({ path: path.join(out, 'gacha-gauge.png') });
     // 획득 확률 stands alone: its own draw count (300 to start), not the draws held
     await expect(page.locator('[data-rate="fes"]')).toHaveAttribute('aria-pressed', 'true');
     assert.equal(await page.locator('[data-key="draws"]').inputValue(), '300');

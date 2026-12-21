@@ -122,6 +122,7 @@
     const line1 = h('span', { class: 'gc-total-line', id: 'gcDetail' });
     const line2 = h('span', { class: 'gc-total-line', id: 'gcTickets' });
     const bar = h('span', { class: 'gc-spark-fill' });
+    const barAdd = h('span', { class: 'gc-spark-add' });
     const barText = h('span', { class: 'gc-spark-text', id: 'gcSpark' });
     syncs.push(() => {
       const r = held(), x = g();
@@ -131,15 +132,24 @@
       line1.replaceChildren(...sourceLine('img/item-crystal.webp', '보정석', whole(x.crystals), r.eventCrystals, crystalDraws));
       line2.replaceChildren(...sourceLine('img/gacha/ticket-1.webp', '티켓', r.tickets - r.eventTickets, r.eventTickets, num(r.tickets, 0)));
       const sparks = Math.floor(r.total / D.GACHA.spark), rest = r.total % D.GACHA.spark;
-      bar.style.width = `${sparks ? 100 : rest / D.GACHA.spark * 100}%`;
+      // 1.48.0 (user): draws added by pressing event banners fill in a second colour right after the typed blue bar
+      const baseDraws = Math.min(r.total, Math.floor(whole(x.crystals) / D.GACHA.crystalsPerDraw) + (r.tickets - r.eventTickets));
+      const addedDraws = Math.max(0, r.total - baseDraws);
+      const basePct = Math.min(100, baseDraws / D.GACHA.spark * 100);
+      const addPct = Math.min(100 - basePct, addedDraws / D.GACHA.spark * 100);
+      bar.style.width = `${basePct}%`;
+      barAdd.style.left = `${basePct}%`;
+      barAdd.style.width = `${addPct}%`;
+      barAdd.classList.toggle('joined', basePct > 0 && addPct > 0);
       bar.parentElement.classList.toggle('full', sparks > 0);
+      bar.parentElement.classList.toggle('base-full', baseDraws >= D.GACHA.spark);
       barText.textContent = sparks ? `천장 ${sparks}번${rest ? ` + ${num(rest, 0)}연` : ''}` : `천장까지 ${num(D.GACHA.spark - rest, 0)}연`;
     });
     // "총" right before the number, in the same size and colour as "연" (2026-12-08 requests)
     return h('div', { class: 'gc-total', 'aria-live': 'polite' },
       h('div', { class: 'gc-total-main' }, h('span', { class: 'gc-total-label', text: '총' }), big, h('span', { class: 'gc-total-unit', text: '연' })),
       h('div', { class: 'gc-total-lines' }, line1, line2),
-      h('div', { class: 'gc-spark' }, bar, barText));
+      h('div', { class: 'gc-spark' }, bar, barAdd, barText));
   }
 
   // Rate picker: equal cells (the presets and a typed rate), name above, rate below. Each preset has a small
