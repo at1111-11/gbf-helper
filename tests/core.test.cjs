@@ -288,10 +288,11 @@ test('고기 계산기 (1.50.0)', () => {
 
 test('육성 재료 data (1.50.0)', () => {
   const M = require('../js/material-data.js');
-  assert.deepEqual(M.TARGETS.map(t => t.name), ['십천중', '십현자', '십현자 영역', '신세계의 주춧돌', '종말', '파무', '레반스 무기', '드라고닉']);
+  assert.deepEqual(M.TARGETS.map(t => t.name), ['십천중', '십현자', '아카룸 무기', '종말 무기', '파괴 무기', '레반스 무기', '드라고닉']);
   const used = new Set();
   for (const t of M.TARGETS) {
     assert.equal(new Set(t.steps.map(s => s.id)).size, t.steps.length, t.name + ' step ids');
+    assert.deepEqual(t.groups.flatMap(g => g.steps.map(s => s.id)), t.steps.map(s => s.id), t.name + ' rows show every step once');
     for (const s of t.steps) {
       assert.equal(new Set(s.cost.map(c => c[0])).size, s.cost.length, `${t.name} ${s.name}: an item is listed twice`);
       for (const [key, n] of s.cost) { used.add(key); assert.ok(M.ITEMS[key], key); assert.ok(Number.isInteger(n) && n > 0, key); }
@@ -300,7 +301,7 @@ test('육성 재료 data (1.50.0)', () => {
   assert.deepEqual(Object.keys(M.ITEMS).filter(k => !used.has(k)), []);
   assert.equal(new Set(Object.values(M.ITEMS).map(i => i.name)).size, Object.keys(M.ITEMS).length, 'two items share a name');
   for (const i of [...Object.values(M.ITEMS), ...M.TARGETS]) assert.ok(fs.existsSync(path.join(__dirname, '..', i.img)), i.img);
-  // sums: 신세계의 주춧돌 whole way (checked against kamigame), and the list keeps its shape with nothing chosen
+  // sums: 아카룸 무기 (신세계의 주춧돌) whole way (checked against kamigame), and the list keeps its shape with nothing chosen
   const world = M.TARGETS.find(t => t.id === 'world'), all = new Map(M.total(world, new Set(world.steps.map(s => s.id))));
   assert.deepEqual(['nwq', 'luster', 'veritas', 'verum', 'astra', 'idean', 'jewel', 'sand'].map(k => all.get(k)), [90, 230, 640, 700, 440, 330, 50, 3]);
   const none = M.total(world, new Set());
@@ -308,27 +309,37 @@ test('육성 재료 data (1.50.0)', () => {
   assert.ok(none.every(x => x[1] === 0));
 });
 
-test('추격 겹침 data and rules (1.51.0)', () => {
-  const E = require('../js/echo-data.js');
+test('겹치는 항 data and rules (1.51.0 추격, 1.52.0 every buff)', () => {
+  const E = require('../js/buff-data.js');
   const g = globalThis; g.GBF_UI = g.GBF_UI || { h: () => null };
   require('../js/stack.js');
-  const { SIDES, clash } = g.GBF_STACK;
-  assert.ok(E.ROWS.length > 600);
-  for (const r of E.ROWS) {
-    assert.ok(SIDES.some(s => s[0] === r[0]), r.join());
-    assert.ok(['me', 'one', 'all'].includes(r[5]) && r[3], r.join());
-    assert.ok(r[7] < E.SHEETS[r[1]], r.join());
-    assert.ok(Number.isInteger(r[8]) && r[8] < E.ICONS && r[9], r.join()); // which skill it is
+  const { BUFFS, ROWS, sidesOf, relation } = g.GBF_STACK;
+  assert.ok(ROWS.length > 3500);
+  for (const e of E.ENTS) assert.ok(e[2] && e[5] < E.SHEETS[e[4]] && !/undefined/.test(e[2] + e[3]), e.join());
+  for (const r of ROWS) {
+    assert.ok(BUFFS.some(b => b.id === r.buff) && sidesOf(r.buff).some(s => s[0] === r.side), [r.buff, r.side, r.name].join());
+    assert.ok(['me', 'one', 'all'].includes(r.who) && r.skill, r.name + r.buff);
+    assert.ok(Number.isInteger(r.icon) && (r.icon < 1000 ? r.icon < E.ICONS[0] : r.icon - 1000 < E.ICONS[1]), r.name + r.skill);
   }
-  assert.ok(E.ROWS.filter(r => r[8] < 0 && r[2] !== 's').length <= 1);
-  assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'echo', 'S.webp')));
-  for (const e of Object.keys(E.SHEETS)) assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'echo', (e === '*' ? 'X' : e) + '.webp')), e);
-  const f = (side, name, el = 'F') => E.ROWS.find(r => r[0] === side && r[3] === name && r[1] === el);
-  assert.ok(clash(f('a', '유엘'), f('a', '알라난')));       // same side, both for the party
-  assert.ok(!clash(f('a', '유엘'), f('b', '퍼시발')));      // different sides
-  assert.ok(!clash(f('b', '퍼시발'), f('b', '그레아')));    // self-only on two characters
-  assert.ok(clash(f('a', '유엘'), f('a', '테레즈')));       // party buff meets a self-only one on 테레즈
-  assert.ok(!clash(f('u', '미카엘'), f('u', '하우헤트')));  // unique works with everything
+  for (const b of BUFFS) if (b.id !== 'etc') assert.ok(ROWS.some(r => r.buff === b.id), b.id);
+  // summon calls have no ability icon; everyone else shows which skill it is
+  const bare = ROWS.filter(r => r.icon < 0 && 'cj'.includes(r.kind));
+  assert.ok(bare.length <= 5, bare.map(r => r.name + r.skill).join());
+  for (const s of [...Object.keys(E.SHEETS), 'S', 'S2', 'B']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'echo', s + '.webp')), s);
+  const f = (buff, side, name, el = 'F') => { const r = ROWS.find(r => r.buff === buff && r.side === side && r.name === name && (r.el === el || r.el === '*')); assert.ok(r, buff + side + name); return r; };
+  const e = (side, name) => f('echo', side, name);
+  assert.equal(relation(e('a', '유엘'), e('a', '알라난')), 'one');     // same side, both for the party
+  assert.equal(relation(e('a', '유엘'), e('b', '퍼시발')), 'both');    // different sides
+  assert.equal(relation(e('b', '퍼시발'), e('b', '그레아')), 'both');  // self-only on two characters
+  assert.equal(relation(e('a', '유엘'), e('a', '테레즈')), 'one');     // party buff meets a self-only one on 테레즈
+  assert.equal(relation(e('u', '미카엘'), e('u', '하우헤트')), 'both'); // unique works with everything
+  const any = (buff, side, n = 0) => ROWS.filter(r => r.buff === buff && r.side === side && r.who === 'all')[n];
+  assert.equal(relation(any('hon', 'T'), any('hon', 'T', 1)), 'one');
+  assert.equal(relation(any('hon', 'T'), ROWS.find(r => r.buff === 'hon' && r.side === 'S')), 'both');
+  assert.equal(relation(any('cut', 'Ask'), any('cut', 'Asu')), 'both'); // same cut, given another way
+  assert.equal(relation(any('cut', 'Ask'), any('cut', 'Ask', 1)), 'one');
+  assert.equal(relation(any('atk', 'st'), ROWS.find(r => r.buff === 'atk' && r.side === 'st' && r.who === 'all' && r.ent !== any('atk', 'st').ent)), 'maybe');
+  assert.equal(relation(any('sup', 'x'), any('sup', 'std')), 'maybe');
 });
 
 test('monthly shop order from [편집] ▲▼ (1.40.0)', () => {

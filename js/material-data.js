@@ -13,7 +13,12 @@
       { id: 't2', name: '초월 2단계', sub: 'Lv120', cost: [['omega2', 50], ['urn', 300], ['rfrag', 50], ['phorn', 100], ['legend', 100], ['skyspirit', 1], ['rupie', 5000000]], note: '십천중 10명을 모두 영입해야 해요' },
       { id: 't3', name: '초월 3단계', sub: 'Lv130', cost: [['lapis', 1]], note: '같은 속성 육룡 토벌 퀘스트와 레이드(자발) 클리어 필요' },
       { id: 't4', name: '초월 4단계', sub: 'Lv140', cost: [['hq', 30], ['luster', 30], ['stone', 2000], ['quartz', 2000], ['jewel', 300], ['gscale', 50], ['rupie', 5000000]], note: '십천중 10명 모두 5돌 필요. 화·풍·광은 황룡, 수·토·암은 흑기린' },
-      { id: 't5', name: '초월 5단계', sub: 'Lv150', cost: [['tears', 30], ['wing', 30], ['dhorn', 30], ['lapis', 1]] }
+      { id: 't5', name: '초월 5단계', sub: 'Lv150', cost: [['tears', 30], ['wing', 30], ['dhorn', 30], ['lapis', 1]] },
+      { id: 'r1', name: '영역 1', sub: '', cost: [['genesis', 100], ['omega2', 50], ['ennead', 40], ['sstone', 50], ['champ', 50]], note: '극성의 광적(極星の光跡). 초월 1단계(Lv110)와 그 칭호가 있어야 열려요. 1은 공격력, 2~4는 캐릭터마다 다른 능력치가 올라요' },
+      { id: 'r2', name: '영역 2', sub: '', cost: [['immortal', 70], ['omega3', 25], ['urn', 150], ['halo', 15], ['gscale', 30], ['supreme', 25]] },
+      { id: 'r3', name: '영역 3', sub: '', cost: [['rubble', 30], ['jewel', 100], ['shard', 60], ['luster', 20], ['legend', 10]] },
+      { id: 'r4', name: '영역 4', sub: '', cost: [['rfrag', 20], ['stone', 500], ['quartz', 500], ['dama', 10]] },
+      { id: 'r5', name: '영역 5 · 어빌리티', sub: '', cost: [['adamant', 1]], note: '서포트 어빌리티를 얻어요. 테라 아다만트는 이벤트 「십천중 전기」 보상이에요' }
     ] },
     { id: 'evoker', name: '십현자', steps: [
       { id: 'join', name: '영입', sub: '아르카나 카드', cost: [['idean', 20], ['astra', 200], ['sephira', 30], ['evolite', 1]] },
@@ -21,15 +26,13 @@
       { id: 'five', name: '5돌', sub: '', cost: [['evolite', 1], ['gospel', 50], ['luster', 50], ['sephira', 200], ['rupie', 100000]] },
       { id: 'world', name: '4어빌', sub: 'Lv100 · 더 월드 카드', cost: [['sunlight', 1], ['widean', 100], ['nwq', 30], ['dama', 10]] },
       { id: 't1', name: '초월 1단계', sub: 'Lv110', cost: [['belief', 40], ['wheel', 8], ['agate', 1], ['nwq', 20], ['fellcore', 60], ['idean', 120], ['astra', 240], ['rupie', 100000]], note: '4어빌 습득, 각성 Lv10, 솔로모나스의 현자들에서 그 현자 파티로 탐색 2회 필요' },
-      { id: 't2', name: '초월 2단계', sub: 'Lv120', cost: [['belief', 60], ['wheel', 10], ['omega3', 30], ['odious', 40], ['revans', 60], ['secrets', 15], ['rupie', 5000000]], note: '1단계 뒤 탐색 1회 필요. 3단계부터는 아직 나오지 않았어요 (2026년 12월)' }
-    ] },
-    { id: 'domain', name: '십현자 영역', steps: [
+      { id: 't2', name: '초월 2단계', sub: 'Lv120', cost: [['belief', 60], ['wheel', 10], ['omega3', 30], ['odious', 40], ['revans', 60], ['secrets', 15], ['rupie', 5000000]], note: '1단계 뒤 탐색 1회 필요. 3단계부터는 아직 나오지 않았어요 (2026년 12월)' },
       { id: 'd1', name: '영역 1', sub: '', cost: [['genesis', 30], ['verum', 120], ['sephira', 5], ['haze', 20]] },
       { id: 'd2', name: '영역 2', sub: '무기 1돌 필요', cost: [['urn', 30], ['verum', 240], ['astra', 30], ['haze', 30], ['sephira', 10]] },
       { id: 'd3', name: '영역 3', sub: '무기 2돌 필요', cost: [['omega2', 10], ['veritas', 30], ['astra', 40], ['idean', 40], ['afrag', 10], ['sephira', 15]] },
       { id: 'd4', name: '영역 4 · 서포트', sub: '무기 3돌 필요', cost: [['rubble', 30], ['luster', 20], ['veritas', 50], ['astra', 40], ['idean', 70], ['afrag', 20], ['sephira', 20]] }
-    ], note: LIGHTDARK },
-    { id: 'world', name: '신세계의 주춧돌', steps: [
+    ], note: '영역 재료도 광·암은 두 가지로 반씩 나눠서 들어요' },
+    { id: 'world', name: '아카룸 무기', steps: [
       { id: 'get', name: '교환', sub: '', cost: [['nwq', 5], ['luster', 5], ['veritas', 20]] },
       { id: 'u1', name: '1돌', sub: '', cost: [['nwq', 5], ['luster', 15], ['veritas', 70], ['malice', 30], ['verum', 100], ['astra', 30]] },
       { id: 'u2', name: '2돌', sub: '', cost: [['nwq', 10], ['luster', 30], ['veritas', 100], ['azurite', 20], ['verum', 150], ['astra', 50], ['idean', 30]] },
@@ -37,7 +40,7 @@
       { id: 'u4', name: '4돌', sub: '', cost: [['nwq', 20], ['luster', 60], ['veritas', 150], ['jewel', 30], ['verum', 250], ['astra', 120], ['idean', 100]] },
       { id: 'u5', name: '5돌', sub: '', cost: [['nwq', 30], ['luster', 70], ['veritas', 170], ['rubble', 30], ['afrag', 30], ['astra', 140], ['idean', 130], ['sand', 3]] }
     ], note: LIGHTDARK },
-    { id: 'opus', name: '종말', steps: [
+    { id: 'opus', name: '종말 무기', steps: [
       { id: 'get', name: '교환', sub: '', cost: [['quartz', 500], ['stone', 255], ['shadow', 5]] },
       { id: 'u4', name: '4돌', sub: '', cost: [['shadow', 5], ['centrumS', 5], ['legend', 10], ['supreme', 100], ['urn', 30], ['omega2', 10], ['rupie', 10000]] },
       { id: 'u5', name: '5돌', sub: 'Lv200', cost: [['tidings', 1], ['tears', 5], ['gold', 1], ['phorn', 50], ['hkey', 50], ['uunit', 50], ['astaroth', 30], ['rupie', 50000]] },
@@ -47,7 +50,7 @@
       { id: 't4', name: '초월 4단계', sub: 'Lv240', cost: [['feather', 15], ['blessing', 1], ['lapis', 1], ['stone', 1200], ['quartz', 1200], ['halo', 120], ['rupie', 100000]] },
       { id: 't5', name: '초월 5단계', sub: 'Lv250', cost: [['feather', 15], ['sand', 1], ['gold', 1], ['umemory', 15], ['prov', 15], ['rupie', 100000]] }
     ], note: LIGHTDARK },
-    { id: 'destroyer', name: '파무', steps: [
+    { id: 'destroyer', name: '파괴 무기', steps: [
       { id: 'get', name: '교환', sub: '', cost: [['versusia', 10], ['umemory', 30], ['uunit', 30], ['sand', 2]] },
       { id: 'u4', name: '4돌', sub: '', cost: [['cyclic', 10], ['versusia', 20], ['prov', 15], ['feather', 15], ['revans', 180], ['quartz', 2000], ['stone', 2000], ['sand', 3], ['rupie', 10000]] },
       { id: 'u5', name: '5돌', sub: '', cost: [['twiring', 1], ['cyclic', 20], ['versusia', 30], ['nwq', 20], ['prov', 25], ['feather', 25], ['sand', 5], ['gold', 1], ['rupie', 50000]] }
@@ -63,6 +66,19 @@
       { id: 'prov', name: '드라고닉 오리진', sub: 'Lv200 · 스킬 Lv20 필요', cost: [['stone', 1000], ['quartz', 1000], ['dama', 15], ['legend', 10], ['rubble', 100], ['prov', 20], ['sand', 1]] }
     ] }
   ];
+  // How the steps are laid out: one row per group, [row name, [[step id, button text], …]]
+  const seq = (p, n) => Array.from({ length: n }, (_, i) => [p + (i + 1), String(i + 1)]);
+  const GROUPS = {
+    eternal: [['영입·돌파', [['join', '영입'], ['five', '5돌']]], ['초월', seq('t', 5)], ['영역', seq('r', 5)]],
+    evoker: [['영입·돌파', [['join', '영입'], ['four', '4돌'], ['five', '5돌'], ['world', '4어빌']]], ['초월', seq('t', 2)], ['영역', seq('d', 4)]],
+    world: [['교환·돌파', [['get', '교환'], ['u1', '1돌'], ['u2', '2돌'], ['u3', '3돌'], ['u4', '4돌'], ['u5', '5돌']]]],
+    opus: [['교환·돌파', [['get', '교환'], ['u4', '4돌'], ['u5', '5돌']]], ['초월', seq('t', 5)]],
+    destroyer: [['교환·돌파', [['get', '교환'], ['u4', '4돌'], ['u5', '5돌']]]],
+    revans: [['강화', [['u4', '4돌'], ['mk2', 'Mk II']]]],
+    draconic: [['교환·돌파', [['get', '교환'], ['u4', '4돌'], ['u5', '5돌'], ['prov', '오리진']]]]
+  };
+  for (const target of TARGETS) target.groups = GROUPS[target.id].map(([name, list]) => ({ name, steps: list.map(([id, label]) => ({ id, label })) }));
+
   // key: [name, icon key (its own unless given)]
   const NAMES = {
     gold: '히히이로카네', dama: '다마스커스 해정', sunlight: '금강정', sand: '시간의 유사', crystal: '보정석', rupie: '루피',
@@ -78,13 +94,15 @@
     satin: '부드러운 깃', zephyr: '풍백의 깃', flame: '거친 불꽃', jug: '맑은 물', rough: '단단한 흙', amberS: '소용돌이 호박', falcon: '매의 깃', vermilion: '홍황석', hollowsoul: '공허한 넋', lacrimosa: '라크리모사', clover: '예견의 쌍잎', bamber: '블러드 앰버', cloth: '고대천',
     uniq: '마그나 재료', uniqAll: ['6속성 마그나 재료 각각', 'uniq'], tanima: '참된 아니마', tanimaAll: ['6속성 참된 아니마 각각', 'tanima'], animaE: '성정수 아니마',
     shiorb: '황광의 보주', skyscroll: '천광의 권', radwhorl: '홀리 진', whitescale: '백룡린', skycrystal: '벽공의 결정',
-    belief: '빌리프', wheel: '속성 휠', agate: '알로트로픽 애거트', fellcore: '속성 펠코어', odious: '금기 레이드 재료', secrets: '비전서'
+    belief: '빌리프', wheel: '속성 휠', agate: '알로트로픽 애거트', fellcore: '속성 펠코어', odious: '금기 레이드 재료', secrets: '비전서',
+    ennead: '에니아드 아니마', sstone: '석편', immortal: '이모탈 프래그먼트', adamant: '테라 아다만트'
   };
   const ENGLISH = ['belief', 'wheel', 'agate', 'fellcore', 'secrets', 'bamber', 'grimoire'];
   const ITEMS = Object.fromEntries(Object.entries(NAMES).map(([key, v]) => [key, { name: Array.isArray(v) ? v[0] : v, img: `img/mat/${Array.isArray(v) ? v[1] : key}.webp` }]));
   // Tab icon of each target
-  const ICONS = { eternal: 'lapis', evoker: 'idean', domain: 'verum', world: 'nwq', opus: 'feather', destroyer: 'cyclic', revans: 'revans', draconic: 'gscale' };
-  for (const target of TARGETS) target.img = ITEMS[ICONS[target.id]].img;
+  const ICONS = { world: 'nwq', opus: 'feather', destroyer: 'cyclic', revans: 'revans', draconic: 'gscale' };
+  const FACES = { eternal: 'img/mat/face-seofon.webp', evoker: 'img/mat/face-lobelia.webp' }; // 시에테, 로베리아 (user, 1.52.0)
+  for (const target of TARGETS) target.img = FACES[target.id] || ITEMS[ICONS[target.id]].img;
 
   // What the chosen steps cost together. Every item of the target stays in the list (0 when not needed), so the
   // table keeps its shape when steps are switched on and off.

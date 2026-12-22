@@ -1433,13 +1433,26 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.getByRole('tab', { name: '재료판' }).click();
     await page.locator('.ma-target[data-target="world"]').click();
     await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('90');
-    const maWatch = '.ma-wrap, .ma-item, .ma-step, .ma-target, .ma-all';
+    const maWatch = '.ma-wrap, .ma-item, .ma-step, .ma-gname, .ma-target, .ma-all, .ma-notes li';
     const maBox = await boxes(page, maWatch);
     await page.locator('.ma-step[data-step="u5"]').click();
     await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('60');
     await expect(page.locator('.ma-item[data-item="sand"] b')).toHaveText('-');
     await expect(page.locator('.ma-all')).toHaveText('모두 켜기');
     assert.deepEqual(await boxes(page, maWatch), maBox, '육성 재료 moved when a step was switched off');
+    // 1.52.0: many steps stand in rows (영입·돌파 / 초월 / 영역); a row's name switches the whole row
+    await page.locator('.ma-target[data-target="eternal"]').click();
+    await expect(page.locator('.ma-gname b')).toHaveText(['영입·돌파', '초월', '영역']);
+    await expect(page.locator('.ma-item[data-item="adamant"] b')).toHaveText('1');
+    const etBox = await boxes(page, maWatch);
+    await page.locator('.ma-gname[data-group="영역"]').click();
+    await expect(page.locator('.ma-gname[data-group="영역"] small')).toHaveText('0/5');
+    await expect(page.locator('.ma-step[data-step^="r"][aria-pressed="true"]')).toHaveCount(0);
+    await expect(page.locator('.ma-item[data-item="adamant"] b')).toHaveText('-');
+    assert.deepEqual(await boxes(page, maWatch), etBox, '육성 재료 moved when a row was switched off');
+    await page.locator('.ma-gname[data-group="영역"]').click();
+    await expect(page.locator('.ma-item[data-item="adamant"] b')).toHaveText('1');
+    await page.locator('.ma-target[data-target="world"]').click();
     await page.reload(); await ready();
     await expect(page.locator('.ma-target[data-target="world"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('60');
@@ -1453,14 +1466,14 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     }
     await page.setViewportSize({ width: 360, height: 760 });
     assert.ok(await page.locator('.ma-wrap img').evaluateAll(async is => { for (const i of is) { i.loading = 'eager'; await i.decode(); } return is.every(i => i.naturalWidth); }), 'material icons load');
-    checks.push('재료판: 대상 8개, 단계를 끄고 켜면 합계만 바뀌고 칸은 그대로, 기억됨');
+    checks.push('재료판: 대상 7개, 줄 이름으로 한꺼번에, 단계를 끄고 켜면 합계만 바뀌고 칸은 그대로, 기억됨');
 
-    // 1.51.0 저널 겹치는 항: 추격 sides per element; picking changes colours and the fixed board only
+    // 1.51.0 저널 겹치는 항 (every buff in 1.52.0): sides per buff and element; picking changes colours and the fixed board only
     await page.getByRole('tab', { name: '저널' }).click();
     const ek = (side, name) => page.locator(`.sk-card[data-side="${side}"] .ek-tile[aria-label^="${name},"]`).first();
     await expect(page.locator('.ek-el[data-el="F"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.ek-result')).toHaveText('같은 항은 하나만, 다른 항은 같이 적용돼요');
-    const ekWatch = '.ek-list .sk-card, .ek-tile, .ek-el, .ek-note'; // the board itself is sticky, so only its height is checked
+    const ekWatch = '.ek-list .sk-card, .ek-tile, .ek-el, .ek-buff, .ek-title, .ek-note'; // the board itself is sticky, so only its height is checked
     const boardH = () => page.locator('.ek-board').evaluate(e => e.offsetHeight);
     const ekBoard = await boardH();
     const ekBox = await boxes(page, ekWatch);
@@ -1470,7 +1483,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await ek('b', '퍼시발').click();
     await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
     await ek('a', '알라난').click();
-    await expect(page.locator('.ek-result')).toHaveText('빨간 추격은 같은 항이라 하나만 적용돼요');
+    await expect(page.locator('.ek-result')).toHaveText('빨간 버프는 같은 항이라 하나만 적용돼요');
     await expect(page.locator('.ek-pick.bad')).toHaveCount(2);
     await expect(page.locator('.ek-info')).toHaveText('알라난 · 어빌 A항 · 전체');
     await expect(page.locator('.ek-info .ek-skill')).toHaveCount(1); // the ability's icon
@@ -1480,16 +1493,38 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
     assert.deepEqual(await boxes(page, ekWatch), ekBox, '겹치는 항 moved while picking');
     assert.equal(await boardH(), ekBoard, 'the picks board keeps its height');
+    // nothing covers a face: icon, badge and name stand below the picture
+    const covered = await page.locator('.ek-tile').evaluateAll(ts => ts.filter(t => { const p = t.querySelector('.ek-pic').getBoundingClientRect(); return [...t.querySelectorAll('.ek-skill, .ek-who, .ek-name, .ek-meta b')].some(e => e.getBoundingClientRect().top < p.bottom - .5); }).length);
+    assert.equal(covered, 0, 'something lies over a face');
+    // other buffs: 혼신 has two sides that work together; an unconfirmed pair says so
+    await page.locator('.ek-buff[data-buff="hon"]').click();
+    await expect(page.locator('.ek-title b')).toHaveText('혼신 (버프)');
+    await expect(page.locator('.ek-pick:not(.empty)')).toHaveCount(0);
+    await page.locator('.sk-card[data-side="T"] .ek-tile').first().click();
+    await page.locator('.sk-card[data-side="S"] .ek-tile').first().click();
+    await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
+    await page.locator('.ek-buff[data-buff="atk"]').click();
+    const stack = page.locator('.sk-card[data-side="st"] .ek-tile:has(.ek-who[data-who="all"])');
+    const firstName = await stack.first().getAttribute('aria-label');
+    await stack.first().click();
+    await stack.locator(`xpath=self::*[not(starts-with(@aria-label, "${firstName.split(',')[0]}"))]`).first().click();
+    await expect(page.locator('.ek-result')).toHaveText('노란 버프끼리는 아직 확인되지 않았어요');
+    await page.locator('.ek-buff[data-buff="etc"]').click();
+    await expect(page.locator('.sk-card')).toHaveCount(6);
+    await expect(page.locator('.ek-board')).toBeHidden();
+    const buffIds = await page.locator('.ek-buff').evaluateAll(b => b.map(x => x.dataset.buff));
+    assert.equal(buffIds.length, 23);
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
-      for (const b of await page.locator('.ek-el').all()) {
-        await b.click();
-        const bad = await page.locator('.sk-wrap *').evaluateAll(els => els.filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
-        assert.deepEqual(bad, [], `겹치는 항 text cut at ${width}px`);
-      }
+      // every buff in one pass inside the page; elements take turns so all of them are seen at each width
+      const bad = await page.evaluate(() => { const out = []; const els = [...document.querySelectorAll('.ek-el')];
+        [...document.querySelectorAll('.ek-buff')].forEach((b, i) => { b.click(); for (const e of i % 4 ? [els[i % 6], els[(i + 3) % 6]] : els) { e.click();
+          for (const x of document.querySelectorAll('.sk-wrap *')) if (x.clientWidth && x.scrollWidth > x.clientWidth + 1) out.push(b.dataset.buff + e.dataset.el + ' ' + x.className + ' ' + x.textContent.slice(0, 40)); } });
+        return out; });
+      assert.deepEqual(bad.slice(0, 12), [], `겹치는 항 text cut at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    checks.push('저널 겹치는 항(추격): 속성별 목록, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
+    checks.push('저널 겹치는 항: 버프 22종 + 항이 없는 버프, 얼굴 위에 겹치는 것 없음, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
 
     assert.deepEqual(errors, []);
     assert.deepEqual(outside, [], 'the extension must not request anything outside itself');
