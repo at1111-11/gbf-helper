@@ -11,9 +11,11 @@
   // The base steps count from 0; key = 중요 mark (monitor refresh rate, user, 1.59.0).
   const STEPS = [
     { title: '모니터 주사율 맞추기', key: true, summary: '62Hz가 가장 빠르고, 안 되면 60Hz',
+      links: [{ label: '체크 사이트', url: 'https://eriri.net/gbf-delay/' }],
       items: [
         { step: '윈도우 설정 → 시스템 → 디스플레이 → *고급 디스플레이*에서 *새로 고침 빈도* 바꾸기' },
-        { set: [['새로 고침 빈도', [['가능하면', '62Hz (31의 배수)'], ['불가능하면', '60Hz (30의 배수)']]]] }],
+        { set: [['새로 고침 빈도', [['가능하면', '62Hz (31의 배수)'], ['불가능하면', '60Hz (30의 배수)']]]] },
+        { step: '*체크 사이트*에서 *テストを開始*(테스트 시작)을 눌러 지연 확인' }],
       notes: [['목록에 62Hz가 없을 때', '그래픽카드 제어판의 사용자 지정 해상도에서 62Hz 추가. 추가가 안 되는 모니터는 60Hz']] },
 
     { title: '램디스크 (ImDisk Toolkit)', summary: '캐시를 램(R:)에 올려 로딩 단축',

@@ -340,6 +340,7 @@ const PARTS = {
     assert.deepEqual(await page.locator('.st-num').allInnerTexts(), ['0', '1', '2', '3', '4', '1', '2', '3', '4']);
     await expect(page.locator('.st-key')).toHaveText(['중요']);
     await expect(page.locator('#st-step-base-0 .st-group dd')).toHaveText(['62Hz (31의 배수)', '60Hz (30의 배수)']);
+    await expect(page.locator('#st-step-base-0 .st-link')).toHaveAttribute('href', 'https://eriri.net/gbf-delay/');
     await page.locator('#st-step-base-0').screenshot({ path: path.join(out, 'setting-hz.png') });
     assert.deepEqual(await page.locator('#st-step-base-1 .st-group-name').allInnerTexts(), ['기본 탭', '기본 탭 맨 아래 → TEMP 변수 설정…', '고급 탭', '데이터 탭']);
     assert.deepEqual(await page.locator('.st-caution').allInnerTexts(), [
@@ -349,7 +350,7 @@ const PARTS = {
     await expect(page.locator('.st-flag-box.is-on .st-flag')).toHaveCount(7);
     await expect(page.locator('.st-flag-box.is-off .st-flag')).toHaveCount(5);
     assert.equal(await page.locator('.st-wrap .st-code').last().evaluate(e => e.textContent.split('\n').length), 5, 'AdGuard has 5 filter lines');
-    assert.ok(await page.locator('.st-wrap a[href]').evaluateAll(as => as.length === 7 && as.every(a => !/granbluefantasy/i.test(a.getAttribute('href')))), 'setting links never point to the game');
+    assert.ok(await page.locator('.st-wrap a[href]').evaluateAll(as => as.length === 8 && as.every(a => !/granbluefantasy/i.test(a.getAttribute('href')))), 'setting links never point to the game');
     const stWatch = '.st-step, .st-copy-btn, .st-flag';
     const stBefore = await boxes(page, stWatch);
     await page.locator('.st-copy-btn').first().click();
