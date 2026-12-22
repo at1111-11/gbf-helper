@@ -1,0 +1,100 @@
+// 육성 재료 (저널): what each step of a long-term upgrade costs. Amounts: gbf.wiki, checked 2026-12-22.
+// Items that change with the element or weapon type are one entry ("속성 엘리먼트", "무기종 엘리먼트").
+// Names: the Japanese item names (kamigame item lists) read in Korean the way the gallery writes them (히히, 해정, 벽려, 은편, 흑기린);
+// ENGLISH marks the ones whose Japanese name was not found, so they keep the wiki's name.
+// cost: [item key, amount] pairs; note: something the numbers alone do not say.
+(function (root) {
+  const LIGHTDARK = '광·암은 두 가지로 반씩 나눠서 들어요';
+  const TARGETS = [
+    { id: 'eternal', name: '십천중', steps: [
+      { id: 'join', name: '영입', sub: '무기 제작 전 과정', cost: [['gold', 1], ['satin', 300], ['zephyr', 300], ['flame', 100], ['jug', 100], ['rough', 100], ['amberS', 100], ['falcon', 100], ['vermilion', 100], ['hollowsoul', 100], ['lacrimosa', 100], ['clover', 80], ['bamber', 80], ['cloth', 100], ['uniqAll', 20], ['uniq', 60], ['tanimaAll', 3], ['tanima', 9], ['animaE', 100], ['orbL', 950], ['orbH', 100], ['tome', 250], ['scroll', 150], ['whorl', 950], ['scale', 80], ['shiorb', 50], ['skyscroll', 50], ['radwhorl', 50], ['whitescale', 50], ['flawed', 250], ['rprism', 450], ['champ', 50], ['supreme', 30], ['skycrystal', 70], ['crystal', 2100], ['rweapon', 4], ['rusted', 4], ['rupie', 200000]] },
+      { id: 'five', name: '5돌', sub: '금의대 제작 포함', cost: [['gold', 1], ['stone', 300], ['quartzAll', 300], ['centrumS', 10], ['dama', 10], ['legend', 5], ['distinction', 30], ['rusted', 24], ['orbAll', 250], ['whorlAll', 250], ['flawed', 1500], ['rfrag', 100], ['centrum', 30], ['urn', 10], ['spirits', 2], ['grimoire', 30], ['rprism', 100], ['rupie', 100000]], note: '4돌한 은의대(銀の依代) 1자루가 먼저 필요해요. 광·암은 그리모어를 두 가지로 반씩' },
+      { id: 't1', name: '초월 1단계', sub: 'Lv110', cost: [['gold', 1], ['shard', 200], ['relic', 30], ['rubble', 50], ['halo', 80], ['dama', 20], ['rupie', 100000]], note: '각성 Lv7, 4어빌 습득 필요. ' + LIGHTDARK },
+      { id: 't2', name: '초월 2단계', sub: 'Lv120', cost: [['omega2', 50], ['urn', 300], ['rfrag', 50], ['phorn', 100], ['legend', 100], ['skyspirit', 1], ['rupie', 5000000]], note: '십천중 10명을 모두 영입해야 해요' },
+      { id: 't3', name: '초월 3단계', sub: 'Lv130', cost: [['lapis', 1]], note: '같은 속성 육룡 토벌 퀘스트와 레이드(자발) 클리어 필요' },
+      { id: 't4', name: '초월 4단계', sub: 'Lv140', cost: [['hq', 30], ['luster', 30], ['stone', 2000], ['quartz', 2000], ['jewel', 300], ['gscale', 50], ['rupie', 5000000]], note: '십천중 10명 모두 5돌 필요. 화·풍·광은 황룡, 수·토·암은 흑기린' },
+      { id: 't5', name: '초월 5단계', sub: 'Lv150', cost: [['tears', 30], ['wing', 30], ['dhorn', 30], ['lapis', 1]] }
+    ] },
+    { id: 'evoker', name: '십현자', steps: [
+      { id: 'join', name: '영입', sub: '아르카나 카드', cost: [['idean', 20], ['astra', 200], ['sephira', 30], ['evolite', 1]] },
+      { id: 'four', name: '4돌', sub: '', cost: [['verum', 20], ['astra', 6], ['idean', 2]] },
+      { id: 'five', name: '5돌', sub: '', cost: [['evolite', 1], ['gospel', 50], ['luster', 50], ['sephira', 200], ['rupie', 100000]] },
+      { id: 'world', name: '4어빌', sub: 'Lv100 · 더 월드 카드', cost: [['sunlight', 1], ['widean', 100], ['nwq', 30], ['dama', 10]] },
+      { id: 't1', name: '초월 1단계', sub: 'Lv110', cost: [['belief', 40], ['wheel', 8], ['agate', 1], ['nwq', 20], ['fellcore', 60], ['idean', 120], ['astra', 240], ['rupie', 100000]], note: '4어빌 습득, 각성 Lv10, 솔로모나스의 현자들에서 그 현자 파티로 탐색 2회 필요' },
+      { id: 't2', name: '초월 2단계', sub: 'Lv120', cost: [['belief', 60], ['wheel', 10], ['omega3', 30], ['odious', 40], ['revans', 60], ['secrets', 15], ['rupie', 5000000]], note: '1단계 뒤 탐색 1회 필요. 3단계부터는 아직 나오지 않았어요 (2026년 12월)' }
+    ] },
+    { id: 'domain', name: '십현자 영역', steps: [
+      { id: 'd1', name: '영역 1', sub: '', cost: [['genesis', 30], ['verum', 120], ['sephira', 5], ['haze', 20]] },
+      { id: 'd2', name: '영역 2', sub: '무기 1돌 필요', cost: [['urn', 30], ['verum', 240], ['astra', 30], ['haze', 30], ['sephira', 10]] },
+      { id: 'd3', name: '영역 3', sub: '무기 2돌 필요', cost: [['omega2', 10], ['veritas', 30], ['astra', 40], ['idean', 40], ['afrag', 10], ['sephira', 15]] },
+      { id: 'd4', name: '영역 4 · 서포트', sub: '무기 3돌 필요', cost: [['rubble', 30], ['luster', 20], ['veritas', 50], ['astra', 40], ['idean', 70], ['afrag', 20], ['sephira', 20]] }
+    ], note: LIGHTDARK },
+    { id: 'world', name: '신세계의 주춧돌', steps: [
+      { id: 'get', name: '교환', sub: '', cost: [['nwq', 5], ['luster', 5], ['veritas', 20]] },
+      { id: 'u1', name: '1돌', sub: '', cost: [['nwq', 5], ['luster', 15], ['veritas', 70], ['malice', 30], ['verum', 100], ['astra', 30]] },
+      { id: 'u2', name: '2돌', sub: '', cost: [['nwq', 10], ['luster', 30], ['veritas', 100], ['azurite', 20], ['verum', 150], ['astra', 50], ['idean', 30]] },
+      { id: 'u3', name: '3돌', sub: '', cost: [['nwq', 20], ['luster', 50], ['veritas', 130], ['jewel', 20], ['verum', 200], ['astra', 100], ['idean', 70]] },
+      { id: 'u4', name: '4돌', sub: '', cost: [['nwq', 20], ['luster', 60], ['veritas', 150], ['jewel', 30], ['verum', 250], ['astra', 120], ['idean', 100]] },
+      { id: 'u5', name: '5돌', sub: '', cost: [['nwq', 30], ['luster', 70], ['veritas', 170], ['rubble', 30], ['afrag', 30], ['astra', 140], ['idean', 130], ['sand', 3]] }
+    ], note: LIGHTDARK },
+    { id: 'opus', name: '종말', steps: [
+      { id: 'get', name: '교환', sub: '', cost: [['quartz', 500], ['stone', 255], ['shadow', 5]] },
+      { id: 'u4', name: '4돌', sub: '', cost: [['shadow', 5], ['centrumS', 5], ['legend', 10], ['supreme', 100], ['urn', 30], ['omega2', 10], ['rupie', 10000]] },
+      { id: 'u5', name: '5돌', sub: 'Lv200', cost: [['tidings', 1], ['tears', 5], ['gold', 1], ['phorn', 50], ['hkey', 50], ['uunit', 50], ['astaroth', 30], ['rupie', 50000]] },
+      { id: 't1', name: '초월 1단계', sub: 'Lv210', cost: [['tears', 60], ['wing', 60], ['dhorn', 60], ['dama', 20], ['legend', 80], ['rupie', 100000]] },
+      { id: 't2', name: '초월 2단계', sub: 'Lv220', cost: [['nwq', 20], ['omega2', 80], ['jewel', 240], ['stone', 1200], ['quartz', 1200], ['rupie', 100000]] },
+      { id: 't3', name: '초월 3단계', sub: 'Lv230', cost: [['feather', 10], ['revans', 60], ['luster', 20], ['rupie', 100000]] },
+      { id: 't4', name: '초월 4단계', sub: 'Lv240', cost: [['feather', 15], ['blessing', 1], ['lapis', 1], ['stone', 1200], ['quartz', 1200], ['halo', 120], ['rupie', 100000]] },
+      { id: 't5', name: '초월 5단계', sub: 'Lv250', cost: [['feather', 15], ['sand', 1], ['gold', 1], ['umemory', 15], ['prov', 15], ['rupie', 100000]] }
+    ], note: LIGHTDARK },
+    { id: 'destroyer', name: '파무', steps: [
+      { id: 'get', name: '교환', sub: '', cost: [['versusia', 10], ['umemory', 30], ['uunit', 30], ['sand', 2]] },
+      { id: 'u4', name: '4돌', sub: '', cost: [['cyclic', 10], ['versusia', 20], ['prov', 15], ['feather', 15], ['revans', 180], ['quartz', 2000], ['stone', 2000], ['sand', 3], ['rupie', 10000]] },
+      { id: 'u5', name: '5돌', sub: '', cost: [['twiring', 1], ['cyclic', 20], ['versusia', 30], ['nwq', 20], ['prov', 25], ['feather', 25], ['sand', 5], ['gold', 1], ['rupie', 50000]] }
+    ] },
+    { id: 'revans', name: '레반스 무기', steps: [
+      { id: 'u4', name: '4돌', sub: '', cost: [['stone', 200], ['luster', 10], ['quartz', 200], ['revans', 50], ['rupie', 10000]] },
+      { id: 'mk2', name: 'Mk II', sub: '', cost: [['stone', 500], ['quartz', 500], ['rubble', 50], ['revans', 200], ['revansO', 80]] }
+    ] },
+    { id: 'draconic', name: '드라고닉', steps: [
+      { id: 'get', name: '교환', sub: '', cost: [['quartz', 666], ['stone', 500], ['gscale', 30]] },
+      { id: 'u4', name: '4돌', sub: '', cost: [['gscale', 30], ['centrumS', 5], ['champ', 100], ['supreme', 50], ['centrum', 30]] },
+      { id: 'u5', name: '5돌', sub: 'Lv200', cost: [['stone', 200], ['rubble', 15], ['dama', 5], ['scale', 350], ['malice', 10], ['legend', 10]] },
+      { id: 'prov', name: '드라고닉 오리진', sub: 'Lv200 · 스킬 Lv20 필요', cost: [['stone', 1000], ['quartz', 1000], ['dama', 15], ['legend', 10], ['rubble', 100], ['prov', 20], ['sand', 1]] }
+    ] }
+  ];
+  // key: [name, icon key (its own unless given)]
+  const NAMES = {
+    gold: '히히이로카네', dama: '다마스커스 해정', sunlight: '금강정', sand: '시간의 유사', crystal: '보정석', rupie: '루피',
+    quartz: '속성 엘리먼트', quartzAll: ['6속성 엘리먼트 각각', 'quartz'], stone: '무기종 엘리먼트', nwq: '신세계 쿼츠', shadow: '다크니스 머티리얼',
+    champ: '영광의 증', supreme: '패자의 증', legend: '구경의 증', lapis: '벽려의 증', distinction: '잡의 증',
+    centrumS: '은천의 휘광', centrum: '속성 별의 휘광', urn: '속성 프시케', omega2: '마그나2 아니마', omega3: '마그나3 아니마', hq: '황룡·흑기린 아니마', astaroth: '아스타로트 아니마',
+    tidings: '복음의 은총', blessing: '천궁의 은총', twiring: '파괴와 재생의 쌍환', tears: '종말의 암정', wing: '칠흑의 극시', dhorn: '교지의 마각', phorn: '바하무트의 자전각',
+    hkey: '공허한 열쇠', uunit: '오메가 유닛', umemory: '알테마 메모리', prov: '극리의 결정', feather: '종말의 검은 깃', versusia: '베르수시아의 뿔', cyclic: '윤회의 뇌염',
+    revans: '레반스 재료', revansO: '다른 속성 레반스 재료 2종 각각', luster: '속성 브라이트', halo: '속성 광륜', jewel: '육룡의 용주', rubble: '육룡 재료', gscale: '진룡의 금비늘', scale: '속성 용비늘', malice: '마리스 프래그먼트',
+    idean: '이데아', astra: '아스트라', sephira: '세피라 스톤', evolite: '세피라 옥수', verum: '베룸 문서', veritas: '웨리타스', gospel: '가스펠', azurite: '창취의 결정', afrag: '속성 프래그먼트', genesis: '제네시스 프래그먼트', haze: '헤이즈', widean: '세계의 이데아',
+    shard: '은편', rfrag: '천성의 조각', relic: '의대 무기', skyspirit: '창천의 혼', spirits: '속성의 혼', grimoire: '속성 그리모어', rprism: '홍성정', flawed: '성정 조각', rusted: '녹슨 무기', rweapon: ['지정 R 무기', 'rusted'],
+    orbL: '하위 보주', orbAll: ['6속성 하위 보주 각각', 'orbL'], orbH: '상위 보주', whorl: '속성 진(ジーン)', whorlAll: ['6속성 진 각각', 'whorl'], tome: '속성 서(書)', scroll: '속성 권(巻)',
+    satin: '부드러운 깃', zephyr: '풍백의 깃', flame: '거친 불꽃', jug: '맑은 물', rough: '단단한 흙', amberS: '소용돌이 호박', falcon: '매의 깃', vermilion: '홍황석', hollowsoul: '공허한 넋', lacrimosa: '라크리모사', clover: '예견의 쌍잎', bamber: '블러드 앰버', cloth: '고대천',
+    uniq: '마그나 재료', uniqAll: ['6속성 마그나 재료 각각', 'uniq'], tanima: '참된 아니마', tanimaAll: ['6속성 참된 아니마 각각', 'tanima'], animaE: '성정수 아니마',
+    shiorb: '황광의 보주', skyscroll: '천광의 권', radwhorl: '홀리 진', whitescale: '백룡린', skycrystal: '벽공의 결정',
+    belief: '빌리프', wheel: '속성 휠', agate: '알로트로픽 애거트', fellcore: '속성 펠코어', odious: '금기 레이드 재료', secrets: '비전서'
+  };
+  const ENGLISH = ['belief', 'wheel', 'agate', 'fellcore', 'secrets', 'bamber', 'grimoire'];
+  const ITEMS = Object.fromEntries(Object.entries(NAMES).map(([key, v]) => [key, { name: Array.isArray(v) ? v[0] : v, img: `img/mat/${Array.isArray(v) ? v[1] : key}.webp` }]));
+  // Tab icon of each target
+  const ICONS = { eternal: 'lapis', evoker: 'idean', domain: 'verum', world: 'nwq', opus: 'feather', destroyer: 'cyclic', revans: 'revans', draconic: 'gscale' };
+  for (const target of TARGETS) target.img = ITEMS[ICONS[target.id]].img;
+
+  // What the chosen steps cost together. Every item of the target stays in the list (0 when not needed), so the
+  // table keeps its shape when steps are switched on and off.
+  function total(target, chosen) {
+    const sum = new Map();
+    for (const step of target.steps) for (const [key, n] of step.cost) sum.set(key, (sum.get(key) || 0) + (chosen.has(step.id) ? n : 0));
+    const last = ['crystal', 'rupie'];
+    return [...sum].sort((a, b) => last.indexOf(a[0]) - last.indexOf(b[0]));
+  }
+
+  root.GBF_MATERIAL_DATA = { TARGETS, ITEMS, ENGLISH, total };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.GBF_MATERIAL_DATA;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

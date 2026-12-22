@@ -167,6 +167,12 @@
     { id: 'h200', name: '200헬', hell: 200, img: 'img/raids/hell-200.webp', hp: 877800000, def: '25', honor: 20250000, cost: '고기 20', costImg: 'img/gw/g-meat.webp' },
     { id: 'h250', name: '250헬', hell: 250, img: 'img/raids/hell-250.webp', hp: 2326170000, def: '25', honor: 75250000, cost: '왕고기 20', costImg: 'img/gw/g-clump.webp' }
   ];
+  // 고기 계산기 (1.50.0): what one run costs and drops. Drops are averages per solo clear — gbf.wiki Unite and Fight
+  // November 2026 calculator (2026-12-22). 왕고기 always comes from 90헬 (user: 90헬 뺑뺑이 is the fastest way).
+  const GW_MEAT = {
+    ex: { stage: 'exp', drop: 20.5 }, hell90: { stage: 'h90', meat: 5, drop: 1.3 },
+    goals: [{ stage: 'h250', clump: 20 }, { stage: 'h200', meat: 20 }, { stage: 'h150', meat: 20 }, { stage: 'h100', meat: 20 }]
+  };
   const GW_ELEMENTS = [
     { id: 'fire', label: '화', name: '불', vs: '바람', icon: 'img/icons/elem-fire.png' },
     { id: 'water', label: '수', name: '물', vs: '불', icon: 'img/icons/elem-water.png' },
@@ -217,7 +223,7 @@
   const data = {
     GACHA, GACHA_EVENTS, GACHA_RATES,
     SOURCE_DATE, KINDS, GROUPS, WEEKLY, TREHUN_LEVELS, TEARS, WEAPONS, MY_STONES, FRIEND_STONES, PARTY_IMG,
-    BOX_PRESETS, ITEM_RATE, TREASURE_KINDS_MAX, STELLAR, TREHUN_DEFAULTS, GW_STAGES, GW_ELEMENTS, GW_TESTS
+    BOX_PRESETS, ITEM_RATE, TREASURE_KINDS_MAX, STELLAR, TREHUN_DEFAULTS, GW_STAGES, GW_MEAT, GW_ELEMENTS, GW_TESTS
   };
   root.GBF_DATA = data;
   if (typeof module !== 'undefined' && module.exports) module.exports = data;

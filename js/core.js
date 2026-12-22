@@ -317,10 +317,30 @@
     return Math.ceil(Math.log(1 - target) / Math.log(1 - p));
   }
 
+  // 고전장 고기: what still has to be farmed so the honor reaches the target. The honor stage is run as few times
+  // as needed; missing 왕고기 comes from 90헬 and missing 고기 from EX+, and the honor of those runs counts too.
+  // own: { meat, clump }, need: honor still missing, stage/hell90/ex: { honor, meat, clump (cost), drop }.
+  function meatPlan(need, own, stage, hell90, ex) {
+    const plan = runs => {
+      const clump = Math.max(0, runs * (stage.clump || 0) - own.clump);
+      const runs90 = Math.ceil(round4(clump / hell90.drop));
+      const meat = Math.max(0, runs * (stage.meat || 0) + runs90 * hell90.meat - own.meat);
+      const runsEx = Math.ceil(round4(meat / ex.drop));
+      return { runs, clump, runs90, meat, runsEx, honor: runs * stage.honor + runs90 * hell90.honor + runsEx * ex.honor };
+    };
+    if (!(need > 0)) return plan(0);
+    let low = 0, high = Math.ceil(need / stage.honor);
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (plan(mid).honor >= need) high = mid; else low = mid + 1;
+    }
+    return plan(low);
+  }
+
   const core = {
     gachaDraws, gachaChance, gachaAtLeast, drawsForChance,
     TOTAL_CAP, periodKey, nextReset, weekKey, nextWeeklyReset, normalizeWeekly, applyWeeklyReset, jstParts, formatLeft, emptyMonthly, normalizeMonthly,
-    applyMonthlyReset, resolveGroups, orderGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, remaining, calcDrop, runsForChance, round4, findOption
+    applyMonthlyReset, resolveGroups, orderGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, meatPlan, remaining, calcDrop, runsForChance, round4, findOption
   };
   root.GBF_CORE = core;
   if (typeof module !== 'undefined' && module.exports) module.exports = core;

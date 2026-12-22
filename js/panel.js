@@ -19,7 +19,7 @@
     pending: new Set(),
     save() {
       app.lastSaved = stableText(app.state);
-      app.pending.add(app.lastSaved);
+      if (Store.echoes) app.pending.add(app.lastSaved);
       if (app.pending.size > 50) app.pending.delete(app.pending.values().next().value);
       Store.save(app.state);
     }
@@ -55,6 +55,7 @@
     state.gw = root.GBF_GW.normalize(state.gw);
     state.search = root.GBF_SEARCH.normalize(state.search);
     state.pattern = root.GBF_PATTERN.normalize(state.pattern);
+    state.material = root.GBF_MATERIAL.normalize(state.material);
     if (!['monthly', 'trehun', 'gw', 'search', 'pattern', 'recommend'].includes(state.tab)) state.tab = 'monthly';
     return state;
   }
@@ -102,6 +103,7 @@
 
   async function start() {
     app.state = normalize(await Store.load());
+    if (Store.failed) toast('저장된 내용을 불러오지 못했어요. 창을 다시 열어 주세요');
     checkReset(true);
     app.save();
 
@@ -115,6 +117,7 @@
     root.GBF_GW.mount(app);
     root.GBF_SEARCH.mount(app);
     root.GBF_PATTERN.mount(app);
+    root.GBF_MATERIAL.mount(app);
     root.GBF_RECOMMEND.mount(app);
     if (app.state.tab === 'trehun') root.GBF_TREHUN.fit();
     updateHeaderHeight();
@@ -124,7 +127,9 @@
     Store.onChange(next => {
       const text = stableText(next);
       if (app.pending.delete(text) || text === app.lastSaved) return;
+      const here = app.state.tab;
       app.state = normalize(next);
+      if (!Store.echoes) app.state.tab = here; // website: each browser tab stays on the tab it shows
       app.lastSaved = text;
       showTab(app.state.tab);
       root.GBF_MONTHLY.render();
@@ -133,6 +138,7 @@
       root.GBF_GW.render();
       root.GBF_SEARCH.render();
       if (!(document.activeElement && document.activeElement.classList.contains('pt-memo-text'))) root.GBF_PATTERN.render();
+      root.GBF_MATERIAL.render();
     });
 
     // Countdown and month change while the panel stays open.

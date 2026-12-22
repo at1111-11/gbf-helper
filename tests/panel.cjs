@@ -122,7 +122,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await bonus.locator('.chip-item').click();
     await expect(bonus.locator('.count')).toHaveText('0/1');
     assert.equal(await page.locator('.sign').count(), 0);
-    const broken = await page.locator('img').evaluateAll(imgs => imgs.filter(i => (!i.complete || !i.naturalWidth) && !(i.loading === 'lazy' && i.closest('.gl-wrap'))).map(i => i.src)); // 용어집 icons load lazily; checked in the 저널 part
+    const broken = await page.locator('img').evaluateAll(imgs => imgs.filter(i => (!i.complete || !i.naturalWidth) && !(i.loading === 'lazy' && i.closest('.gl-wrap, .ma-wrap'))).map(i => i.src)); // 용어집 icons load lazily; checked in the 저널 part
     assert.deepEqual(broken, []);
     assert.equal(await page.locator('.tile-monthly .tile-icons img').evaluateAll(els => els.filter(e => getComputedStyle(e).display !== 'none').length), 3, '월간교환 tab shows 골드문 · 반홍 · 시드');
     assert.equal(await page.locator('.tile-pattern .tile-icons img').getAttribute('src'), 'img/raids/versusia.webp');
@@ -136,7 +136,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-card')).toHaveCount(5);
     await expect(page.locator('#tab-recommend .rc-hero img[src="img/vane.webp"]')).toHaveCount(0);
     assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ 공식 채널', '★ GBF.WIKI', '★ 루리아노트', 'GBFAL', '친구 찾기']); // 공식 first, 친구 찾기 last (2026-12-09)
-    await expect(page.locator('#tab-recommend > .ribbon')).toHaveText(['사이트', '유튜버', '브라우저 세팅', '용어집']); // section lines like the other tabs
+    await expect(page.locator('#tab-recommend > .ribbon')).toHaveText(['사이트', '유튜버', '브라우저 세팅', '육성 재료', '겹치는 항', '용어집']); // section lines like the other tabs
     // The round picture is the link (2026-11-27 request); the name is plain text.
     assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://granbluefantasy.com/ja/news/', 'https://x.com/granbluefantasy', 'https://gbf.wiki/', 'https://lyria-note-korean.com/', 'https://mizagbf.github.io/GBFAL/index.html', 'https://gbf-to-me-my-friend.vercel.app/']);
     assert.deepEqual(await page.locator('#rc-sites-0 a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('aria-label'))), ['공식 사이트 뉴스 열기', '공식 X 열기']); // two pictures share the 공식 card
@@ -190,8 +190,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#tab-recommend .rc-ribbon a')).toHaveCount(0);
     await expect(page.locator('#tab-recommend .rc-url')).toHaveCount(0); // no address line
     // Contents on top (above the 사이트 line): Journal-style section banners; each scrolls to its section.
-    assert.deepEqual(await page.locator('#tab-recommend > *').evaluateAll(els => els.map(e => e.classList[0])), ['rc-toc', 'ribbon', 'rc-list', 'ribbon', 'rc-list', 'ribbon', 'st-wrap', 'ribbon', 'gl-wrap']);
-    assert.deepEqual(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.map(x => x.alt)), ['사이트', '유튜버', '브라우저 세팅', '용어집']);
+    assert.deepEqual(await page.locator('#tab-recommend > *').evaluateAll(els => els.map(e => e.classList[0])), ['rc-toc', 'ribbon', 'rc-list', 'ribbon', 'rc-list', 'ribbon', 'st-wrap', 'ribbon', 'ma-wrap', 'ribbon', 'sk-wrap', 'ribbon', 'gl-wrap']);
+    assert.deepEqual(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.map(x => x.alt)), ['사이트', '유튜버', '브라우저 세팅', '육성 재료', '겹치는 항', '용어집']);
     assert.ok(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.every(x => x.complete && x.naturalWidth === 720)), 'banner pictures load');
     await page.screenshot({ path: path.join(out, 'journal-toc.png') });
     await page.setViewportSize({ width: 360, height: 400 });
@@ -255,7 +255,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // fonts.check() cannot see a letter missing from the cut-down file; measure each letter against plain fallbacks
     // (1.24.0: 기공사 노아's "기공초에추천" fell back to another font until the file was fetched again)
     const missing = await page.evaluate(() => {
-      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body, #tab-recommend .rc-link, #tab-recommend .st-title, #tab-recommend .st-link, #tab-recommend .st-sub, #tab-recommend .gl-term, #tab-recommend .gl-cho')].map(e => e.textContent).join('').replace(/\s/g, ''))];
+      const t = [...new Set([...document.querySelectorAll('#tab-recommend .rc-ribbon, #tab-recommend .rc-body, #tab-recommend .rc-link, #tab-recommend .st-title, #tab-recommend .st-link, #tab-recommend .st-sub, #tab-recommend .gl-term, #tab-recommend .gl-cho, #tab-recommend .ma-step b, #tab-recommend .sk-head b')].map(e => e.textContent).join('').replace(/\s/g, ''))];
       const c = document.createElement('canvas').getContext('2d');
       return t.filter(ch => ['400', '700'].some(w => ['monospace', 'serif'].every(fb => {
         c.font = `${w} 40px "Gowun Batang Note", ${fb}`; const x = c.measureText(ch).width; c.font = `${w} 40px ${fb}`; return x === c.measureText(ch).width;
@@ -668,9 +668,9 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual(await page.locator('.gc-ev-amt').allInnerTexts(), ['300', '500', '600', '750', '1,250', '2,300', '3,900', '5,100', '16,600', '3,000']);
     assert.ok(await page.locator('.gc-ev-amt img').evaluateAll(i => i.every(x => x.getAttribute('src') === 'img/item-crystal.webp')), 'every amount has the 보정석 icon');
     assert.deepEqual(await page.locator('.gc-ev-more').allInnerTexts(), Array(10).fill('+1'));
-    await settle(page, '.gc-ev-art, .gc-hold img');
+    await settle(page, '.gc-ev-art, #calc-gacha .gc-hold img');
     assert.ok(await page.locator('.gc-ev-art').evaluateAll(imgs => imgs.length === 10 && imgs.every(i => i.complete && i.naturalWidth === 300 && i.naturalHeight === 110)), 'ten event banners load');
-    assert.ok(await page.locator('.gc-hold img').evaluateAll(imgs => imgs.length === 3 && imgs.every(i => i.complete && i.naturalWidth > 0)), '보정석 / 단챠 / 10연 icons load');
+    assert.ok(await page.locator('#calc-gacha .gc-hold img').evaluateAll(imgs => imgs.length === 3 && imgs.every(i => i.complete && i.naturalWidth > 0)), '보정석 / 단챠 / 10연 icons load');
     const evTops = await page.locator('.gc-ev').evaluateAll(e => e.map(x => Math.round(x.getBoundingClientRect().top)));
     assert.ok(evTops.slice(0, 4).every(t => t === evTops[0]) && evTops[4] > evTops[0], 'four banners a row: ' + evTops);
     await expect(page.locator('#gcTotal')).toHaveText('0');
@@ -678,7 +678,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#gcDetail')).toHaveText('보정석 : 0(0연)');
     await expect(page.locator('#gcTickets')).toHaveText('티켓 : 0(0연)');
     assert.ok(!/null|undefined|NaN/.test(await page.locator('#calc-gacha').innerText()), 'no null / NaN text');
-    const gcBefore = await boxes(page, '.gc-card, .gc-hold, .gc-ev, .gc-total, .gc-rate, .gc-odd, .gc-odds-foot');
+    const gcBefore = await boxes(page, '.gc-card, #calc-gacha .gc-hold, .gc-ev, .gc-total, .gc-rate, .gc-odd, .gc-odds-foot');
     await page.fill('[data-key="crystals"]', '10000');
     await page.fill('[data-key="singles"]', '3');
     await page.fill('[data-key="tens"]', '2');
@@ -790,7 +790,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual(await odds(), ['50.5%', '15.5%', '3.4%', '0.6%', '0.1%']);
     const tabAll = await page.locator('#calc-gacha').innerText();
     assert.ok(!/확정 교환|천장으로/.test(tabAll), 'no "300연이면 천장으로" line');
-    assert.deepEqual(await boxes(page, '.gc-card, .gc-hold, .gc-ev, .gc-total, .gc-rate, .gc-odd, .gc-odds-foot'), gcBefore, 'gacha calculator layout moved');
+    assert.deepEqual(await boxes(page, '.gc-card, #calc-gacha .gc-hold, .gc-ev, .gc-total, .gc-rate, .gc-odd, .gc-odds-foot'), gcBefore, 'gacha calculator layout moved');
     await page.reload(); await ready();
     await expect(page.locator('#gcTotal')).toHaveText('138');
     assert.equal(await page.locator('[data-key="customRate"]').inputValue(), '0.7');
@@ -800,7 +800,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('[data-ev="gw"]')).toHaveAttribute('aria-pressed', 'true');
     for (const width of [300, 360, 420, 480, 520, 760]) {
       await page.setViewportSize({ width, height: 760 });
-      const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-rate-name, .gc-rate-row, .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+      const cut = await page.locator('.gc-total-line, .gc-odds-foot, .gc-odd, .gc-rate, .gc-rate-name, .gc-rate-row, #calc-gacha .gc-hold-name').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
       assert.deepEqual(cut, [], `gacha lines fit at ${width}px`);
       const tags = await page.locator('.gc-ev').evaluateAll(evs => evs.filter(e => { const b = e.querySelector('.gc-ev-add').getBoundingClientRect(), t = e.querySelector('.gc-ev-tag').getBoundingClientRect(); return t.left < b.left || Math.abs(b.right - 1 - t.right) > 2 || Math.abs(b.bottom - 1 - t.bottom) > 2 || t.height > b.height / 2; }).map(e => e.textContent));
       assert.deepEqual(tags, [], `banner name and amount sit in the lower right corner, on one line, at ${width}px`);
@@ -1398,6 +1398,62 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     }
     await page.setViewportSize({ width: 360, height: 760 });
     checks.push('고전장, 검색기, 패턴표 and the six tabs fit at 300/360/480px (no tab name, raid name, honor or phase name cut)');
+    // 1.50.0 고기 계산기: typing changes numbers only, remembered after reopening
+    await page.getByRole('tab', { name: '고전장' }).click();
+    await expect(page.locator('#tab-gw > .ribbon')).toHaveText(['단계별 정보', '고기 계산기', '속도 비교']);
+    const mtWatch = '.mt, .mt-big, .mt-row, .mt-row > *, .mt-goal, .mt .speed-sub, .mt-note';
+    const mtBox = await boxes(page, mtWatch);
+    await page.locator('[data-meat="goal"]').fill('20');
+    await expect(page.locator('.mt-big b')).toHaveText(['1,925개', '500개']);
+    await expect(page.locator('.mt-runs')).toHaveText(['94판', '385판', '25판']);
+    await page.locator('[data-meat="meat"]').fill('500');
+    await page.locator('[data-meat="clump"]').fill('300');
+    await expect(page.locator('.mt-big b')).toHaveText(['350개', '220개']);
+    await page.locator('[data-meat="now"]').fill('20');
+    await expect(page.locator('.mt-big b')).toHaveText(['0개', '0개']);
+    await page.locator('[data-meat="now"]').fill('');
+    await page.locator('.mt-goal[data-stage="h200"]').click();
+    await expect(page.locator('.mt-row b')).toHaveText(['EX+', '90헬', '200헬']);
+    await expect(page.locator('.mt-big[data-need="clump"] b')).toHaveText('0개');
+    await page.locator('[data-meat="goal"]').fill('9999');
+    assert.deepEqual(await boxes(page, mtWatch), mtBox, '고기 계산기 moved');
+    for (const width of [300, 360, 480]) {
+      await page.setViewportSize({ width, height: 760 });
+      const cutMt = await page.locator('.mt *').evaluateAll(els => els.filter(e => !e.children.length && e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+      assert.deepEqual(cutMt, [], `고기 계산기 text cut at ${width}px`);
+    }
+    await page.setViewportSize({ width: 360, height: 760 });
+    checks.push('고기 계산기: 20억 → 고기 1,925 · 왕고기 500 (90헬 385판), 가진 고기만큼 빠짐, 200헬은 왕고기 0, 입력해도 칸이 안 움직임');
+
+    // 1.50.0 육성 재료 / 겹치는 항
+    await page.getByRole('tab', { name: '저널' }).click();
+    await page.locator('.ma-target[data-target="world"]').click();
+    await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('90');
+    const maWatch = '.ma-wrap, .ma-item, .ma-step, .ma-target, .ma-all';
+    const maBox = await boxes(page, maWatch);
+    await page.locator('.ma-step[data-step="u5"]').click();
+    await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('60');
+    await expect(page.locator('.ma-item[data-item="sand"] b')).toHaveText('-');
+    await expect(page.locator('.ma-all')).toHaveText('모두 켜기');
+    assert.deepEqual(await boxes(page, maWatch), maBox, '육성 재료 moved when a step was switched off');
+    await page.reload(); await ready();
+    await expect(page.locator('.ma-target[data-target="world"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('60');
+    for (const width of [300, 360, 480]) {
+      await page.setViewportSize({ width, height: 760 });
+      for (const t of await page.locator('.ma-target').all()) {
+        await t.click();
+        const bad = await page.locator('.ma-wrap *').evaluateAll(els => els.filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+        assert.deepEqual(bad, [], `육성 재료 text cut at ${width}px`);
+      }
+      const bad = await page.locator('.sk-wrap *').evaluateAll(els => els.filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+      assert.deepEqual(bad, [], `겹치는 항 text cut at ${width}px`);
+    }
+    await page.setViewportSize({ width: 360, height: 760 });
+    await expect(page.locator('.sk-card')).toHaveCount(9);
+    assert.ok(await page.locator('.ma-wrap img, .sk-wrap img').evaluateAll(async is => { for (const i of is) { i.loading = 'eager'; await i.decode(); } return is.every(i => i.naturalWidth); }), 'material and bracket icons load');
+    checks.push('저널 육성 재료: 대상 8개, 단계를 끄고 켜면 합계만 바뀌고 칸은 그대로, 기억됨 · 겹치는 항 카드 9장, 300/360/480px 잘림 없음');
+
     assert.deepEqual(errors, []);
     assert.deepEqual(outside, [], 'the extension must not request anything outside itself');
     checks.push('No script errors and no network requests outside the extension');

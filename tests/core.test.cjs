@@ -265,6 +265,49 @@ test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at l
   assert.equal(C.gachaAtLeast(0, 300, 1), 0);
 });
 
+test('고기 계산기 (1.50.0)', () => {
+  const full = x => Object.assign({ honor: D.GW_STAGES.find(s => s.id === x.stage).honor }, x);
+  const { ex, hell90, goals } = D.GW_MEAT;
+  const plan = (need, meat, clump, stage) => C.meatPlan(need, { meat, clump }, full(goals.find(g => g.stage === stage)), full(hell90), full(ex));
+  // 20억 from nothing: 250헬 25 runs = 왕고기 500 → 90헬 385 (1.3 each) = 고기 1,925 → EX+ 94 (20.5 each)
+  assert.deepEqual(plan(2e9, 0, 0, 'h250'), { runs: 25, clump: 500, runs90: 385, meat: 1925, runsEx: 94, honor: 25 * 75250000 + 385 * 310000 + 94 * 127600 });
+  // held meat comes off first; enough of both means nothing to farm
+  assert.deepEqual([plan(2e9, 500, 300, 'h250')].map(p => [p.meat, p.clump, p.runs]), [[350, 220, 26]]);
+  assert.deepEqual([plan(1e8, 9999, 9999, 'h250')].map(p => [p.meat, p.clump, p.runs90, p.runsEx, p.runs]), [[0, 0, 0, 0, 2]]);
+  assert.equal(plan(0, 0, 0, 'h250').honor, 0);
+  assert.equal(plan(-5, 0, 0, 'h250').runs, 0);
+  // stages that cost 고기 never ask for 왕고기
+  for (const s of ['h200', 'h150', 'h100']) assert.equal(plan(5e8, 100, 0, s).clump, 0);
+  // always reaches the target, and one run fewer would not
+  for (const need of [1, 3e7, 1.234e9, 5e9, 9.99e10]) for (const s of goals.map(g => g.stage)) {
+    const p = plan(need, 137, 41, s);
+    assert.ok(p.honor >= need, s + ' ' + need);
+    assert.ok((p.runs - 1) * full(goals.find(g => g.stage === s)).honor < need);
+  }
+});
+
+test('육성 재료 data (1.50.0)', () => {
+  const M = require('../js/material-data.js');
+  assert.deepEqual(M.TARGETS.map(t => t.name), ['십천중', '십현자', '십현자 영역', '신세계의 주춧돌', '종말', '파무', '레반스 무기', '드라고닉']);
+  const used = new Set();
+  for (const t of M.TARGETS) {
+    assert.equal(new Set(t.steps.map(s => s.id)).size, t.steps.length, t.name + ' step ids');
+    for (const s of t.steps) {
+      assert.equal(new Set(s.cost.map(c => c[0])).size, s.cost.length, `${t.name} ${s.name}: an item is listed twice`);
+      for (const [key, n] of s.cost) { used.add(key); assert.ok(M.ITEMS[key], key); assert.ok(Number.isInteger(n) && n > 0, key); }
+    }
+  }
+  assert.deepEqual(Object.keys(M.ITEMS).filter(k => !used.has(k)), []);
+  assert.equal(new Set(Object.values(M.ITEMS).map(i => i.name)).size, Object.keys(M.ITEMS).length, 'two items share a name');
+  for (const i of [...Object.values(M.ITEMS), ...M.TARGETS]) assert.ok(fs.existsSync(path.join(__dirname, '..', i.img)), i.img);
+  // sums: 신세계의 주춧돌 whole way (checked against kamigame), and the list keeps its shape with nothing chosen
+  const world = M.TARGETS.find(t => t.id === 'world'), all = new Map(M.total(world, new Set(world.steps.map(s => s.id))));
+  assert.deepEqual(['nwq', 'luster', 'veritas', 'verum', 'astra', 'idean', 'jewel', 'sand'].map(k => all.get(k)), [90, 230, 640, 700, 440, 330, 50, 3]);
+  const none = M.total(world, new Set());
+  assert.deepEqual(none.map(x => x[0]), [...all.keys()]);
+  assert.ok(none.every(x => x[1] === 0));
+});
+
 test('monthly shop order from [편집] ▲▼ (1.40.0)', () => {
   const ids = m => C.resolveGroups(D.GROUPS, C.normalizeMonthly ? C.normalizeMonthly(m) : m, D.KINDS).map(g => g.id);
   const base = ids({});

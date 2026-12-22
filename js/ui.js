@@ -81,15 +81,26 @@
     floatTip.style.top = (above ? r.top - height - 7 : below) + 'px';
   }
   function hideTip() { if (floatTip) floatTip.classList.remove('show'); }
-  function tipIcon(icon, cls) {
-    const el = h('span', { class: 'tip-icon' + (cls ? ' ' + cls : ''), tabindex: '0', 'aria-label': `${icon.name}: ${icon.lines.join(' / ')}` },
-      h('img', { src: icon.img, alt: '' }));
-    el.addEventListener('mouseenter', () => showTip(el, icon.name, icon.lines));
-    el.addEventListener('focus', () => showTip(el, icon.name, icon.lines));
-    el.addEventListener('mouseleave', hideTip);
+  // Hover, keyboard focus and touch all open the note. A tap does not always focus or hover a plain span
+  // (iOS), so click opens it too. Hover counts for a real mouse only: a tap also sends "leave" right away, which
+  // closed the note at once. On touch screens a tap elsewhere or a swipe closes it.
+  function bindTip(el, title, lines) {
+    const show = () => showTip(el, title, lines);
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); });
+    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+    el.addEventListener('focus', show);
+    el.addEventListener('click', show);
     el.addEventListener('blur', hideTip);
     return el;
   }
+  document.addEventListener('touchstart', e => { if (!e.target.closest('.tip-icon, .pt-debuff')) hideTip(); }, { passive: true });
+  document.addEventListener('touchmove', hideTip, { passive: true });
+  // Phones and tablets: no pointer that can rest on an icon.
+  const isTouch = () => matchMedia('(hover: none)').matches;
+  function tipIcon(icon, cls) {
+    return bindTip(h('span', { class: 'tip-icon' + (cls ? ' ' + cls : ''), tabindex: '0', 'aria-label': `${icon.name}: ${icon.lines.join(' / ')}` },
+      h('img', { src: icon.img, alt: '' })), icon.name, icon.lines);
+  }
 
-  root.GBF_UI = { h, toast, num, confirmButton, tipIcon, showTip, hideTip };
+  root.GBF_UI = { h, toast, num, confirmButton, tipIcon, bindTip, isTouch };
 })(globalThis);

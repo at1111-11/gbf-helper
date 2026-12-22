@@ -1,7 +1,7 @@
 // 패턴표 tab: a tall HP bar in the middle, the boss's patterns on the left at their HP,
 // and one continuous memo on the right (never split by section) with faint guides at each HP mark.
 (function (root) {
-  const { h, tipIcon, showTip, hideTip } = root.GBF_UI;
+  const { h, tipIcon, bindTip, isTouch } = root.GBF_UI;
   const P = root.GBF_PATTERN_DATA;
   let app = null;
   let saveTimer = 0;
@@ -57,10 +57,7 @@
     const d = P.DEBUFFS[name];
     if (!d) return name;
     const el = h('span', { class: 'pt-debuff', tabindex: '0', role: 'img', 'aria-label': `${name}: ${d.lines.join(' / ')}`, style: `--i:${d.i}` });
-    el.addEventListener('mouseenter', () => showTip(el, name, d.lines));
-    el.addEventListener('focus', () => showTip(el, name, d.lines));
-    el.addEventListener('mouseleave', hideTip);
-    el.addEventListener('blur', hideTip);
+    bindTip(el, name, d.lines);
     return el;
   }
   // Text with {디버프} / {@ICONS key} tokens → text and icons.
@@ -244,7 +241,7 @@
         h('div', { class: 'pt-head-body' }, h('b', { text: b.full }),
           h('div', { class: 'pt-info' }, b.info.map(([k, v]) => h('span', null, h('small', { text: k }), v)))),
         h('span', { class: 'pt-head-stamp' }, tipIcon({ img: P.ICONS.stamp.img, name: '이렇게요!', lines: [] }),
-          h('span', null, '각 아이콘에 커서를 올리면', h('br'), '상세 내용이 나와요.'))),
+          h('span', null, isTouch() ? '각 아이콘을 누르면' : '각 아이콘에 커서를 올리면', h('br'), '상세 내용이 나와요.'))),
       b.opening ? opening(b.opening) : null,
       board(b),
       h('p', { class: 'note', text: '메모는 이 브라우저에만 저장돼요.' })
