@@ -15,7 +15,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   }).listen(0, '127.0.0.1');
   await new Promise(done => server.once('listening', done));
   const url = `http://127.0.0.1:${server.address().port}/panel.html`;
-  const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
+  const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] }); // real scroll bars, see 1.59.2 below
   try {
     const open = async context => { const p = await context.newPage(); await p.goto(url); await p.waitForFunction(() => document.documentElement.dataset.ready === '1'); return p; };
     const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('gbfHelper')));
@@ -31,6 +31,16 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await expect(a.locator('.ma-target[data-target="opus"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(a.locator('#tab-gacha')).toBeVisible(); // each browser tab stays on the page it shows
     await expect(b.locator('#tab-material')).toBeVisible();
+    // 1.59.2: pages with and without a scroll bar sit at the same place
+    for (const width of [900, 400]) {
+      await b.setViewportSize({ width, height: 900 });
+      const seen = [];
+      for (const t of await b.locator('.ma-target').all()) { await t.click(); seen.push(await b.evaluate(() => { const r = document.getElementById('tab-material').getBoundingClientRect(); return { at: `${r.left} ${r.width}`, long: document.documentElement.scrollHeight > innerHeight }; })); }
+      assert.equal(new Set(seen.map(s => s.at)).size, 1, '재료판 does not move sideways: ' + JSON.stringify(seen));
+      assert.equal(new Set(seen.map(s => s.long)).size, 2, 'both long and short pages were compared');
+    }
+    await b.setViewportSize({ width: 900, height: 900 });
+    await b.locator('.ma-target[data-target="opus"]').click();
     // going back to an earlier value in the other tab counts as a change too
     await a.locator('[data-tab="gacha"]').click();
     await a.locator('[data-meat="goal"]').fill('1');

@@ -809,6 +809,12 @@ const PARTS = {
     await page.setViewportSize({ width: 360, height: 760 });
     await page.screenshot({ path: path.join(out, 'gacha.png'), fullPage: true });
     const clear = page.getByRole('button', { name: '가챠 계산 비우기' });
+    // 1.59.2 (user): the last cell of the event banners, as tall as a banner; the confirm text fits too and moves nothing
+    for (const width of [300, 360, 480, 360]) {
+      await page.setViewportSize({ width, height: 760 });
+      const at = await page.evaluate(() => { const c = document.querySelector('.gc-events').lastElementChild, p = c.previousElementSibling, a = c.getBoundingClientRect(), b = p.getBoundingClientRect(), t = c.textContent; c.textContent = '한 번 더 누르면 비워요'; const fit = c.scrollWidth <= c.clientWidth, same = c.getBoundingClientRect().height === a.height; c.textContent = t; return { last: c.matches('.gc-clear'), row: Math.abs(a.top - b.top) < 1 && Math.abs(a.height - b.height) < 1, right: a.left > b.right, end: Math.abs(a.right - c.parentElement.getBoundingClientRect().right) < 1, fit, same }; });
+      assert.ok(Object.values(at).every(Boolean), width + ' ' + JSON.stringify(at));
+    }
     await clear.click(); await page.getByRole('button', { name: '한 번 더 누르면 비워요' }).click();
     await expect(page.locator('#gcTotal')).toHaveText('0');
     await expect(page.locator('[data-rate="fes"]')).toHaveAttribute('aria-pressed', 'true');
@@ -1584,19 +1590,13 @@ const PARTS = {
     assert.deepEqual(names.filter(n => !(n.mid && n.under)), [], 'names stand right below the picture');
     const SEASON = /수영복|유카타|할로윈|크리스마스|발렌타인|리미티드|드레스업|이벤트|배포|새 버전|[화수토풍광암]속성/;
     assert.deepEqual(names.filter(n => SEASON.test(n.t)), [], 'no season or element words on a name');
-    // other buffs: 혼신 has two sides that work together; an unconfirmed pair says so
+    // other buffs: 혼신 has two sides that work together
     await page.locator('.ek-buff[data-buff="hon"]').click();
     await expect(page.locator('.ek-title b')).toHaveText('혼신 (버프)');
     await expect(page.locator('.ek-pick:not(.empty)')).toHaveCount(0);
     await page.locator('.sk-card[data-side="T"] .ek-tile').first().click();
     await page.locator('.sk-card[data-side="S"] .ek-tile').first().click();
     await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
-    await page.locator('.ek-buff[data-buff="atk"]').click();
-    const stack = page.locator('.sk-card[data-side="st"] .ek-tile:has(.ek-who[data-who="all"])');
-    const firstName = await stack.first().getAttribute('aria-label');
-    await stack.first().click();
-    await stack.locator(`xpath=self::*[not(starts-with(@aria-label, "${firstName.split(',')[0]}"))]`).first().click();
-    await expect(page.locator('.ek-result')).toHaveText('노란 버프끼리는 더해지고, 아이콘이 같으면 상한을 같이 써요');
     // 1.54.0 (user): 증뎀 — 귀걸이 shares the 통상항 with the party buffs; 증폭 — 천사 무기 and the 천사항 supports exclude each other
     await page.locator('.ek-buff[data-buff="sup"]').click();
     await expect(page.locator('.ek-buff[data-buff="sup"]')).toHaveText('증뎀');
@@ -1609,7 +1609,8 @@ const PARTS = {
     await page.locator('.sk-card[data-side="se"] .ek-tile[aria-label^="오메가 무기,"]').click();
     await expect(page.locator('.ek-result')).toHaveText('빨간 버프는 같은 항이라 하나만 적용돼요');
     const buffIds = await page.locator('.ek-buff').evaluateAll(b => b.map(x => x.dataset.buff));
-    assert.equal(buffIds.length, 16); // DA, 약체 성공, 항이 없는 버프 … left out (user, 1.53.0), 체인 too (user, 1.54.0)
+    assert.deepEqual(buffIds, ['echo', 'amp', 'sup', 'hon', 'ta']); // only buffs whose sides the wiki names (user, 1.60.0)
+    assert.ok(!/거는 방식|확인되지/.test(await page.locator('#tab-stack').innerText()));
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
       // every buff in one pass inside the page; elements take turns so all of them are seen at each width
@@ -1620,7 +1621,7 @@ const PARTS = {
       assert.deepEqual(bad.slice(0, 12), [], `항 체크 text cut at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    checks.push('항 체크: 버프 16종, 이름은 그림 아래·시즌/속성 표기 없음, 귀걸이(증뎀)·천사 무기(증폭)는 같은 항끼리 하나만, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
+    checks.push('항 체크: 위키에 항이 적힌 버프 5종, 이름은 그림 아래·시즌/속성 표기 없음, 귀걸이(증뎀)·천사 무기(증폭)는 같은 항끼리 하나만, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
   }
 };
 
@@ -1634,6 +1635,8 @@ async function run(name) {
   });
   try {
     context.setDefaultTimeout(10000);
+    // This browser hides its scroll bars but would still keep their place (1.59.2), so the widths below mean the page's own width. tests/web.cjs checks the real bars.
+    await context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'html { scrollbar-gutter: auto !important; }'; document.head.append(s); }));
     context.on('request', r => { if (!/^(chrome-extension|data|blob):/.test(r.url())) outside.push(r.url()); });
     const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
     const base = `chrome-extension://${new URL(worker.url()).host}/`;

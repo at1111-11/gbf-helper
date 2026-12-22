@@ -235,18 +235,19 @@
           holdTile('singles', '단챠', 'img/gacha/ticket-1.webp', '장'),
           holdTile('tens', '10연', 'img/gacha/ticket-10.webp', '장')),
         h('div', { class: 'gc-sub' }, h('span', { class: 'gc-sub-name', text: '앞으로 받을 이벤트' })),
-        h('div', { class: 'gc-events' }, D.GACHA_EVENTS.map(eventBanner)),
+        h('div', { class: 'gc-events' }, D.GACHA_EVENTS.map(eventBanner),
+          // right after the last banner (user, 1.59.2)
+          confirmButton('가챠 계산 비우기', '한 번 더 누르면 비워요', () => {
+            app.state.gacha = normalize(null);
+            render();
+            app.save();
+          }, 'btn danger gc-clear')),
         heldTotal()),
       card('획득 확률',
         rateCells(),
         h('label', { class: 'gc-draws' }, h('span', { class: 'gc-draws-name', text: '뽑기 횟수' }),
           h('span', { class: 'gc-hold-in' }, numberField('draws', '뽑기 횟수'), h('span', { class: 'gc-unit', text: '연' }))),
-        oddsList()),
-      h('div', { class: 'footer' }, confirmButton('가챠 계산 비우기', '한 번 더 누르면 비워요', () => {
-        app.state.gacha = normalize(null);
-        render();
-        app.save();
-      })));
+        oddsList()));
     for (const fn of syncs) fn();
   }
 

@@ -343,9 +343,11 @@ test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 withou
   const g = globalThis; g.GBF_UI = g.GBF_UI || { h: () => null };
   require('../js/stack.js');
   const { BUFFS, MORE, ROWS, sidesOf, relation } = g.GBF_STACK;
-  assert.ok(ROWS.length > 3000);
-  // 1.53.0 (user): no DA, 약체 성공, 항이 없는 버프 or 항 미확인
-  assert.deepEqual(BUFFS.map(b => b.id), ['echo', 'amp', 'sup', 'hon', 'atk', 'eatk', 'crit', 'ta', 'cap', 'cad', 'cac', 'skd', 'skc', 'cbg', 'def', 'cut']);
+  assert.ok(ROWS.length > 800);
+  // 1.60.0 (user): only buffs whose sides the wiki names; nothing split by how it is given (어빌 / 오의 / 소환 …)
+  assert.deepEqual(BUFFS.map(b => b.id), ['echo', 'amp', 'sup', 'hon', 'ta']);
+  assert.ok(ROWS.every(r => r.buff === 'echo' || !['sk', 'ca', 'su', 'pa', 'st'].includes(r.side)));
+  for (const b of BUFFS) for (const el of 'FWENLD') assert.ok(ROWS.some(r => r.buff === b.id && (r.el === el || r.el === '*')), b.id + el + ' is not an empty page');
   assert.ok(BUFFS.every(b => sidesOf(b.id).every(s => s[0] !== 'x' && !/미확인/.test(s[1] + s[3]))) && ROWS.every(r => r.side !== 'x'));
   for (const e of E.ENTS) assert.ok(e[2] && e[5] < E.SHEETS[e[4]] && !/undefined/.test(e[2] + e[3]), e.join());
   for (const r of ROWS) {
@@ -372,15 +374,11 @@ test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 withou
   assert.equal(relation(ear, ROWS.find(r => r.buff === 'sup' && r.side === 'pB')), 'both');
   const angel = f('amp', 'se', '천사 무기');
   for (const n of ['오메가 무기', '파무']) assert.equal(relation(angel, f('amp', 'se', n)), 'one', n);
-  assert.equal(relation(angel, ROWS.find(r => r.buff === 'amp' && r.side === 'sk')), 'both');
   for (const el of 'FWENLD') for (const [b, n] of [['sup', '귀걸이'], ['amp', '천사 무기'], ['amp', '오메가 무기'], ['amp', '파무']]) assert.ok(ROWS.some(r => r.buff === b && r.name === n && (r.el === el || r.el === '*')), el + n);
   for (const [id, list] of Object.entries(MORE)) { assert.ok(BUFFS.some(b => b.id === id), id); assert.ok(list.every(m => ['one', 'add', 'mul'].includes(m[0]) && m[1] && typeof m[2] === 'string'), id); } // 1.57.0: no text when the chip (더해짐·곱해짐) already says it
   const any = (buff, side, n = 0) => ROWS.filter(r => r.buff === buff && r.side === side && r.who === 'all')[n];
   assert.equal(relation(any('hon', 'T'), any('hon', 'T', 1)), 'one');
   assert.equal(relation(any('hon', 'T'), ROWS.find(r => r.buff === 'hon' && r.side === 'S')), 'both');
-  assert.equal(relation(any('cut', 'Ask'), any('cut', 'Asu')), 'both'); // same cut, given another way
-  assert.equal(relation(any('cut', 'Ask'), any('cut', 'Ask', 1)), 'one');
-  assert.equal(relation(any('atk', 'st'), ROWS.find(r => r.buff === 'atk' && r.side === 'st' && r.who === 'all' && r.ent !== any('atk', 'st').ent)), 'maybe');
 });
 
 test('monthly shop order from [편집] ▲▼ (1.40.0)', () => {
