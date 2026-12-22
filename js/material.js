@@ -7,7 +7,8 @@
 
   // off: { targetId: [step ids left out] }, so steps added later start switched on
   function normalize(raw) {
-    const out = Object.assign({ target: TARGETS[0].id, off: {} }, raw || {});
+    const out = Object.assign({ target: TARGETS[0].id, off: {}, top: false }, raw || {});
+    out.top = out.top === true; // 필요한 재료만 위로 올리기
     // 1.51.0 kept 십현자 영역 as a target of its own
     if (out.target === 'domain') out.target = 'evoker';
     if (out.off && Array.isArray(out.off.domain)) out.off = Object.assign({}, out.off, { evoker: [...(Array.isArray(out.off.evoker) ? out.off.evoker : []), ...out.off.domain] });
@@ -30,12 +31,12 @@
     const cells = new Map(items.map(([key]) => [key, h('b')]));
     const grid = h('div', { class: 'ma-items' }, items.map(([key]) => h('div', { class: 'ma-item', dataset: { item: key } },
       h('img', { src: ITEMS[key].img, alt: '', loading: 'lazy' }), h('span', null, h('small', { text: ITEMS[key].name }), cells.get(key)))));
-    const all = h('button', { type: 'button', class: 'ma-all', onclick: () => {
-      const on = target.steps.some(s => off.has(s.id));
+    const all = [['on', '모두 켜기'], ['off', '모두 끄기']].map(([what, text]) => h('button', { type: 'button', class: 'ma-all', dataset: { all: what }, text, onclick: () => {
       off.clear();
-      if (!on) target.steps.forEach(s => off.add(s.id));
+      if (what === 'off') target.steps.forEach(s => off.add(s.id));
       update(true);
-    } });
+    } }));
+    const top = h('input', { type: 'checkbox', checked: st.top, onchange: () => { st.top = top.checked; app.save(); update(false); } });
     // One row per group: its name switches the whole row, the joined buttons switch one step each.
     const byId = new Map(target.steps.map(s => [s.id, s]));
     const small = sub => (/^Lv\d+/.exec(sub) || [''])[0];
@@ -69,8 +70,11 @@
         name.setAttribute('aria-pressed', on === g.steps.length ? 'true' : on ? 'mixed' : 'false');
       }
       for (const li of notes) li.classList.toggle('off', off.has(li.dataset.note));
-      all.textContent = off.size ? '모두 켜기' : '모두 끄기';
-      for (const [key, n] of total(target, new Set(target.steps.filter(s => !off.has(s.id)).map(s => s.id)))) {
+      const sums = total(target, new Set(target.steps.filter(s => !off.has(s.id)).map(s => s.id)));
+      // 필요한 재료만 위로: needed items first, both halves in their usual order
+      const order = st.top ? [...sums.filter(x => x[1]), ...sums.filter(x => !x[1])] : sums;
+      if (order.some(([key], i) => grid.children[i].dataset.item !== key)) grid.append(...order.map(([key]) => cells.get(key).closest('.ma-item')));
+      for (const [key, n] of sums) {
         cells.get(key).textContent = n ? n.toLocaleString('ko-KR') : '-';
         cells.get(key).closest('.ma-item').classList.toggle('zero', !n);
       }
@@ -82,15 +86,16 @@
         type: 'button', class: 'ma-target', dataset: { target: t.id }, 'aria-pressed': String(t === target),
         onclick: () => { st.target = t.id; app.save(); render(); host.querySelector(`[data-target="${t.id}"]`).focus({ preventScroll: true }); }
       }, h('img', { src: t.img, alt: '' }), h('span', { text: t.name })))),
-      h('div', { class: 'ma-head' }, h('span', { text: '필요한 단계만 켜면 재료를 합쳐서 보여줘요' }), all),
+      h('div', { class: 'ma-head' }, h('span', { text: '필요한 단계만 켜면 재료를 합쳐서 보여줘요' }), h('span', { class: 'ma-alls' }, all)),
       h('div', { class: 'ma-steps' }, rows.map(r => r.el)),
+      h('label', { class: 'ma-top' }, top, h('span', { text: '필요한 재료만 위로 올리기' })),
       grid,
       notes.length ? h('ul', { class: 'ma-notes' }, notes) : null
     ].filter(Boolean));
     update(false);
   }
 
-  root.GBF_MATERIAL = { normalize, 
+  root.GBF_MATERIAL = { normalize,
     mount(appRef) {
       app = appRef;
       document.getElementById('tab-material').replaceChildren(h('h2', { class: 'ribbon' }, h('span', { text: '육성 재료' })), host);

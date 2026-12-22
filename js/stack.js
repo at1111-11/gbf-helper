@@ -1,4 +1,5 @@
-// 저널 "겹치는 항" (1.51.0 추격 only; 1.52.0 every ally buff that has sides, user: "각종 버프 등 항 구분이 있는걸 전부 보여줘야해. (디버프 제외)").
+// 겹침 확인 tab (저널 "겹치는 항" until 1.52.0). Ally buffs that have sides; 1.53.0 (user) left out the ones whose overlap says nothing
+// (DA, 약체 성공·내성, 재생, 활성, 항이 없는 버프, 항 미확인), moved the name onto the picture and dropped the 시즌/속성 words.
 // Same side = only one of them works on one character; different sides work together. Data: js/buff-data.js (tools/buff-data.cjs).
 (function (root) {
   const { h } = root.GBF_UI;
@@ -19,8 +20,7 @@
     ['atk', '공격력', '공격력 업', 4, false, '전체·자신, 양면(공격+방어), 오의, 소환, 서포트로 나뉘어요. 스킬의 항이 위키에 없으면 거는 대상으로 나눴어요'],
     ['eatk', '속성 공격', '속성 공격력 업', 5, false],
     ['crit', '크리티컬', '크리티컬 확률 업', 6, false],
-    ['da', 'DA', '더블 어택 확률 업', 7, true, '같은 항은 하나만, 다른 항은 같이 적용돼요. 연속 공격 확률 업은 DA와 TA 양쪽에 들어가요'],
-    ['ta', 'TA', '트리플 어택 확률 업', 8, true, '같은 항은 하나만, 다른 항은 같이 적용돼요. 연속 공격 확률 업은 DA와 TA 양쪽에 들어가요'],
+    ['ta', 'TA', '트리플 어택 확률 업', 8, true, '같은 항은 하나만, 다른 항은 같이 적용돼요. 연속 공격 확률 업도 여기에 들어가요'],
     ['cap', '뎀 상한', '데미지 상한 업', 9, false],
     ['cad', '오의 뎀', '오의 데미지 업', 10, false],
     ['cac', '오의 상한', '오의 데미지 상한 업', 11, false],
@@ -29,21 +29,9 @@
     ['skc', '어빌 상한', '어빌리티 데미지 상한 업', 14, false],
     ['cbg', '게이지', '오의게이지 상승량 업', 15, true, '통상 버프, 고유 버프, 서포트는 서로 같이 적용되고, 통상 버프도 어빌·오의처럼 거는 방식이 다르면 같이 적용돼요'],
     ['def', '방어력', '방어력 업', 16, false, '어빌은 방어력만 올리는 버프와 양면(공격+방어) 버프가 서로 다른 항이에요'],
-    ['cut', '뎀 컷', '데미지 컷', 17, true, '전속성 컷, 속성 컷, 리펠은 서로 같이 적용돼요. 같은 종류라도 어빌·오의·소환처럼 거는 방식이 다르면 같이 적용돼요'],
-    ['ref', '재생', '재생', 18, true, '캐릭터·무기·소환석이 거는 재생은 서로 같이 적용돼요. 재생과 활성도 같이 적용돼요'],
-    ['rev', '활성', '활성', 19, true, '캐릭터·무기·소환석이 거는 활성은 서로 같이 적용돼요. 재생과 활성도 같이 적용돼요'],
-    ['dsu', '약체 성공', '약체 성공률 업', 20, true, '항이 다르면 더해지고, 고유 버프는 통상 버프와 같이 적용돼요'],
-    ['dre', '약체 내성', '약체 내성 업', 21, false],
-    ['etc', '항이 없는 버프', '항이 없는 버프', 22, true, '아래 버프는 항을 나누지 않고 정해진 방식으로만 적용돼요']
+    ['cut', '뎀 컷', '데미지 컷', 17, true, '전속성 컷, 속성 컷, 리펠은 서로 같이 적용돼요. 같은 종류라도 어빌·오의·소환처럼 거는 방식이 다르면 같이 적용돼요']
   ].map(([id, tag, name, pic, sure, rule]) => ({ id, tag, name, pic, sure, rule: rule || '위키에 항이 따로 정리돼 있지 않은 버프예요. 보통 규칙대로 거는 방식(어빌·오의·소환·서포트)으로 나눴어요' }));
-  const ETC = [
-    ['배리어', '하나만', '남은 내구가 가장 큰 배리어 하나만 남아요'],
-    ['매턴 오의게이지 상승', '하나만', '가장 강한 것 하나만 적용돼요'],
-    ['난격', '하나만', '타수가 가장 많은 것 하나만 적용돼요'],
-    ['흡수', '하나만', '가장 강한 것 하나만. 조이(리미티드)와 샤를로테(리미티드)의 전용 흡수는 같이 적용돼요'],
-    ['회피율', '모두 적용', '각각 따로 판정해서 확률이 곱으로 합쳐져요'],
-    ['적대심', '모두 적용', '모두 더해져요']
-  ];
+  const ICON_COUNT = 23; // icons in img/echo/B.webp
 
   const LAST = '나중에 건 것이 약해도 덮어써요', HIGH = '가장 높은 것만 남아요';
   const SRC = { sk: ['어빌항', '어빌', '어빌리티로 거는 버프'], ca: ['오의항', '오의', '캐릭터 오의로 거는 버프. 주인공의 무기 오의도 여기에 들어가요'], su: ['소환석항', '소환', '소환으로 거는 버프'], pa: ['서포트항', '서포트', '서포트 어빌리티 버프'] };
@@ -51,14 +39,12 @@
     ['T', '전체항', '전체', '주로 전체에게 거는 혼신'], ['S', '단독항', '단독', '주로 자신이나 1명에게 거는 혼신'],
     ['std', '통상항', '통상', '버프, 킨(크리티컬 보충), 이어링, 서포트 A'], ['pB', '서포트 B항', '서포트 B', '서포트 어빌리티 보충'], ['pC', '서포트 C항', '서포트 C', '오의에만 붙는 보충'], ['pD', '서포트 D항', '서포트 D', '어빌리티에만 붙는 보충'], ['au', '소환석 가호항', '가호', '소환석의 가호·서브 가호'], ['fd', '필드항', '필드', '필드 효과'],
     ['sT', '어빌 전체항', '어빌 전체', '어빌리티로 전체에게 거는 버프'], ['sS', '어빌 자신항', '어빌 자신', '어빌리티로 자신이나 1명에게 거는 버프'],
-    ['ch', '캐릭터항', '캐릭터', '캐릭터의 어빌리티와 오의'],
     ...Object.entries(SRC).slice(0, 1).map(([id, v]) => [id, ...v]),
     ['dl', '양면항', '양면', '공격력과 방어력을 함께 올리는 어빌리티'],
     ...Object.entries(SRC).slice(1).map(([id, v]) => [id, ...v]),
     ['paT', '서포트 전체항', '서폿 전체', '전체에게 거는 서포트 어빌리티'], ['paS', '서포트 자신항', '서폿 자신', '자신에게 거는 서포트 어빌리티'],
-    ['st', '누적 버프', '누적', '쓸수록 쌓이는 버프. 일반 버프와는 같이 적용돼요. 다른 캐릭터의 누적 버프끼리는 확인되지 않았어요'],
-    ['u', '고유항', '고유', '그 캐릭터나 직업만의 버프. 다른 항과 모두 같이 적용돼요'],
-    ['x', '항 미확인', '미확인', '어느 항인지 아직 확인되지 않은 버프']
+    ['st', '누적 버프', '누적', '쓸수록 쌓이는 버프. 일반 버프와는 같이 적용돼요'],
+    ['u', '고유항', '고유', '그 캐릭터나 직업만의 버프. 다른 항과 모두 같이 적용돼요']
   ];
   const prefixed = (p, name, tag) => ['sk', 'ca', 'su', 'pa', 'st'].map(s => {
     const v = s === 'st' ? ['누적', '누적', ''] : SRC[s];
@@ -82,12 +68,11 @@
       ['qA', '서포트·무기 A항', '서포트 A', '서포트 어빌리티와 무기 스킬 추격', HIGH],
       ['qB', '서포트·무기 B항', '서포트 B', '주로 트리플 어택 때 붙는 추격', HIGH],
       ['qC', '서포트·무기 C항', '서포트 C', '서포트 어빌리티 추격', HIGH],
-      ['u', '고유항', '고유', '다른 모든 추격과 같이 적용돼요', ''],
-      ['x', '항 미확인', '미확인', '어느 항인지 아직 확인되지 않은 추격', '']
+      ['u', '고유항', '고유', '다른 모든 추격과 같이 적용돼요', '']
     ],
     cut: [...prefixed('A', '전속성 컷', '전속'), ...ELEMENTS.flatMap(([id, name]) => prefixed(id, `${name}속성 컷`, name)), ...prefixed('rA', '리펠', '리펠'), COMMON[COMMON.length - 1]],
     cbd: [...prefixed('D', '체인 데미지', '체인뎀'), ...prefixed('C', '체인 상한', '체인상한')],
-    cac: [...COMMON.slice(0, -2), ...prefixed('z', '특수 상한', '특수'), ...COMMON.slice(-2)]
+    cac: [...COMMON.slice(0, -1), ...prefixed('z', '특수 상한', '특수'), COMMON[COMMON.length - 1]]
   };
   const sidesOf = buff => OWN[buff] || COMMON;
   const sideOf = r => sidesOf(r.buff).find(s => s[0] === r.side);
@@ -102,7 +87,6 @@
   function relation(a, b) {
     if (a === b || a.buff !== b.buff || a.side === 'u' || b.side === 'u') return 'both';
     if (a.who === 'me' && b.who === 'me' && owner(a) !== owner(b)) return 'both'; // never on the same character
-    if (a.side === 'x' || b.side === 'x') return 'maybe';
     if (a.side !== b.side) return 'both';
     return /st$/.test(a.side) ? (a.ent === b.ent ? 'both' : 'maybe') : 'one';
   }
@@ -115,7 +99,14 @@
   const picture = r => sprite('ek-pic', r.sheet, r.pic, 10, SHEETS[r.sheet]);
   // Which skill gives it: the game's own ability icon (support skills, 오의 and weapon skills have one shared icon each).
   const skill = r => r.icon < 0 ? null : r.icon < 1000 ? sprite('ek-skill', 'S', r.icon, 20, ICONS[0]) : sprite('ek-skill', 'S2', r.icon - 1000, 20, ICONS[1]);
+  // Shown without its version (수영복, 리미티드, 화속성 …); the full name stays for screen readers, where two pictures of one character sound the same.
+  const shown = r => r.name.replace(/ \([^)]*\)$/, '');
   const full = r => r.name + (r.version ? ` (${r.version})` : '');
+  // The name sits on the lower edge of the picture; --n = letters in its longest line, so a long name gets smaller text.
+  function nameTag(name) {
+    const parts = name.split(/(?<=&)| /);
+    return h('span', { class: 'ek-name', style: `--n:${Math.max(4, ...parts.map(p => p.length))}` }, parts.flatMap((p, i) => i ? [name.includes(' ') && !parts[i - 1].endsWith('&') ? ' ' : h('wbr'), p] : [p]));
+  }
   const target = r => r.cond || WHO[r.who];
 
   function render() {
@@ -123,7 +114,7 @@
     const kinds = h('div', { class: 'ek-buffs', role: 'group', 'aria-label': '버프 종류' }, BUFFS.map(b => h('button', {
       type: 'button', class: 'ek-buff', dataset: { buff: b.id }, title: b.name,
       onclick: () => { if (buff === b.id) return; buff = b.id; picks = []; draw(); }
-    }, sprite('ek-st', 'B', b.pic, 10, BUFFS.length), h('span', { text: b.tag }))));
+    }, sprite('ek-st', 'B', b.pic, 10, ICON_COUNT), h('span', { text: b.tag }))));
     const elements = h('div', { class: 'ek-els', role: 'group', 'aria-label': '속성' }, ELEMENTS.map(([id, name, file]) => h('button', {
       type: 'button', class: 'ek-el', dataset: { el: id }, 'aria-label': `${name}속성`,
       onclick: () => { if (el === id) return; el = id; picks = []; draw(); }
@@ -162,16 +153,15 @@
           return r ? h('button', { type: 'button', class: 'ek-pick' + (bad.has(r) ? ' bad' : odd.has(r) ? ' odd' : ''), 'aria-label': `${full(r)} 빼기`, onclick: () => toggle(r) }, picture(r), h('small', { text: sideOf(r)[2] }))
             : h('span', { class: 'ek-pick empty' });
         })),
-        h('p', { class: 'ek-info' }, last ? [skill(last), h('span', { text: [full(last), sideOf(last)[1], target(last), last.amount].filter(Boolean).join(' · ') })] : '같이 쓸 버프를 눌러서 골라 보세요'),
+        h('p', { class: 'ek-info' }, last ? [skill(last), h('span', { text: [shown(last), sideOf(last)[1], target(last), last.amount].filter(Boolean).join(' · ') })] : '같이 쓸 버프를 눌러서 골라 보세요'),
         h('p', { class: `ek-result ${tone}`.trim(), text }));
     }
 
-    // The face stays clear: the ability icon, who receives it and the amount stand in their own line below it.
+    // Only the name lies on the picture; the ability icon, who receives it and the amount stand in their own line below it.
     function tile(r) {
       const named = r.kind !== 'w';
-      const t = h('button', { type: 'button', class: 'ek-tile' + (named ? '' : ' pic'), 'aria-pressed': 'false', title: [full(r), r.skill === 'call' || r.skill === 'ca' ? '' : r.skill, target(r), r.amount].filter(Boolean).join(' · '), 'aria-label': `${full(r)}, ${target(r)}`, onclick: () => toggle(r) },
-        picture(r),
-        named ? h('span', { class: 'ek-name' }, r.name, r.version ? h('small', { text: r.version }) : null) : null,
+      const t = h('button', { type: 'button', class: 'ek-tile' + (named ? '' : ' pic'), 'aria-pressed': 'false', title: [shown(r), r.skill === 'call' || r.skill === 'ca' ? '' : r.skill, target(r), r.amount].filter(Boolean).join(' · '), 'aria-label': `${full(r)}, ${target(r)}`, onclick: () => toggle(r) },
+        h('span', { class: 'ek-face' }, picture(r), named ? nameTag(shown(r)) : null),
         h('span', { class: 'ek-meta' }, skill(r), h('span', null, h('i', { class: 'ek-who', dataset: { who: r.who }, text: WHO[r.who] }), r.amount ? h('b', { text: r.amount }) : null)));
       tiles.set(r, t);
       return t;
@@ -183,20 +173,19 @@
     }
 
     function draw() {
-      const b = buffOf(buff), etc = buff === 'etc';
+      const b = buffOf(buff);
       for (const x of kinds.children) x.setAttribute('aria-pressed', String(x.dataset.buff === buff));
       for (const x of elements.children) x.setAttribute('aria-pressed', String(x.dataset.el === el));
-      wrap.classList.toggle('plain', etc);
       title.replaceChildren(h('b', { text: b.name }), h('p', { text: b.rule }));
       tiles = new Map();
-      list.replaceChildren(...(etc ? ETC.map(([name, how, what]) => card('etc', name, how === '하나만' ? 'max' : 'add', how, h('p', { class: 'sk-sum', text: what }))) : sidesOf(buff).map(([id, name, , what, stays]) => {
+      list.replaceChildren(...sidesOf(buff).map(([id, name, , what, stays]) => {
         const rows = ROWS.filter(r => r.buff === buff && r.side === id && (r.el === el || r.el === '*'));
         if (!rows.length) return null;
         const named = rows.filter(r => r.kind !== 'w').sort((p, q) => 'csj'.indexOf(p.kind) - 'csj'.indexOf(q.kind)), weapons = rows.filter(r => r.kind === 'w');
-        const [how, text] = id === 'u' ? ['add', '모두 적용'] : id === 'x' ? ['none', '미확인'] : /st$/.test(id) ? ['none', '누적'] : ['max', '하나만'];
+        const [how, text] = id === 'u' ? ['add', '모두 적용'] : /st$/.test(id) ? ['none', '누적'] : ['max', '하나만'];
         return card(id, name, how, text, what || stays ? h('p', { class: 'sk-sum' }, what, stays ? h('small', { text: stays }) : null) : null,
           [named.length ? h('div', { class: 'ek-grid' }, named.map(tile)) : null, weapons.length ? h('div', { class: 'ek-grid weapons' }, weapons.map(tile)) : null]);
-      }).filter(Boolean)));
+      }).filter(Boolean));
       mark();
     }
 
@@ -205,6 +194,7 @@
     draw();
     return wrap;
   }
-  const titles = () => [...BUFFS.flatMap(b => [b.name, ...sidesOf(b.id).map(s => s[1])]), ...ETC.map(e => e[0])]; // drawn in the serif (tools/card-font.cjs)
-  root.GBF_STACK = { BUFFS, ROWS, sidesOf, relation, titles, render };
+  const titles = () => [...BUFFS.flatMap(b => [b.name, ...sidesOf(b.id).map(s => s[1])])]; // drawn in the serif (tools/card-font.cjs)
+  root.GBF_STACK = { BUFFS, ROWS, sidesOf, relation, titles,
+    mount() { document.getElementById('tab-stack').replaceChildren(h('h2', { class: 'ribbon' }, h('span', { text: '겹침 확인' })), render()); } };
 })(globalThis);

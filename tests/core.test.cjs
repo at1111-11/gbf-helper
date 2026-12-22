@@ -309,23 +309,27 @@ test('육성 재료 data (1.50.0)', () => {
   assert.ok(none.every(x => x[1] === 0));
 });
 
-test('겹치는 항 data and rules (1.51.0 추격, 1.52.0 every buff)', () => {
+test('겹침 확인 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 without the ones that say nothing)', () => {
   const E = require('../js/buff-data.js');
   const g = globalThis; g.GBF_UI = g.GBF_UI || { h: () => null };
   require('../js/stack.js');
   const { BUFFS, ROWS, sidesOf, relation } = g.GBF_STACK;
-  assert.ok(ROWS.length > 3500);
+  assert.ok(ROWS.length > 3000);
+  // 1.53.0 (user): no DA, 약체 성공, 항이 없는 버프 or 항 미확인
+  assert.deepEqual(BUFFS.map(b => b.id), ['echo', 'amp', 'sup', 'hon', 'atk', 'eatk', 'crit', 'ta', 'cap', 'cad', 'cac', 'cbd', 'skd', 'skc', 'cbg', 'def', 'cut']);
+  assert.ok(BUFFS.every(b => sidesOf(b.id).every(s => s[0] !== 'x' && !/미확인/.test(s[1] + s[3]))) && ROWS.every(r => r.side !== 'x'));
   for (const e of E.ENTS) assert.ok(e[2] && e[5] < E.SHEETS[e[4]] && !/undefined/.test(e[2] + e[3]), e.join());
   for (const r of ROWS) {
     assert.ok(BUFFS.some(b => b.id === r.buff) && sidesOf(r.buff).some(s => s[0] === r.side), [r.buff, r.side, r.name].join());
     assert.ok(['me', 'one', 'all'].includes(r.who) && r.skill, r.name + r.buff);
     assert.ok(Number.isInteger(r.icon) && (r.icon < 1000 ? r.icon < E.ICONS[0] : r.icon - 1000 < E.ICONS[1]), r.name + r.skill);
   }
-  for (const b of BUFFS) if (b.id !== 'etc') assert.ok(ROWS.some(r => r.buff === b.id), b.id);
+  for (const b of BUFFS) assert.ok(ROWS.some(r => r.buff === b.id), b.id);
   // summon calls have no ability icon; everyone else shows which skill it is
   const bare = ROWS.filter(r => r.icon < 0 && 'cj'.includes(r.kind));
   assert.ok(bare.length <= 5, bare.map(r => r.name + r.skill).join());
   for (const s of [...Object.keys(E.SHEETS), 'S', 'S2', 'B']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'echo', s + '.webp')), s);
+  assert.ok(ROWS.every(r => !/수영복|유카타|할로윈|크리스마스|발렌타인|리미티드|드레스업/.test(r.name.replace(/ \([^)]*\)$/, ''))), 'no season words in the shown names');
   const f = (buff, side, name, el = 'F') => { const r = ROWS.find(r => r.buff === buff && r.side === side && r.name === name && (r.el === el || r.el === '*')); assert.ok(r, buff + side + name); return r; };
   const e = (side, name) => f('echo', side, name);
   assert.equal(relation(e('a', '유엘'), e('a', '알라난')), 'one');     // same side, both for the party
@@ -339,7 +343,6 @@ test('겹치는 항 data and rules (1.51.0 추격, 1.52.0 every buff)', () => {
   assert.equal(relation(any('cut', 'Ask'), any('cut', 'Asu')), 'both'); // same cut, given another way
   assert.equal(relation(any('cut', 'Ask'), any('cut', 'Ask', 1)), 'one');
   assert.equal(relation(any('atk', 'st'), ROWS.find(r => r.buff === 'atk' && r.side === 'st' && r.who === 'all' && r.ent !== any('atk', 'st').ent)), 'maybe');
-  assert.equal(relation(any('sup', 'x'), any('sup', 'std')), 'maybe');
 });
 
 test('monthly shop order from [편집] ▲▼ (1.40.0)', () => {

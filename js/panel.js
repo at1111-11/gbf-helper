@@ -4,7 +4,7 @@
   const C = root.GBF_CORE;
   const Store = root.GBF_STORE;
   const { toast } = root.GBF_UI;
-  const TABS = ['monthly', 'search', 'gacha', 'gw', 'pattern', 'material', 'recommend'];
+  const TABS = ['monthly', 'search', 'gacha', 'gw', 'pattern', 'material', 'stack', 'recommend'];
 
   // Settings as text with object keys in a fixed order: chrome.storage hands objects back with their keys
   // sorted, so plain JSON text never matched and every save redrew all tabs (typing lost the cursor).
@@ -23,6 +23,12 @@
       if (Store.echoes) app.pending.add(app.lastSaved);
       if (app.pending.size > 50) app.pending.delete(app.pending.values().next().value);
       Store.save(app.state);
+    },
+    // Opens a tab at one of its sections (고전장 buttons → 계산기)
+    open(tab, section) {
+      showTab(tab);
+      app.save();
+      document.getElementById(section).scrollIntoView({ block: 'start' });
     }
   };
 
@@ -57,7 +63,7 @@
     state.search = root.GBF_SEARCH.normalize(state.search);
     state.pattern = root.GBF_PATTERN.normalize(state.pattern);
     state.material = root.GBF_MATERIAL.normalize(state.material);
-    // 1.51.0: the 계산기 tab became 가챠 계산기; 극성기 계산기 moved to 고전장 and 육성 재료 got its own tab.
+    // The 계산기 tab was called trehun before 1.51.0; its id is gacha since (all three calculators again from 1.53.0).
     if (state.tab === 'trehun') state.tab = 'gacha';
     if (!TABS.includes(state.tab)) state.tab = 'monthly';
     return state;
@@ -91,7 +97,7 @@
     }
     for (const id of TABS) document.getElementById(`tab-${id}`).hidden = tab !== id;
     if (tab === 'pattern' && root.GBF_PATTERN) requestAnimationFrame(() => root.GBF_PATTERN.refresh());
-    if (tab === 'gw' && root.GBF_TREHUN) root.GBF_TREHUN.fit();
+    if (tab === 'gacha' && root.GBF_TREHUN) root.GBF_TREHUN.fit();
   }
 
   function updateHeaderHeight() {
@@ -116,8 +122,9 @@
     root.GBF_SEARCH.mount(app);
     root.GBF_PATTERN.mount(app);
     root.GBF_MATERIAL.mount(app);
+    root.GBF_STACK.mount();
     root.GBF_RECOMMEND.mount(app);
-    if (app.state.tab === 'gw') root.GBF_TREHUN.fit();
+    if (app.state.tab === 'gacha') root.GBF_TREHUN.fit();
     updateHeaderHeight();
     window.addEventListener('resize', updateHeaderHeight);
 

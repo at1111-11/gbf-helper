@@ -1,4 +1,5 @@
-// 고전장 tab: stage table (EX+ ~ 250헬) with test-fight targets per element, 고기 계산기 and a speed comparison.
+// 고전장 tab: stage table (EX+ ~ 250헬) with test-fight targets per element, a speed comparison and buttons to the 계산기 tab.
+// 고기 계산기 is built here too, but stands in the 계산기 tab (#calc-meat, 1.53.0).
 (function (root) {
   const { h, toast } = root.GBF_UI;
   const D = root.GBF_DATA;
@@ -194,7 +195,10 @@
       h('div', { class: 'speed' },
         h('div', { class: 'speed-inputs' }, side('a'), h('span', { class: 'vs', text: 'vs' }), side('b')),
         resultEl),
-      h('h2', { class: 'ribbon' }, h('span', { text: '고기 계산기' })),
+      h('div', { class: 'gw-jumps' }, [['calc-meat', '고기 계산기', MEAT_ICON.meat], ['calc-trehun-sec', '극성기 계산기', 'img/item-stellar.jpg']].map(([id, name, img]) =>
+        h('button', { type: 'button', class: 'gw-jump', dataset: { jump: id }, onclick: () => app.open('gacha', id) }, h('img', { src: img, alt: '' }), h('span', { text: name })))));
+    document.getElementById('calc-meat').replaceChildren(
+      h('h2', { class: 'calc-title' }, h('img', { src: MEAT_ICON.meat, alt: '' }), h('span', { text: '고기 계산기' }), h('img', { src: MEAT_ICON.clump, alt: '' })),
       meatBox());
     renderMeat();
     renderResult();
