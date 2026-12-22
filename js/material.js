@@ -1,7 +1,7 @@
 // 재료판 tab (1.51.0, was 저널 "육성 재료" in 1.50.0): pick a target, switch its steps on or off, and see what the chosen steps cost together.
 (function (root) {
-  const { h } = root.GBF_UI;
-  const { TARGETS, ITEMS, total } = root.GBF_MATERIAL_DATA;
+  const { h, bindTip } = root.GBF_UI;
+  const { TARGETS, ITEMS, SOURCES, SOURCE_DATE, total } = root.GBF_MATERIAL_DATA;
   let app = null;
   const host = h('div', { class: 'ma-wrap' });
 
@@ -22,6 +22,15 @@
     return out;
   }
 
+  // One item. Pressing (or pointing at) it shows where to get it in the floating note, so nothing on the page moves.
+  function item(key, amount) {
+    const src = SOURCES[key];
+    const el = h(src ? 'button' : 'div', Object.assign({ class: 'ma-item', dataset: { item: key } }, src ? { type: 'button' } : {}),
+      h('img', { src: ITEMS[key].img, alt: '', loading: 'lazy' }), h('span', null, h('small', { text: ITEMS[key].name }), amount));
+    if (!src) return el;
+    return bindTip(el, ITEMS[key].name, src.by || (src.length > 1 ? src.map((s, i) => '①②'[i] + ' ' + s) : src));
+  }
+
   function render() {
     if (!app) return;
     const st = app.state.material;
@@ -29,8 +38,7 @@
     const off = new Set(st.off[target.id] || []);
     const items = total(target, new Set());
     const cells = new Map(items.map(([key]) => [key, h('b')]));
-    const grid = h('div', { class: 'ma-items' }, items.map(([key]) => h('div', { class: 'ma-item', dataset: { item: key } },
-      h('img', { src: ITEMS[key].img, alt: '', loading: 'lazy' }), h('span', null, h('small', { text: ITEMS[key].name }), cells.get(key)))));
+    const grid = h('div', { class: 'ma-items' }, items.map(([key]) => item(key, cells.get(key))));
     const all = [['on', '모두 켜기'], ['off', '모두 끄기']].map(([what, text]) => h('button', { type: 'button', class: 'ma-all', dataset: { all: what }, text, onclick: () => {
       off.clear();
       if (what === 'off') target.steps.forEach(s => off.add(s.id));
@@ -59,7 +67,7 @@
     }
     // What a step needs besides its items; dimmed while the step is off
     const words = s => [s.sub.replace(/^Lv\d+( · )?/, ''), s.note].filter(Boolean).join('. ');
-    const notes = [...target.steps.filter(words).map(s => [s.name, words(s), s.id]), ...(target.note ? [['공통', target.note]] : [])]
+    const notes = [...target.steps.filter(words).map(s => [s.name, words(s), s.id]), ...(target.note ? [['공통', target.note]] : []), ['입수처', `${SOURCE_DATE.replace(/^(\d+)-(\d+)-(\d+)$/, '$1년 $2월')} 기준`]]
       .map(([k, v, id]) => h('li', { dataset: { note: id || '' } }, h('b', { text: k }), ' ', v));
 
     function update(changed) {
@@ -88,7 +96,7 @@
       }, h('img', { src: t.img, alt: '' }), h('span', { text: t.name })))),
       h('div', { class: 'ma-head' }, h('span', { text: '필요한 단계만 켜면 재료를 합쳐서 보여줘요' }), h('span', { class: 'ma-alls' }, all)),
       h('div', { class: 'ma-steps' }, rows.map(r => r.el)),
-      h('label', { class: 'ma-top' }, top, h('span', { text: '필요한 재료만 위로 올리기' })),
+      h('div', { class: 'ma-bar' }, h('label', { class: 'ma-top' }, top, h('span', { text: '필요한 재료만 위로 올리기' })), h('span', { class: 'ma-hint', text: '재료를 누르면 입수처' })),
       grid,
       notes.length ? h('ul', { class: 'ma-notes' }, notes) : null
     ].filter(Boolean));

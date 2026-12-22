@@ -93,7 +93,7 @@
     el.addEventListener('blur', hideTip);
     return el;
   }
-  document.addEventListener('touchstart', e => { if (!e.target.closest('.tip-icon, .pt-debuff')) hideTip(); }, { passive: true });
+  document.addEventListener('touchstart', e => { if (!e.target.closest('.tip-icon, .pt-debuff, .ma-item')) hideTip(); }, { passive: true });
   document.addEventListener('touchmove', hideTip, { passive: true });
   // Phones and tablets: no pointer that can rest on an icon.
   const isTouch = () => matchMedia('(hover: none)').matches;

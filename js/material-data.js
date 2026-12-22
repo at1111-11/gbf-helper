@@ -21,6 +21,13 @@
       { id: 'r5', name: '영역 5 · 어빌리티', sub: '', cost: [['adamant', 1]], note: '서포트 어빌리티를 얻어요. 테라 아다만트는 이벤트 「십천중 전기」 보상이에요' }
     ] },
     { id: 'evoker', name: '십현자', steps: [
+      { id: 's0', name: '소환석 교환', sub: '', cost: [['sephira', 2], ['fprism', 100], ['astra', 3], ['idean', 2], ['verum', 6], ['omega1', 30], ['haze', 1]] },
+      { id: 's1', name: '소환석 1돌', sub: '', cost: [['sephira', 5], ['rprism', 100], ['astra', 5], ['idean', 3], ['verum', 16], ['quartz', 100], ['haze', 3]] },
+      { id: 's2', name: '소환석 2돌', sub: '', cost: [['sephira', 10], ['astra', 10], ['idean', 5], ['verum', 30], ['anima1', 30], ['haze', 7]] },
+      { id: 's3', name: '소환석 3돌', sub: '', cost: [['sephira', 15], ['legend', 3], ['astra', 15], ['idean', 7], ['verum', 50], ['anima2', 30], ['haze', 16]] },
+      { id: 's4', name: '소환석 SSR', sub: '', cost: [['sephira', 30], ['centrumS', 5], ['sunlight', 1], ['astra', 30], ['idean', 15], ['verum', 80], ['primarch', 20], ['haze', 24]] },
+      { id: 's5', name: '소환석 4돌', sub: '', cost: [['sephira', 45], ['astra', 45], ['idean', 25], ['verum', 120], ['haze', 32], ['omega2', 10], ['afrag', 10]] },
+      { id: 's6', name: '소환석 5돌', sub: '', cost: [['showdown', 100], ['sstone', 50], ['verum', 250], ['genesis', 80], ['phorn', 10], ['afrag', 20], ['nalhe', 50]], note: '5돌까지 해야 십현자를 영입할 수 있어요' },
       { id: 'join', name: '영입', sub: '아르카나 카드', cost: [['idean', 20], ['astra', 200], ['sephira', 30], ['evolite', 1]] },
       { id: 'four', name: '4돌', sub: '', cost: [['verum', 20], ['astra', 6], ['idean', 2]] },
       { id: 'five', name: '5돌', sub: '', cost: [['evolite', 1], ['gospel', 50], ['luster', 50], ['sephira', 200], ['rupie', 100000]] },
@@ -31,7 +38,7 @@
       { id: 'd2', name: '영역 2', sub: '무기 1돌 필요', cost: [['urn', 30], ['verum', 240], ['astra', 30], ['haze', 30], ['sephira', 10]] },
       { id: 'd3', name: '영역 3', sub: '무기 2돌 필요', cost: [['omega2', 10], ['veritas', 30], ['astra', 40], ['idean', 40], ['afrag', 10], ['sephira', 15]] },
       { id: 'd4', name: '영역 4 · 서포트', sub: '무기 3돌 필요', cost: [['rubble', 30], ['luster', 20], ['veritas', 50], ['astra', 40], ['idean', 70], ['afrag', 20], ['sephira', 20]] }
-    ], note: '영역 재료도 광·암은 두 가지로 반씩 나눠서 들어요' },
+    ], note: '소환석·영역 재료는 광·암이면 두 가지로 반씩 나눠서 들어요' },
     { id: 'world', name: '아카룸 무기', steps: [
       { id: 'get', name: '교환', sub: '', cost: [['nwq', 5], ['luster', 5], ['veritas', 20]] },
       { id: 'u1', name: '1돌', sub: '', cost: [['nwq', 5], ['luster', 15], ['veritas', 70], ['malice', 30], ['verum', 100], ['astra', 30]] },
@@ -70,7 +77,7 @@
   const seq = (p, n) => Array.from({ length: n }, (_, i) => [p + (i + 1), String(i + 1)]);
   const GROUPS = {
     eternal: [['영입·돌파', [['join', '영입'], ['five', '5돌']]], ['초월', seq('t', 5)], ['영역', seq('r', 5)]],
-    evoker: [['영입·돌파', [['join', '영입'], ['four', '4돌'], ['five', '5돌'], ['world', '4어빌']]], ['초월', seq('t', 2)], ['영역', seq('d', 4)]],
+    evoker: [['소환석', [['s0', '교환'], ['s1', '1돌'], ['s2', '2돌'], ['s3', '3돌'], ['s4', 'SSR'], ['s5', '4돌'], ['s6', '5돌']]], ['영입·돌파', [['join', '영입'], ['four', '4돌'], ['five', '5돌'], ['world', '4어빌']]], ['초월', seq('t', 2)], ['영역', seq('d', 4)]],
     world: [['교환·돌파', [['get', '교환'], ['u1', '1돌'], ['u2', '2돌'], ['u3', '3돌'], ['u4', '4돌'], ['u5', '5돌']]]],
     opus: [['교환·돌파', [['get', '교환'], ['u4', '4돌'], ['u5', '5돌']]], ['초월', seq('t', 5)]],
     destroyer: [['교환·돌파', [['get', '교환'], ['u4', '4돌'], ['u5', '5돌']]]],
@@ -95,7 +102,105 @@
     uniq: '마그나 재료', uniqAll: ['6속성 마그나 재료 각각', 'uniq'], tanima: '참된 아니마', tanimaAll: ['6속성 참된 아니마 각각', 'tanima'], animaE: '성정수 아니마',
     shiorb: '황광의 보주', skyscroll: '천광의 권', radwhorl: '홀리 진', whitescale: '백룡린', skycrystal: '벽공의 결정',
     belief: '빌리프', wheel: '속성 휠', agate: '알로트로픽 애거트', fellcore: '속성 펠코어', odious: '금기 레이드 재료', secrets: '비전서',
-    ennead: '에니아드 아니마', sstone: '석편', immortal: '이모탈 프래그먼트', adamant: '테라 아다만트'
+    ennead: '에니아드 아니마', sstone: '석편', immortal: '이모탈 프래그먼트', adamant: '테라 아다만트',
+    fprism: '성정괴', omega1: '마그나 아니마', anima1: '구석 소환석 아니마', anima2: '신석 소환석 아니마', primarch: '사대천사 아니마', showdown: '토멸전 재료', nalhe: '나르 그란데 재료'
+  };
+  // Where to get each item: the best one or two places only (user, 1.55.0), best first. Checked 2026-12-22 on gbf.wiki
+  // (drop averages of the raid tables, shop prices) and kamigame (item pages updated 2026-12-16). When the two disagree the newer
+  // page counts. Per-battle numbers are averages. crystal and rupie have none (they come from everywhere).
+  // { by: [...] }: the item differs per summon, one place each.
+  const SOURCE_DATE = '2026-12-22';
+  const ISLAND = ['섬 재료 퀘스트 프로 (스킵, 110장을 깨면 열려요)'];
+  const HALO_ORB = ['엔젤 헤일로'], TREASURE = ['속성 트레저 퀘스트'];
+  const MAGNA_WEAPON = ['샌드박스 게이지 낮은 적의 세피라 무기 분해 (1자루 20개)', '마그나 레이드 무기 분해 (1자루 20개)'];
+  const SUMMON_STONE = ['마그나2 HL·마그나3 소환석 분해 (1개당 20개)', '같은 속성 육룡 강림 (판당 10~20개, 프로 스킵)'];
+  const SOURCES = {
+    gold: ['프로토 바하무트 HL·얼티밋 바하무트 HL 매일 자발 (빨상 약 2.4%, 프로토는 파상도 2.2%)', '사상강림 이벤트 교환 (크롬강·사상영정)'],
+    dama: ['스토리 이벤트 공헌도 보상 (이벤트마다 3개)', 'FP 교환 (300 FP, 월 3개)'],
+    sunlight: ['고전장 훈장 교환 (275개)', '금강정 파편 10개로 교환 (파편은 FP 교환 2,000 FP, 두 달에 1개)'],
+    sand: ['고전장 공헌도 8억 보상·훈장 교환 100개', '레반스·시련 레이드 파상 (1%)'],
+    quartz: SUMMON_STONE, quartzAll: SUMMON_STONE, stone: MAGNA_WEAPON,
+    nwq: ['샌드박스 월간 미션·디나스 교환소 (월 40개)', '고전장 전화 상자 60번까지 (강습전은 20번까지)'],
+    shadow: ['루시퍼 HL (바로 나오거나, 샤드 오브 다크니스 5개로 교환)'],
+    champ: ['고전장·스토리 이벤트 전화 상자 (뒤 번호는 상자마다 10개)', '린드블룸 (판당 1.2개)'],
+    supreme: ['린드블룸 (판당 0.8개)', '프로토 바하무트'],
+    legend: ['영광의 증 10개 + 패자의 증 3개로 교환 (제한 없음)', '루시퍼 HL (판당 0.4개)'],
+    lapis: ['고전장 훈장 교환 (300개)', '샌드박스 제노 보스 (선택 전리품)'],
+    distinction: ['공투 엑스트라 퀘스트', '펜던트 교환 (영예의 휘광 20개)'],
+    centrumS: ['그랑데 자발 빨상 (확정 2개)', '루시퍼 HL (판당 0.6개)'],
+    centrum: ['같은 속성 육룡 레이드 (확정)', '린드블룸 (판당 2개, 속성은 무작위)'],
+    urn: ['같은 속성 육룡 강림 (확정, 프로 스킵)', '같은 속성 에니아드 (판당 1개)'],
+    omega2: ['같은 속성 마그나2 HL (아니마 10개 + 엘리먼트 30개로 교환)', 'FP 교환 (150 FP, 월 30개)'],
+    omega3: ['같은 속성 마그나3 (아니마 10개 + 엘리먼트 30개로 교환, 아니마는 판당 2.7개)'],
+    hq: ['황룡·흑기린 (아니마 10개로 교환, 아니마는 FP 교환도 월 30개)', '데일리 포인트 교환 (200pt, 월 3개)'],
+    astaroth: ['공투 판데모니움 마지막 스테이지', '펜던트 교환 (영예의 휘광 300개, 월 30개)'],
+    tidings: ['루시퍼 HL 칭호 보상 (그 속성 파티로 1번, 5번 클리어)'],
+    blessing: ['루시퍼 제로 칭호 보상 (그 속성 파티로 1번, 5번 클리어)'],
+    twiring: ['베르수시아 칭호 보상 (그 속성 파티로 클리어)'],
+    tears: ['루시퍼 HL (판당 1.2개)', 'FP 교환 (1,500 FP, 월 30개)'],
+    wing: ['벨제바브 (판당 1.4개)', 'FP 교환 (1,500 FP)'],
+    dhorn: ['벨리알', 'FP 교환 (1,500 FP)'],
+    phorn: ['프로토 바하무트 HL (판당 3.2개)', '펜던트 교환 (영예의 휘광 500개)'],
+    hkey: ['아카샤', 'FP 교환 (300 FP, 월 10개)'],
+    uunit: ['얼티밋 바하무트 HL (확정)', '펜던트 교환 (영예의 휘광 1,000개)'],
+    umemory: ['슈퍼 바하무트', 'FP 교환 (2,000 FP, 월 10개)'],
+    prov: ['천원 레이드', '천원 솔로 퀘스트 (확정 1개, 주간 제한)'],
+    feather: ['루시퍼 제로 레이드', '루시퍼 제로 솔로 퀘스트 (확정 1개, 주간 제한)'],
+    versusia: ['베르수시아'], cyclic: ['베르수시아'],
+    revans: ['같은 속성 레반스 레이드 (판당 5~6개)'], revansO: ['그 재료가 나오는 다른 속성 레반스 레이드 (판당 5~6개)'],
+    luster: ['같은 속성 샌드박스 보스 (존 문두스 미레스, 각 구역 보스)', '더 월드 HL'],
+    halo: ['사대천사 레이드 (판당 0.6개)', '펜던트 교환 (무훈의 휘광 500개, 월 20개)'],
+    jewel: ['같은 속성 육룡 레이드 (판당 1개)', 'FP 교환 (100 FP, 월 30개)'],
+    rubble: ['같은 속성 육룡 강림 (프로 스킵)·육룡 레이드 (판당 1~3개)', 'FP 교환 (150 FP, 월 30개)'],
+    gscale: ['린드블룸', 'FP 교환 (100 FP, 월 30개)'],
+    scale: ['같은 속성 트레저 퀘스트 (판당 1~4개)', '같은 속성 육룡 강림 (확정 8~10개, 프로 스킵)'],
+    malice: ['마리스 레이드 (판당 1.1개)', 'FP 교환 (150 FP, 월 30개)'],
+    idean: ['아카룸 9-3 보스 (확정, 성도의 천구의로 보스 변경)', '아카룸 포인트 교환 (3,000pt, 월 10개)'],
+    astra: ['아카룸 9-3 보스 (확정)·3-3·6-3 보스', '샌드박스 (입장권 없이 AP로 반복)'],
+    sephira: ['스토리 이벤트 보상 (이벤트마다 7개)·아카룸 외전 (최대 75개)', '샌드박스 두 번째 지역의 일반 적'],
+    evolite: ['아카룸 포인트 교환 (40,000pt, 모두 4개)', '고전장 훈장 교환 (500개)'],
+    verum: ['샌드박스 첫 번째 지역의 같은 속성 구역', '아카룸 포인트 교환 (150pt, 월 30장)'],
+    veritas: ['샌드박스 첫 번째 지역 디펜더 (확정)', '샌드박스 세피라 상자'],
+    gospel: ['샌드박스 존 문두스의 미레스·세피라 상자'],
+    azurite: ['그랑데 HL (판당 0.4개)', '펜던트 교환 (영예의 휘광 500개)'],
+    afrag: ['아카룸 EX 희귀 적 (루비가메·알데바란·카스토르와 폴룩스)', '펜던트 교환 (영예의 휘광 1,000개, 월 5개)'],
+    genesis: ['마그나2 HL (확정 1개)', '펜던트 교환 (무훈의 휘광 150개, 월 30개)'],
+    haze: ['아카룸 미믹·적 금상 (오로라는 화·풍·광, 카오틱은 수·토·암 적)', '아카룸 포인트 교환 (500pt, 월 10개)'],
+    widean: ['더 월드 HL (판당 1개)'],
+    shard: ['디멘션 헤일로 (그 무기종 십천중을 편성)', '펜던트 교환 (무훈의 휘광 200개, 월 20개)'],
+    rfrag: ['천성기 분해 (속성 변경까지 5개, 최종 단계 50개)'],
+    relic: ['녹슨 무기로 제작 (하위 보주·진·성정 조각 250개씩)'],
+    skyspirit: ['상점 교환 (20,000 CP)'],
+    spirits: ['트레저 교환 (소환석 레이드 마그나 아니마 3종을 1개씩)'],
+    grimoire: ['소환석 토벌전 EX·매니악 (트윈 엘리먼츠·모리건 등)', '공투 판데모니움 4-2~4-5'],
+    rprism: ['속성 트레저 퀘스트', '성정괴 15개로 교환'],
+    fprism: ['속성 트레저 퀘스트', '성정 조각 5개로 교환'],
+    flawed: ['엔젤 헤일로', '속성 트레저 퀘스트'],
+    rusted: ['프로토 바하무트', '펜던트 교환 (무훈의 휘광 300개, 월 8개)'],
+    rweapon: ['셰로카르테의 잡화 아카데미 보상', '고전장 전화 상자'],
+    orbL: HALO_ORB, orbAll: HALO_ORB, whorl: HALO_ORB, whorlAll: HALO_ORB, shiorb: HALO_ORB, skyscroll: HALO_ORB, radwhorl: HALO_ORB,
+    orbH: TREASURE, tome: TREASURE, scroll: TREASURE,
+    whitescale: ['광속성 트레저 퀘스트 (판당 1~4개)', '엔젤 헤일로 (판당 0~1개)'],
+    skycrystal: ['공투 데일리 미션 3개 (하루 1개)', '그랑데'],
+    satin: ISLAND, zephyr: ISLAND, flame: ISLAND, jug: ISLAND, rough: ISLAND, amberS: ISLAND, falcon: ISLAND, vermilion: ISLAND, hollowsoul: ISLAND, lacrimosa: ISLAND, clover: ISLAND, bamber: ISLAND, cloth: ISLAND,
+    uniq: ['마그나 레이드', '펜던트 교환 (무훈의 휘광 30개)'], uniqAll: ['마그나 레이드', '펜던트 교환 (무훈의 휘광 30개)'],
+    tanima: ['프로토 바하무트 금상', '펜던트 교환 (무훈의 휘광 150개)'], tanimaAll: ['프로토 바하무트 금상', '펜던트 교환 (무훈의 휘광 150개)'],
+    animaE: ['마그나 레이드 (프로 스킵)', '펜던트 교환 (무훈의 휘광 8개)'],
+    omega1: ['마그나 레이드 (프로 스킵)', '펜던트 교환 (무훈의 휘광 20개)'],
+    anima1: ['그랑데 HL (판당 2개)', '트윈 엘리먼츠·마큐라 마리우스 등 그 소환석 토벌전'],
+    anima2: ['아테나·그라니·바알·가루다·오딘·리치 레이드 (프로 스킵)', '샌드박스'],
+    primarch: ['얼티밋 바하무트 HL (판당 0.8개)', '사대천사 레이드'],
+    sstone: ['속성 트레저 퀘스트 보스', '펜던트 교환 (무훈의 휘광 50개)'],
+    belief: ['솔로모나스 탐색 (맹약 Lv5면 6~7개)', '솔로모나스 포인트 교환 (1,500pt, 월 2개)'],
+    wheel: ['솔로모나스 탐색 (맹약 Lv5면 1개)', '솔로모나스 포인트 교환 (3,000pt, 월 1개)'],
+    agate: ['솔로모나스 포인트 교환 (30,000pt, 모두 3개)', '고전장 훈장 교환 (400개, 1개)'],
+    fellcore: ['같은 속성 금주 레이드 (판당 3.5개)'], odious: ['같은 속성 금주 레이드'],
+    secrets: ['시련 레이드 자발·MVP', '시련 레이드의 비전 교본 10개로 교환'],
+    ennead: ['같은 속성 에니아드 (아니마 10개로 교환, 아니마는 판당 2.1개)', 'FP 교환 (150 FP, 월 30개)'],
+    immortal: ['마그나3 (확정 1개)', '펜던트 교환 (영예의 휘광 100개, 월 30개)'],
+    adamant: ['이벤트 「십천중 전기」 보상'],
+    showdown: { by: ['해당 토멸전 매니악', '저스티스·문: 코퀴토스', '행드맨·타워: 보후마나', '템퍼런스·저지먼트: 사지타리우스', '데빌·선: 이프리트', '스타: 코로우 / 데스: 디아볼로스'] },
+    nalhe: { by: ['해당 장의 프리 퀘스트', '데빌·스타·문: 102장', '타워·저지먼트: 108장', '데스·선: 132장', '저스티스: 146장', '행드맨·템퍼런스: 160장'] }
   };
   const ENGLISH = ['belief', 'wheel', 'agate', 'fellcore', 'secrets', 'bamber', 'grimoire'];
   const ITEMS = Object.fromEntries(Object.entries(NAMES).map(([key, v]) => [key, { name: Array.isArray(v) ? v[0] : v, img: `img/mat/${Array.isArray(v) ? v[1] : key}.webp` }]));
@@ -113,6 +218,6 @@
     return [...sum].sort((a, b) => last.indexOf(a[0]) - last.indexOf(b[0]));
   }
 
-  root.GBF_MATERIAL_DATA = { TARGETS, ITEMS, ENGLISH, total };
+  root.GBF_MATERIAL_DATA = { TARGETS, ITEMS, ENGLISH, SOURCES, SOURCE_DATE, total };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.GBF_MATERIAL_DATA;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

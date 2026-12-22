@@ -1487,6 +1487,25 @@ const PARTS = {
     await page.reload(); await ready();
     await expect(page.locator('.ma-target[data-target="world"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('60');
+    {
+    // 1.55.0 (user): pressing an item shows where to get it, two places at most, and nothing on the page moves
+    await page.locator('.ma-target[data-target="evoker"]').click();
+    await expect(page.locator('.ma-gname b')).toHaveText(['소환석', '영입·돌파', '초월', '영역']);
+    const before = await boxes(page, maWatch);
+    const tip = page.locator('.float-tip');
+    await page.locator('.ma-item[data-item="idean"]').click();
+    await expect(tip).toHaveClass(/show/);
+    await expect(tip.locator('b')).toHaveText('이데아');
+    await expect(tip.locator('div')).toHaveText([/^① 아카룸 9-3 보스/, /^② 아카룸 포인트 교환/]);
+    await page.locator('.ma-item[data-item="nalhe"]').click();
+    await expect(tip.locator('div')).toHaveCount(6);
+    const tb = await tip.boundingBox();
+    assert.ok(tb.x >= 0 && tb.x + tb.width <= 360 && tb.y >= 0 && tb.y + tb.height <= 760, 'the note stays on screen');
+    await page.locator('.ma-head').hover(); await page.locator('.ma-item[data-item="nalhe"]').blur();
+    await expect(tip).not.toHaveClass(/show/);
+    assert.deepEqual(await boxes(page, maWatch), before, '육성 재료 moved when an item was pressed');
+    await page.locator('.ma-target[data-target="world"]').click();
+    }
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
       for (const t of await page.locator('.ma-target').all()) {
@@ -1497,7 +1516,7 @@ const PARTS = {
     }
     await page.setViewportSize({ width: 360, height: 760 });
     assert.ok(await page.locator('.ma-wrap img').evaluateAll(async is => { for (const i of is) { i.loading = 'eager'; await i.decode(); } return is.every(i => i.naturalWidth); }), 'material icons load');
-    checks.push('재료판: 대상 7개, 줄 이름으로 한꺼번에, 단계를 끄고 켜면 합계만 바뀌고 칸은 그대로, 기억됨');
+    checks.push('재료판: 대상 7개, 줄 이름으로 한꺼번에, 단계를 끄고 켜면 합계만 바뀌고 칸은 그대로, 기억됨, 재료를 누르면 입수처');
 
     // 항 체크 (겹침 확인 in 1.53.0): sides per buff and element; picking changes colours and the fixed board only
     await page.getByRole('tab', { name: '항 체크' }).click();

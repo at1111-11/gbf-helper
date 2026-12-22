@@ -301,6 +301,15 @@ test('육성 재료 data (1.50.0)', () => {
   assert.deepEqual(Object.keys(M.ITEMS).filter(k => !used.has(k)), []);
   assert.equal(new Set(Object.values(M.ITEMS).map(i => i.name)).size, Object.keys(M.ITEMS).length, 'two items share a name');
   for (const i of [...Object.values(M.ITEMS), ...M.TARGETS]) assert.ok(fs.existsSync(path.join(__dirname, '..', i.img)), i.img);
+  // 1.55.0 (user): every item says where to get it, two places at most (items that differ per summon: one place each)
+  const none2 = ['crystal', 'rupie'];
+  assert.deepEqual(Object.keys(M.ITEMS).filter(k => !M.SOURCES[k]), none2);
+  assert.deepEqual(Object.keys(M.SOURCES).filter(k => !M.ITEMS[k]), []);
+  for (const [k, s] of Object.entries(M.SOURCES)) assert.ok(s.by ? ['showdown', 'nalhe'].includes(k) : s.length >= 1 && s.length <= 2, k);
+  for (const k of ['showdown', 'nalhe']) for (const n of ['저스티스', '행드맨', '데스', '템퍼런스', '데빌', '타워', '스타', '문', '선', '저지먼트']) assert.equal(M.SOURCES[k].by.slice(1).join('·').split(/[·:/ ]+/).filter(x => x === n).length, 1, k + n);
+  // 아카룸 소환석, SR to 5돌 (kamigame's totals)
+  const ev = M.TARGETS.find(t => t.id === 'evoker'), sm = new Map(M.total(ev, new Set(ev.steps.filter(s => /^s\d$/.test(s.id)).map(s => s.id))));
+  assert.deepEqual(['sephira', 'astra', 'idean', 'verum', 'haze', 'afrag'].map(k => sm.get(k)), [107, 108, 57, 552, 83, 30]);
   // sums: 아카룸 무기 (신세계의 주춧돌) whole way (checked against kamigame), and the list keeps its shape with nothing chosen
   const world = M.TARGETS.find(t => t.id === 'world'), all = new Map(M.total(world, new Set(world.steps.map(s => s.id))));
   assert.deepEqual(['nwq', 'luster', 'veritas', 'verum', 'astra', 'idean', 'jewel', 'sand'].map(k => all.get(k)), [90, 230, 640, 700, 440, 330, 50, 3]);
