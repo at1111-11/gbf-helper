@@ -221,7 +221,7 @@
         h('div', { class: 'sr-chips' }, langBtn('ja', '일본어'), langBtn('en', 'English')),
         h('label', { class: 'switch' }, prefix, h('span', { text: '게임명 포함' })),
         h('button', { type: 'button', class: 'btn tiny', text: '⟳ 조건 초기화', onclick: () => { s.selection = {}; save(); render(); toast('조건을 모두 지웠어요'); } })),
-      queryEl, summaryEl,
+      h('div', { class: 'sr-paper' }, queryEl, summaryEl), // the Korean reading right under the query (user, 1.58.0)
       h('div', { class: 'sr-actions' },
         h('button', { type: 'button', class: 'btn tiny', text: '일본어 복사', onclick: () => copy(current().ja, '일본어') }),
         h('button', { type: 'button', class: 'btn tiny', text: '영문 복사', onclick: () => copy(current().en, '영문') })),

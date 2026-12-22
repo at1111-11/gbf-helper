@@ -10,7 +10,7 @@
     { id: 'dragons', ko: '육룡', stars: 5, img: R('wilnas') },
     { id: 'proto', ko: '채광터', stars: 6, img: R('pbhl') },
     { id: 'odious', ko: '금주', stars: 6, img: R('belmervolk') },
-    { id: 'faa', ko: '별 7 아스트랄', stars: 7, img: R('faahl') },
+    { id: 'faa', ko: '루바벨+월드', stars: 7, img: R('faahl') },
     { id: 'revans', ko: '레반스', stars: 7, img: R('mugen') },
     { id: 'special', ko: '시련', stars: 7, img: R('martial') },
     { id: 'hard', ko: '금주 하렙', stars: 7, img: R('belmervolk-hard') },

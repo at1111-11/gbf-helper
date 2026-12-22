@@ -1007,7 +1007,7 @@ const PARTS = {
     await page.getByRole('tab', { name: '탐색기' }).click();
     await expect(page.locator('#tab-search')).toBeVisible();
     await expect(page.locator('#tab-search .sr-card')).toHaveCount(16);
-    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '별 7 아스트랄', '레반스', '시련', '금주 하렙', '슈퍼 바하무트', '고난이도', '샌드박스', '바브탑', '신멸전', '고전장']);
+    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '루바벨+월드', '레반스', '시련', '금주 하렙', '슈퍼 바하무트', '고난이도', '샌드박스', '바브탑', '신멸전', '고전장']);
     // 슈퍼 바하무트 has its own card (picked without going in); its chest info moves to the hover text so the grid rows stay even.
     await expect(page.locator('.sr-card[data-cat="subaha"]')).toHaveAttribute('title', '슈퍼 바하무트\n금상: 모래시계 1.0%');
     await expect(page.locator('.sr-grid > .sr-card .sr-loot-row')).toHaveCount(0);
@@ -1114,6 +1114,9 @@ const PARTS = {
     await page.locator('.sr-purpose button[data-value="farm"]').click();
     await expect(page.locator('#srQuery')).toHaveText('グラブル ウィルナス フルオート ソロ 編成 周回');
     await expect(page.locator('#srSummary')).toHaveText('윌나스 · 풀오토 · 솔로 · 편성 · 주회');
+    // 1.58.0 (user): right under the query, same size, another colour
+    const under = await page.evaluate(() => { const [a, b] = ['srQuery', 'srSummary'].map(id => document.getElementById(id)), [x, y] = [a, b].map(e => getComputedStyle(e)); return { gap: b.getBoundingClientRect().top - a.getBoundingClientRect().bottom, same: x.fontSize === y.fontSize, other: x.color !== y.color, seen: b.getBoundingClientRect().bottom <= b.parentElement.getBoundingClientRect().bottom }; });
+    assert.ok(under.gap >= 0 && under.gap <= 6 && under.same && under.other && under.seen, JSON.stringify(under));
     const srBoxes = await boxes(page, '.sr-box, .sr-actions');
     await page.locator('.sr-chip[data-lang="en"]').click();
     await expect(page.locator('#srQuery')).toHaveText('GBF Wilnas full auto solo team farming');
@@ -1502,6 +1505,7 @@ const PARTS = {
     await page.locator('.ma-all[data-all="on"]').click();
     await expect(page.locator('.ma-step[aria-pressed="false"]')).toHaveCount(0);
     }
+    await expect(page.locator('.ma-hint')).toHaveText('!커서를 올리면 뜨는 입수처는 틀렸을 수 있으니 주의해서 참고하세요.'); // 1.58.0 (user's words)
     await page.locator('.ma-target[data-target="world"]').click();
     await page.reload(); await ready();
     await expect(page.locator('.ma-target[data-target="world"]')).toHaveAttribute('aria-pressed', 'true');
