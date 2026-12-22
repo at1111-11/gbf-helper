@@ -111,7 +111,7 @@ const PARTS = {
     assert.deepEqual(broken, []);
     assert.equal(await page.locator('.tile-monthly .tile-icons img').evaluateAll(els => els.filter(e => getComputedStyle(e).display !== 'none').length), 3, '월간교환 tab shows 골드문 · 반홍 · 시드');
     assert.equal(await page.locator('.tile-pattern .tile-icons img').getAttribute('src'), 'img/raids/versusia.webp');
-    assert.deepEqual(await page.locator('.tile .tile-text').allInnerTexts().then(t => t.map(x => x.replace(/s+/g, ' ').trim())), ['월간교환', '레이드 탐색기', '계산기', '고전장', '패턴표', '재료판', '겹침 확인', '저널']); // 1.53.0 (user): all calculators in 계산기, 겹치는 항 → 겹침 확인
+    assert.deepEqual(await page.locator('.tile .tile-text').allInnerTexts().then(t => t.map(x => x.replace(/s+/g, ' ').trim())), ['월간교환', '탐색기', '계산기', '항 체크', '재료판', '패턴표', '고전장', '저널']); // names and order: user, 1.54.0
     assert.equal(await page.locator('.tile-stack .tile-icons img').getAttribute('src'), 'img/icons/buff-echo.webp'); // 추격
     assert.equal(await page.locator('.tile-material .tile-icons img').getAttribute('src'), 'img/mat/face-seofon.webp'); // 시에테
     await expect(page.locator('.tile-search .tile-icons.yt')).toHaveCount(1); // YouTube-style icon
@@ -1005,7 +1005,7 @@ const PARTS = {
 
   async search({ page, context, ready, checks, outside }) {
     // ---- 검색기 tab ----
-    await page.getByRole('tab', { name: '레이드 탐색기' }).click();
+    await page.getByRole('tab', { name: '탐색기' }).click();
     await expect(page.locator('#tab-search')).toBeVisible();
     await expect(page.locator('#tab-search .sr-card')).toHaveCount(15);
     assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '별 7 아스트랄', '레반스', '시련', '금주 하렙', '슈퍼 바하무트', '고난이도', '샌드박스', '바브탑', '고전장']);
@@ -1118,7 +1118,7 @@ const PARTS = {
     await page.reload(); await ready();
     await expect(page.locator('#srQuery')).toHaveText('グラブル 火古戦場 150HELL フルオート ソロ 編成 周回');
     await expect(page.locator('#tab-search .note')).toHaveText('도움 : ww99w');
-    // Source notes only on 레이드 탐색기; 계산기 (극성기) shows the reference site as a link.
+    // Source notes only on 탐색기; 계산기 (극성기) shows the reference site as a link.
     const notes = await page.locator('.tab .note').allTextContents();
     assert.ok(notes.every(n => !/gbf\.wiki|kamigame|GameWith|출처|수량:/.test(n)), 'no source notes at the bottom: ' + notes);
     await expect(page.locator('#tab-gacha .note')).toHaveText('참고 사이트 : liliel.web.fc2.com');
@@ -1393,7 +1393,7 @@ const PARTS = {
     await page.setViewportSize({ width: 360, height: 760 });
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
-      for (const tab of ['고전장', '레이드 탐색기', '계산기', '패턴표', '재료판', '겹침 확인', '저널']) {
+      for (const tab of ['고전장', '탐색기', '계산기', '패턴표', '재료판', '항 체크', '저널']) {
         await page.getByRole('tab', { name: tab }).click();
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.ok(over <= 0, `${tab} overflows by ${over}px at ${width}px`);
@@ -1500,9 +1500,9 @@ const PARTS = {
     assert.ok(await page.locator('.ma-wrap img').evaluateAll(async is => { for (const i of is) { i.loading = 'eager'; await i.decode(); } return is.every(i => i.naturalWidth); }), 'material icons load');
     checks.push('재료판: 대상 7개, 줄 이름으로 한꺼번에, 단계를 끄고 켜면 합계만 바뀌고 칸은 그대로, 기억됨');
 
-    // 겹침 확인 (저널 겹치는 항 until 1.52.0): sides per buff and element; picking changes colours and the fixed board only
-    await page.getByRole('tab', { name: '겹침 확인' }).click();
-    await expect(page.locator('#tab-stack .ribbon')).toHaveText('겹침 확인');
+    // 항 체크 (겹침 확인 in 1.53.0): sides per buff and element; picking changes colours and the fixed board only
+    await page.getByRole('tab', { name: '항 체크' }).click();
+    await expect(page.locator('#tab-stack .ribbon')).toHaveText('항 체크');
     await expect(page.locator('#tab-recommend .sk-wrap')).toHaveCount(0);
     const ek = (side, name) => page.locator(`.sk-card[data-side="${side}"] .ek-tile[aria-label^="${name},"]`).first();
     await expect(page.locator('.ek-el[data-el="F"]')).toHaveAttribute('aria-pressed', 'true');
@@ -1527,12 +1527,12 @@ const PARTS = {
     await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
     assert.deepEqual(await boxes(page, ekWatch), ekBox, '겹치는 항 moved while picking');
     assert.equal(await boardH(), ekBoard, 'the picks board keeps its height');
-    // only the name lies on the picture (lower middle, white outline: user, 1.53.0); icon and badge stand below it
-    const covered = await page.locator('.ek-tile').evaluateAll(ts => ts.filter(t => { const p = t.querySelector('.ek-pic').getBoundingClientRect(); return [...t.querySelectorAll('.ek-skill, .ek-who, .ek-meta b')].some(e => e.getBoundingClientRect().top < p.bottom - .5); }).length);
+    // nothing lies on the picture; the name stands right below it (user, 1.54.0)
+    const covered = await page.locator('.ek-tile').evaluateAll(ts => ts.filter(t => { const p = t.querySelector('.ek-pic').getBoundingClientRect(); return [...t.querySelectorAll('.ek-name, .ek-skill, .ek-who, .ek-meta b')].some(e => e.getBoundingClientRect().top < p.bottom - .5); }).length);
     assert.equal(covered, 0, 'something lies over a face');
-    const names = await page.locator('.ek-tile .ek-name').evaluateAll(ns => ns.map(n => { const p = n.parentElement.querySelector('.ek-pic').getBoundingClientRect(), r = n.getBoundingClientRect(); return { t: n.textContent, mid: Math.abs(r.left + r.width / 2 - p.left - p.width / 2) < 1, low: Math.abs(r.bottom - p.bottom) < 4, top: r.top - p.top > p.height * .35, out: /rgb\(255, 255, 255\)/.test(getComputedStyle(n).textShadow) }; }));
+    const names = await page.locator('.ek-tile .ek-name').evaluateAll(ns => ns.map(n => { const p = n.parentElement.querySelector('.ek-pic').getBoundingClientRect(), r = n.getBoundingClientRect(); return { t: n.textContent, mid: Math.abs(r.left + r.width / 2 - p.left - p.width / 2) < 1, under: r.top >= p.bottom && r.top - p.bottom < 6 }; }));
     assert.ok(names.length > 50);
-    assert.deepEqual(names.filter(n => !(n.mid && n.low && n.top && n.out)), [], 'names sit on the lower middle of the picture');
+    assert.deepEqual(names.filter(n => !(n.mid && n.under)), [], 'names stand right below the picture');
     const SEASON = /수영복|유카타|할로윈|크리스마스|발렌타인|리미티드|드레스업|이벤트|배포|새 버전|[화수토풍광암]속성/;
     assert.deepEqual(names.filter(n => SEASON.test(n.t)), [], 'no season or element words on a name');
     // other buffs: 혼신 has two sides that work together; an unconfirmed pair says so
@@ -1547,9 +1547,20 @@ const PARTS = {
     const firstName = await stack.first().getAttribute('aria-label');
     await stack.first().click();
     await stack.locator(`xpath=self::*[not(starts-with(@aria-label, "${firstName.split(',')[0]}"))]`).first().click();
-    await expect(page.locator('.ek-result')).toHaveText('노란 버프끼리는 아직 확인되지 않았어요');
+    await expect(page.locator('.ek-result')).toHaveText('노란 버프끼리는 더해지고, 아이콘이 같으면 상한을 같이 써요');
+    // 1.54.0 (user): 증뎀 — 귀걸이 shares the 통상항 with the party buffs; 증폭 — 천사 무기 and the 천사항 supports exclude each other
+    await page.locator('.ek-buff[data-buff="sup"]').click();
+    await expect(page.locator('.ek-buff[data-buff="sup"]')).toHaveText('증뎀');
+    await page.locator('.sk-card[data-side="std"] .ek-tile[aria-label^="귀걸이,"]').click();
+    await page.locator('.sk-card[data-side="std"] .ek-tile:not([aria-label^="귀걸이,"])').first().click();
+    await expect(page.locator('.ek-result')).toHaveText('빨간 버프는 같은 항이라 하나만 적용돼요');
+    await expect(page.locator('.ek-more p')).toHaveCount(3);
+    await page.locator('.ek-buff[data-buff="amp"]').click();
+    await page.locator('.sk-card[data-side="se"] .ek-tile[aria-label^="천사 무기,"]').click();
+    await page.locator('.sk-card[data-side="se"] .ek-tile[aria-label^="오메가 무기,"]').click();
+    await expect(page.locator('.ek-result')).toHaveText('빨간 버프는 같은 항이라 하나만 적용돼요');
     const buffIds = await page.locator('.ek-buff').evaluateAll(b => b.map(x => x.dataset.buff));
-    assert.equal(buffIds.length, 17); // DA, 약체 성공, 항이 없는 버프 … left out (user, 1.53.0)
+    assert.equal(buffIds.length, 16); // DA, 약체 성공, 항이 없는 버프 … left out (user, 1.53.0), 체인 too (user, 1.54.0)
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
       // every buff in one pass inside the page; elements take turns so all of them are seen at each width
@@ -1557,10 +1568,10 @@ const PARTS = {
         [...document.querySelectorAll('.ek-buff')].forEach((b, i) => { b.click(); for (const e of i % 4 ? [els[i % 6], els[(i + 3) % 6]] : els) { e.click();
           for (const x of document.querySelectorAll('.sk-wrap *')) if (x.clientWidth && x.scrollWidth > x.clientWidth + 1) out.push(b.dataset.buff + e.dataset.el + ' ' + x.className + ' ' + x.textContent.slice(0, 40)); } });
         return out; });
-      assert.deepEqual(bad.slice(0, 12), [], `겹침 확인 text cut at ${width}px`);
+      assert.deepEqual(bad.slice(0, 12), [], `항 체크 text cut at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    checks.push('겹침 확인: 버프 17종, 이름은 그림 하단 중앙(흰 테두리)·시즌/속성 표기 없음, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
+    checks.push('항 체크: 버프 16종, 이름은 그림 아래·시즌/속성 표기 없음, 귀걸이(증뎀)·천사 무기(증폭)는 같은 항끼리 하나만, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
   }
 };
 

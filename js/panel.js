@@ -4,7 +4,7 @@
   const C = root.GBF_CORE;
   const Store = root.GBF_STORE;
   const { toast } = root.GBF_UI;
-  const TABS = ['monthly', 'search', 'gacha', 'gw', 'pattern', 'material', 'stack', 'recommend'];
+  const TABS = ['monthly', 'search', 'gacha', 'stack', 'material', 'pattern', 'gw', 'recommend'];
 
   // Settings as text with object keys in a fixed order: chrome.storage hands objects back with their keys
   // sorted, so plain JSON text never matched and every save redrew all tabs (typing lost the cursor).

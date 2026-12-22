@@ -309,14 +309,14 @@ test('육성 재료 data (1.50.0)', () => {
   assert.ok(none.every(x => x[1] === 0));
 });
 
-test('겹침 확인 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 without the ones that say nothing)', () => {
+test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 without the ones that say nothing, 1.54.0 귀걸이 and 천사항)', () => {
   const E = require('../js/buff-data.js');
   const g = globalThis; g.GBF_UI = g.GBF_UI || { h: () => null };
   require('../js/stack.js');
-  const { BUFFS, ROWS, sidesOf, relation } = g.GBF_STACK;
+  const { BUFFS, MORE, ROWS, sidesOf, relation } = g.GBF_STACK;
   assert.ok(ROWS.length > 3000);
   // 1.53.0 (user): no DA, 약체 성공, 항이 없는 버프 or 항 미확인
-  assert.deepEqual(BUFFS.map(b => b.id), ['echo', 'amp', 'sup', 'hon', 'atk', 'eatk', 'crit', 'ta', 'cap', 'cad', 'cac', 'cbd', 'skd', 'skc', 'cbg', 'def', 'cut']);
+  assert.deepEqual(BUFFS.map(b => b.id), ['echo', 'amp', 'sup', 'hon', 'atk', 'eatk', 'crit', 'ta', 'cap', 'cad', 'cac', 'skd', 'skc', 'cbg', 'def', 'cut']);
   assert.ok(BUFFS.every(b => sidesOf(b.id).every(s => s[0] !== 'x' && !/미확인/.test(s[1] + s[3]))) && ROWS.every(r => r.side !== 'x'));
   for (const e of E.ENTS) assert.ok(e[2] && e[5] < E.SHEETS[e[4]] && !/undefined/.test(e[2] + e[3]), e.join());
   for (const r of ROWS) {
@@ -337,6 +337,15 @@ test('겹침 확인 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 wit
   assert.equal(relation(e('b', '퍼시발'), e('b', '그레아')), 'both');  // self-only on two characters
   assert.equal(relation(e('a', '유엘'), e('a', '테레즈')), 'one');     // party buff meets a self-only one on 테레즈
   assert.equal(relation(e('u', '미카엘'), e('u', '하우헤트')), 'both'); // unique works with everything
+  // 1.54.0 (user): 증뎀 of 귀걸이 shares the 통상항 even with another character's self-only buff (the wearer may be that character); 서포트 B works beside it
+  const ear = f('sup', 'std', '귀걸이'), std = who => ROWS.find(r => r.buff === 'sup' && r.side === 'std' && r.who === who && r.name !== '귀걸이');
+  assert.equal(relation(ear, std('all')), 'one'); assert.equal(relation(ear, std('me')), 'one');
+  assert.equal(relation(ear, ROWS.find(r => r.buff === 'sup' && r.side === 'pB')), 'both');
+  const angel = f('amp', 'se', '천사 무기');
+  for (const n of ['오메가 무기', '파무']) assert.equal(relation(angel, f('amp', 'se', n)), 'one', n);
+  assert.equal(relation(angel, ROWS.find(r => r.buff === 'amp' && r.side === 'sk')), 'both');
+  for (const el of 'FWENLD') for (const [b, n] of [['sup', '귀걸이'], ['amp', '천사 무기'], ['amp', '오메가 무기'], ['amp', '파무']]) assert.ok(ROWS.some(r => r.buff === b && r.name === n && (r.el === el || r.el === '*')), el + n);
+  for (const [id, list] of Object.entries(MORE)) { assert.ok(BUFFS.some(b => b.id === id), id); assert.ok(list.every(m => ['one', 'add', 'mul'].includes(m[0]) && m[1] && m[2]), id); }
   const any = (buff, side, n = 0) => ROWS.filter(r => r.buff === buff && r.side === side && r.who === 'all')[n];
   assert.equal(relation(any('hon', 'T'), any('hon', 'T', 1)), 'one');
   assert.equal(relation(any('hon', 'T'), ROWS.find(r => r.buff === 'hon' && r.side === 'S')), 'both');
