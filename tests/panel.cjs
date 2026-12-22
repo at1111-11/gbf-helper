@@ -1065,7 +1065,9 @@ const PARTS = {
     await expect(page.locator('.sr-legend')).toHaveCount(0);
     await settle(page, '.sr-card.boss img'); assert.deepEqual(await page.locator('.sr-card.boss img').evaluateAll(imgs => imgs.filter(i => i.naturalWidth !== 180 || i.naturalHeight !== 126).map(i => i.src)), []);
     await page.locator('.sr-card[data-boss="exo-ifrit"]').click();
-    await expect(page.locator('#srQuery')).toHaveText('グラブル エクスイフリート神滅戦');
+    await expect(page.locator('#srQuery')).toHaveText('グラブル 神滅戦 エクスイフリート');
+    await expect(page.locator('#srSummary')).toHaveText('그랑블루 · 신멸전 엑스 이프리트');
+    await page.locator('.sr-box').screenshot({ path: path.join(out, 'search-words.png') });
     await page.locator('#tab-search').screenshot({ path: path.join(out, 'search-crucible.png') });
     await page.getByRole('button', { name: '← 전체' }).click();
     await page.locator('.sr-card[data-cat="hard"]').click();
@@ -1113,7 +1115,7 @@ const PARTS = {
     await page.locator('.sr-purpose button[data-value="setup"]').click();
     await page.locator('.sr-purpose button[data-value="farm"]').click();
     await expect(page.locator('#srQuery')).toHaveText('グラブル ウィルナス フルオート ソロ 編成 周回');
-    await expect(page.locator('#srSummary')).toHaveText('윌나스 · 풀오토 · 솔로 · 편성 · 주회');
+    await expect(page.locator('#srSummary')).toHaveText('그랑블루 · 윌나스 · 풀오토 · 솔로 · 편성 · 주회');
     // 1.58.0 (user): right under the query, same size, another colour
     const under = await page.evaluate(() => { const [a, b] = ['srQuery', 'srSummary'].map(id => document.getElementById(id)), [x, y] = [a, b].map(e => getComputedStyle(e)); return { gap: b.getBoundingClientRect().top - a.getBoundingClientRect().bottom, same: x.fontSize === y.fontSize, other: x.color !== y.color, seen: b.getBoundingClientRect().bottom <= b.parentElement.getBoundingClientRect().bottom }; });
     assert.ok(under.gap >= 0 && under.gap <= 6 && under.same && under.other && under.seen, JSON.stringify(under));

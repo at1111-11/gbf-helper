@@ -22,7 +22,7 @@
     { id: 'event', ko: '고전장', stars: 0, img: R('hell-150') }
   ];
 
-  const B = (id, category, ko, jp, en, img) => ({ id, category, ko, jp, en, img: R(img || id), loot: LOOT[id] || [] });
+  const B = (id, category, ko, jp, en, img) => ({ id, category, ko, jp, en, img: R(img || id), loot: LOOT[id] || [], read: READ[id] || (category === 'crucible' ? '신멸전 엑스 ' + ko : ko) });
 
   // Chest info shown on boss cards, from each raid's gbf.wiki drop table (2026-11-26).
   // blue: 파상 — cut = honor that guarantees it (wiki % of total honor × HP/100); pre '권장' = recommended honor where it is never guaranteed (user's numbers).
@@ -54,6 +54,11 @@
     // same standard as the other three (user, 2026-12-23): 0.2% of the HP (kamigame's 2.889B) and 1% sand; not on the wiki yet
     'papahlukruva-hard': [blue('578만', 'sand', '1.0%')],
     subaha: [gold('sand', '1.0%')], lucizero: [gold('sand', '1.0%')], hexachromatic: [gold('sand', '1.0%')], versusia: [gold('sand', '1.0%')]
+  };
+  // The Korean line under the search words reads every word of them (user, 2026-12-23): only where the card name is shorter.
+  const READ = {
+    'four-primarchs': '사대천사 HL', lindwurm: '린드블룸 HL', akasha: '아카샤 HL',
+    'sandbox-world': '샌드박스 더 월드', 'babyl-100': '바브탑 100-1'
   };
   const BOSSES = [
     B('tiamal', 'malice', '티아마트 마리스', 'ティアマリス', 'Tiamat Malice'),
@@ -119,13 +124,13 @@
     // ワン・トゥルー・キング (kamigame). Both pictures get the blue raid-banner frame (tools/frame-banners.cjs).
     B('babyl', 'babyl', '바브탑', 'バブ塔', 'Tower of Babyl'),
     B('babyl-100', 'babyl', '원 트루 킹', 'バブ塔 100-1', 'Tower of Babyl 100-1'),
-    // 神滅戦 (event, one boss at a time): solo fights, so no chest rows. The orb in the picture is the boss's own element.
-    B('exo-ifrit', 'crucible', '이프리트', 'エクスイフリート神滅戦', 'Exo Ifrit Crucible'),
-    B('exo-cocytus', 'crucible', '코퀴토스', 'エクスコキュートス神滅戦', 'Exo Cocytus Crucible'),
-    B('exo-vohu', 'crucible', '보후마나', 'エクスウォフマナフ神滅戦', 'Exo Vohu Manah Crucible'),
-    B('exo-sagittarius', 'crucible', '사지타리우스', 'エクスサジタリウス神滅戦', 'Exo Sagittarius Crucible'),
-    B('exo-corow', 'crucible', '코로우', 'エクスコロゥ神滅戦', 'Exo Corow Crucible'),
-    B('exo-diablo', 'crucible', '디아볼로스', 'エクスディアボロス神滅戦', 'Exo Diablo Crucible'),
+    // 神滅戦 (event, one boss at a time), event name first (user, 2026-12-23): solo fights, so no chest rows. The orb in the picture is the boss's own element.
+    B('exo-ifrit', 'crucible', '이프리트', '神滅戦 エクスイフリート', 'Exo Ifrit Crucible'),
+    B('exo-cocytus', 'crucible', '코퀴토스', '神滅戦 エクスコキュートス', 'Exo Cocytus Crucible'),
+    B('exo-vohu', 'crucible', '보후마나', '神滅戦 エクスウォフマナフ', 'Exo Vohu Manah Crucible'),
+    B('exo-sagittarius', 'crucible', '사지타리우스', '神滅戦 エクスサジタリウス', 'Exo Sagittarius Crucible'),
+    B('exo-corow', 'crucible', '코로우', '神滅戦 エクスコロゥ', 'Exo Corow Crucible'),
+    B('exo-diablo', 'crucible', '디아볼로스', '神滅戦 エクスディアボロス', 'Exo Diablo Crucible'),
     B('gw', 'event', '고전장', '古戦場', 'GW', 'hell-150')
   ];
 

@@ -196,13 +196,20 @@ test('검색기: search words like 그랑블루 검색 도우미', () => {
   const q = Q.buildQuery(boss('subaha'), { mode: 'full', party: 'solo', build: ['magna'], purpose: ['setup'] }, S.GROUPS, true);
   assert.equal(q.ja, 'グラブル スパバハ フルオート ソロ マグナ 編成');
   assert.equal(q.en, 'GBF Super Ultimate Bahamut full auto solo Magna team');
-  assert.equal(q.summary, '슈퍼 바하무트 · 풀오토 · 솔로 · 마그나 · 편성');
+  assert.equal(q.summary, '그랑블루 · 슈퍼 바하무트 · 풀오토 · 솔로 · 마그나 · 편성');
   const gw = Q.buildQuery(boss('gw'), { element: 'fire', difficulty: '150' }, S.GROUPS, false);
   assert.equal(gw.ja, '火古戦場 150HELL');
   assert.equal(gw.en, 'Fire GW 150HELL');
+  assert.equal(gw.summary, '화속성 고전장 · 150헬');
   assert.equal(Q.buildQuery(boss('wilnas'), { difficulty: '150' }, S.GROUPS, true).ja, 'グラブル ウィルナス');
   // 1.56.0: 신멸전 keeps the chosen element as a condition (only 고전장 puts it in front of the name)
-  assert.equal(Q.buildQuery(boss('exo-sagittarius'), { element: 'fire', mode: 'full' }, S.GROUPS, true).ja, 'グラブル エクスサジタリウス神滅戦 火属性 フルオート');
+  assert.equal(Q.buildQuery(boss('exo-sagittarius'), { element: 'fire', mode: 'full' }, S.GROUPS, true).ja, 'グラブル 神滅戦 エクスサジタリウス 火属性 フルオート');
+  // 1.58.1: the Korean line reads every word of the query, 신멸전 first
+  const corow = Q.buildQuery(boss('exo-corow'), { element: 'fire' }, S.GROUPS, true);
+  assert.equal(corow.ja, 'グラブル 神滅戦 エクスコロゥ 火属性');
+  assert.equal(corow.summary, '그랑블루 · 신멸전 엑스 코로우 · 화속성');
+  assert.equal(Q.buildQuery(null, {}, S.GROUPS, true).summary, '');
+  for (const b of S.BOSSES) for (const [ja, ko] of [[/HL/, /HL/], [/HARD/, /하렙/], [/神滅戦/, /^신멸전 엑스 /], [/サンドボックス/, /샌드박스/], [/バブ塔/, /바브탑/], [/100-1/, /100-1/]]) if (ja.test(b.jp)) assert.match(b.read, ko, b.id);
   assert.deepEqual(S.BOSSES.filter(b => b.category === 'hard').map(b => b.ko), ['벨메르볼크 하렙', '니후이빈테 하렙', '자말봇치 하렙', '파파루크루바 하렙']);
   assert.equal(Q.searchUrl(S.SEARCH_URLS.youtube, '火古戦場 150HELL'), 'https://www.youtube.com/results?search_query=%E7%81%AB%E5%8F%A4%E6%88%A6%E5%A0%B4%20150HELL');
   for (const b of S.BOSSES) assert.ok(require('node:fs').existsSync(path.join(__dirname, '..', b.img)), b.id + ' picture');

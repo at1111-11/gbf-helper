@@ -14,7 +14,7 @@
     if (boss) {
       ja.push(eventElement ? eventElement[2].replace('属性', '') + boss.jp : boss.jp);
       en.push(eventElement ? eventElement[3] + ' ' + boss.en : boss.en);
-      labels.push(eventElement ? eventElement[1] + '고전장' : boss.ko);
+      labels.push(eventElement ? eventElement[1] + '속성 고전장' : boss.read);
     }
     for (const group of groups) {
       if (group.eventOnly && !isEvent) continue;
@@ -23,9 +23,10 @@
         if (group.id === 'element' && isEvent) continue;
         ja.push(value[2]);
         en.push(value[3]);
-        labels.push(value[1]);
+        labels.push(group.id === 'element' ? value[1] + '속성' : value[1]);
       }
     }
+    if (prefix && labels.length) labels.unshift('그랑블루'); // reads the whole query (user, 2026-12-23)
     return { ja: ja.join(' '), en: en.join(' '), summary: labels.join(' · ') };
   }
 
