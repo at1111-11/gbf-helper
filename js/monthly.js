@@ -221,7 +221,7 @@
     const on = !i.hidden;
     const toggle = h('button', {
       type: 'button', class: 'tchip-toggle', dataset: { toggle: i.id },
-      'aria-pressed': on ? 'true' : 'false', 'aria-label': `${i.name} ${on ? '켜짐' : '꺼짐'}`, title: on ? '눌러서 끄기' : '눌러서 켜기',
+      'aria-pressed': on ? 'true' : 'false', 'aria-label': `${i.name} ${on ? '켜짐' : '꺼짐'}`,
       onclick: () => { st.hidden = on ? st.hidden.concat(i.id) : st.hidden.filter(x => x !== i.id); commit(); }
     }, h('span', { class: 'opt-box', 'aria-hidden': 'true' }),
       i.check ? h('span', { class: 'chip-name', text: i.name }) : itemIcon(kind),

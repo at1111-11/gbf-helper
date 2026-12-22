@@ -35,8 +35,7 @@
         { step: '브라우저를 켜서 `R:\\Gbf` 폴더가 생기면 완료' }],
       notes: [
         ['폴더가 안 생길 때', '재부팅 후 다시 실행. 그래도 안 되면 일반판(`srware_iron64.exe`)을 설치해 한 번 켜고 재부팅'],
-        ['모션을 안 없애도 되면', '일반판(SRWare Iron) 최신 버전이 리로드가 약간 빠름. 다른 브라우저도 같은 방법으로 가능'],
-        ['게임용이 불편하면', '설정용만 써도 됨']] },
+        ['모션을 안 없애도 되면', '일반판(SRWare Iron) 최신 버전이 리로드가 약간 빠름. 다른 브라우저도 같은 방법으로 가능']] },
 
     { title: '브라우저 플래그', summary: '설정용 브라우저에서 Ctrl+F로 찾아 변경',
       items: [
@@ -59,13 +58,13 @@
       links: [{ label: '설치', url: 'https://chromewebstore.google.com/detail/adguard-adblocker/bgnkhhnnamicmpeenaelnjfhikgbkllg' }],
       items: [
         { step: '확장 설정의 *사용자 규칙*에 붙여넣기' },
-        { copy: { label: '사용자 규칙', hint: '5줄', text: [
+        { copy: { label: '사용자 규칙', text: [
           '@@game-a1.granbluefantasy.jp/assets/img/sp/quest/assets/banner_campaign_exclusive_quest.png$domain=game.granbluefantasy.jp',
           'game.granbluefantasy.jp###cnt-submenu-navi-vertical',
           '@@game-a.granbluefantasy.jp/assets/*$domain=game.granbluefantasy.jp',
           'game.granbluefantasy.jp##div._2ZVw0TYkWYwvh2YurVv1OG._2lsvE43T8AGADGf6xw_zWs._2GSEVm9wJNRxSdrjUOaWsg:first-child > div._2BWqQOPyLjOBWS8uhzI9ht.z5cwqEHi5T8D9u8TPHH6m:first-child > div.PO3cDgd37s3whU_lHh0h3.z5cwqEHi5T8D9u8TPHH6m._2lsvE43T8AGADGf6xw_zWs._2GSEVm9wJNRxSdrjUOaWsg > div.xP9flNycmquLzGinPitPB.z5cwqEHi5T8D9u8TPHH6m._1F1JURU_e5JumwmOliYS9x:first-child > nav.VSPSbtccLr1T90zw6B9_K.z5cwqEHi5T8D9u8TPHH6m._3GDjgeyJeTkUZsdsukD0CO._2GSEVm9wJNRxSdrjUOaWsg',
           'game.granbluefantasy.jp###treasure-footer > div.cnt-treasure-footer.plain > div.prt-treasure-footer-setting:first-child'].join('\n') } }],
-      notes: [['안 될 때', '메모장에 붙여 공백을 지우고 다시 넣기. 게임 화면에서 우클릭으로 직접 차단해도 됨']] },
+      notes: [['안 될 때', '메모장에 붙여 공백을 지우고 다시 넣기']] },
 
     { title: '크롬 테마 Just Black', summary: '상단 탭 줄 · 스크롤바를 얇게 축소',
       links: [{ label: '설치', url: 'https://chromewebstore.google.com/detail/just-black/aghfnjkcakhmadgdomlmlhhaocbkloab' }],

@@ -314,8 +314,11 @@ test('육성 재료 data (1.50.0)', () => {
   assert.equal(M.ITEMS.sand.name, '모래시계');
   assert.deepEqual(from('훈장').sort(), ['agate', 'lapis', 'sunlight']);
   assert.deepEqual(from('이벤트').sort(), ['adamant', 'dama']);
-  assert.deepEqual(from('펜던트').sort(), ['astaroth', 'distinction', 'shard']);
+  assert.deepEqual(from('휘광').sort(), ['astaroth', 'distinction', 'shard']);
   assert.deepEqual(from('FP').sort(), ['hq', 'sunlight']);
+  // 1.57.0 (user): short words, the place and at most one condition; no drop averages or asides
+  for (const [k, s] of Object.entries(M.SOURCES)) for (const x of s.by || s) assert.ok(x.length <= 32 && !/판당|스킵|에요|아요|\(.*\(/.test(x), k + ': ' + x);
+  for (const t of M.TARGETS) for (const x of [t.note, ...t.steps.map(s => s.note)]) assert.ok(!x || (x.length <= 40 && !/[ぁ-ん一-龥]|[에아어해]요/.test(x)), x);
   for (const k of ['showdown', 'nalhe']) for (const n of ['저스티스', '행드맨', '데스', '템퍼런스', '데빌', '타워', '스타', '문', '선', '저지먼트']) assert.equal(M.SOURCES[k].by.slice(1).join('·').split(/[·:/ ]+/).filter(x => x === n).length, 1, k + n);
   // 아카룸 소환석, SR to 5돌 (kamigame's totals)
   const ev = M.TARGETS.find(t => t.id === 'evoker'), sm = new Map(M.total(ev, new Set(ev.steps.filter(s => /^s\d$/.test(s.id)).map(s => s.id))));
@@ -364,7 +367,7 @@ test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 withou
   for (const n of ['오메가 무기', '파무']) assert.equal(relation(angel, f('amp', 'se', n)), 'one', n);
   assert.equal(relation(angel, ROWS.find(r => r.buff === 'amp' && r.side === 'sk')), 'both');
   for (const el of 'FWENLD') for (const [b, n] of [['sup', '귀걸이'], ['amp', '천사 무기'], ['amp', '오메가 무기'], ['amp', '파무']]) assert.ok(ROWS.some(r => r.buff === b && r.name === n && (r.el === el || r.el === '*')), el + n);
-  for (const [id, list] of Object.entries(MORE)) { assert.ok(BUFFS.some(b => b.id === id), id); assert.ok(list.every(m => ['one', 'add', 'mul'].includes(m[0]) && m[1] && m[2]), id); }
+  for (const [id, list] of Object.entries(MORE)) { assert.ok(BUFFS.some(b => b.id === id), id); assert.ok(list.every(m => ['one', 'add', 'mul'].includes(m[0]) && m[1] && typeof m[2] === 'string'), id); } // 1.57.0: no text when the chip (더해짐·곱해짐) already says it
   const any = (buff, side, n = 0) => ROWS.filter(r => r.buff === buff && r.side === side && r.who === 'all')[n];
   assert.equal(relation(any('hon', 'T'), any('hon', 'T', 1)), 'one');
   assert.equal(relation(any('hon', 'T'), ROWS.find(r => r.buff === 'hon' && r.side === 'S')), 'both');

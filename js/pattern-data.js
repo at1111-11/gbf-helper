@@ -109,7 +109,7 @@
         '전조가 떠 있는 동안은 다음 구간으로 넘어가지 않음']},
       phases: [
         {
-          range: '100 – 80%', tone: 'red', summary: '첫 구간',
+          range: '100 – 80%', tone: 'red',
           rows: [
             { hp: 100, at: '100%', kind: 'note', name: '육룡 두 마리 등장', cond: '오의 + 어빌 대미지 2000만', lines: ['두 용 속성 외 피해 30% 경감 · 약체내성 UP · 매 턴 약체 1개 회복'] },
             { hp: 100, kind: 'ct', name: '메토스 루제트 (100~40%)', cond: '2000만 대미지', lines: ['랜덤 무속성 6000 × 6 · {허탈} · {어빌 봉인}', '해제 시 랜덤 용 기운 Lv-1'] },
@@ -119,7 +119,7 @@
           ]
         },
         {
-          range: '80 – 60%', tone: 'blue', summary: '둘째 구간',
+          range: '80 – 60%', tone: 'blue',
           rows: [
             { hp: 80, at: '80%', kind: 'note', name: '육룡 두 마리 등장', cond: '오의 + 어빌 대미지 2000만', icons: ['crucible'], lines: ['두 용 속성 외 피해 30% 경감 · 약체내성 UP'] },
             { hp: 70, at: '70%', kind: 'hp', danger: true, name: '청람의 소용돌이 · 황금의 낙석', cond: '200만 이상 대미지 12회', icons: ['wamdus', 'galleon'], lines: ['전체 수/토 10배 × 2 · {공격 DOWN}{방어 DOWN}', '{@wamdus}{@galleon} Lv+2 (해제 시 각각 -1)'] },
@@ -128,7 +128,7 @@
           ]
         },
         {
-          range: '60 – 40%', tone: 'yellow', summary: '셋째 구간',
+          range: '60 – 40%', tone: 'yellow',
           rows: [
             { hp: 60, at: '60%', kind: 'note', name: '육룡 두 마리 등장', cond: '오의 + 어빌 대미지 2000만', icons: ['crucible'], lines: ['두 용 속성 외 피해 30% 경감 · 약체내성 UP'] },
             { hp: 50, at: '50%', kind: 'hp', danger: true, name: '순백의 섬광 · 칠흑의 저주', cond: '200만 이상 대미지 15회', icons: ['luwoh', 'fediel'], lines: ['전체 광/암 10배 × 2 · {회복성능 DOWN}{DA DOWN}{TA DOWN}', '{@luwoh}{@fediel} Lv+2 (해제 시 각각 -1)'] },

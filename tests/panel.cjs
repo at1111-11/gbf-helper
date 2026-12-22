@@ -986,7 +986,7 @@ const PARTS = {
     await page.locator('input[data-time="a"]').fill('0:20');
     await expect(page.locator('.speed-line')).toHaveText('150헬의 시간당 공헌도가 2억 5,200만만큼 높아요.');
     await page.locator('input[data-time="a"]').fill('abc');
-    await expect(page.locator('.speed-line')).toHaveText(/분:초 형식/);
+    await expect(page.locator('.speed-line')).toHaveText(/분:초 형식으로 적어/);
     assert.deepEqual(await boxes(page, '#tab-gw .speed, #tab-gw .speed-line, #tab-gw .speed-sub'), speedBox, 'speed box moved');
     await page.locator('input[data-time="a"]').fill('0:20');
     await page.locator('select[data-side="b"]').selectOption('h250');
@@ -1059,7 +1059,7 @@ const PARTS = {
     await settle(page, '#tab-search img'); const brokenSearch = await page.locator('#tab-search img').evaluateAll(imgs => imgs.filter(i => !i.complete || !i.naturalWidth).map(i => i.src));
     assert.deepEqual(brokenSearch, []);
     await expect(page.locator('#srQuery')).toHaveText('グラブル スパバハ');
-    // 1.56.0: 신멸전, one card per element, and 파파루크루바 하렙 (its cut is an estimate, the sand's rate is unknown)
+    // 1.56.0: 신멸전, one card per element, and 파파루크루바 하렙
     await page.locator('.sr-card[data-cat="crucible"]').click();
     await expect(page.locator('.sr-card.boss .sr-name')).toHaveText(['이프리트', '코퀴토스', '보후마나', '사지타리우스', '코로우', '디아볼로스']);
     await expect(page.locator('.sr-legend')).toHaveCount(0);
@@ -1069,8 +1069,7 @@ const PARTS = {
     await page.locator('#tab-search').screenshot({ path: path.join(out, 'search-crucible.png') });
     await page.getByRole('button', { name: '← 전체' }).click();
     await page.locator('.sr-card[data-cat="hard"]').click();
-    assert.deepEqual(await rowsOf('papahlukruva-hard'), ['chest-blue+item-sand:추정 578만?']);
-    await expect(page.locator('.sr-legend')).toContainText('? = 확률 정보 없음');
+    assert.deepEqual(await rowsOf('papahlukruva-hard'), ['chest-blue+item-sand:578만1.0%']);
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
       assert.deepEqual(await page.locator('.sr-loot-row').evaluateAll(rs => rs.filter(r => [...r.querySelectorAll('.sr-loot-item')].some(c => c.getBoundingClientRect().right > r.closest('.sr-card').getBoundingClientRect().right || c.getBoundingClientRect().left < r.closest('.sr-card').getBoundingClientRect().left)).map(r => r.textContent)), [], 'hard rows fit at ' + width);

@@ -53,7 +53,7 @@
         h('img', { src: test.img, alt: test.mob }),
         h('button', {
           type: 'button', class: 'el-badge', dataset: { el: el.id },
-          title: '눌러서 속성 바꾸기 (화 → 수 → 토 → 풍 → 광 → 암)', 'aria-label': `${el.name} 속성, 눌러서 바꾸기`, onclick: cycleElement
+          title: '속성 바꾸기', 'aria-label': `${el.name} 속성, 눌러서 바꾸기`, onclick: cycleElement
         }, h('img', { src: el.icon, alt: '' }))),
       h('div', { class: 'gw-test-body' },
         h('div', { class: 'gw-test-head' },
@@ -144,7 +144,7 @@
           onclick: () => { st.stage = s.stage; app.save(); renderMeat(); }
         }, D.GW_STAGES.find(x => x.id === s.stage).name))),
       meatEl,
-      h('p', { class: 'mt-note', text: `한 판 평균 드롭(EX+ 고기 ${ex.drop}개, 90헬 왕고기 ${hell90.drop}개)으로 계산한 예상치` }));
+      h('p', { class: 'mt-note', text: `평균 드롭 기준 (EX+ 고기 ${ex.drop}개, 90헬 왕고기 ${hell90.drop}개)` }));
   }
 
   // ---- Speed comparison ----
@@ -169,7 +169,7 @@
     const A = stageOf('a'), B = stageOf('b');
     const r = C.compareSpeed({ honor: A.honor, seconds: C.parseTime(st.a.time) }, { honor: B.honor, seconds: C.parseTime(st.b.time) });
     if (!r) {
-      resultEl.replaceChildren(h('p', { class: 'speed-line muted', text: '분:초 형식으로 시간을 적으면 비교해 드려요. (예: 1:30)' }), h('p', { class: 'speed-sub', text: ' ' }));
+      resultEl.replaceChildren(h('p', { class: 'speed-line muted', text: '시간을 분:초 형식으로 적어 주세요 (예: 1:30)' }), h('p', { class: 'speed-sub', text: ' ' }));
       return;
     }
     const sub = `시간당 ${A.name} ${C.korNum(r.perHour[0])} · ${B.name} ${C.korNum(r.perHour[1])}`;

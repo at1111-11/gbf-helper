@@ -51,8 +51,8 @@
     siete: [blue('400만', 'sand', '1.0%', { more: [['infinito', '1%']] })], cosmos: [blue('400만', 'sand', '1.0%')], agastia: [blue('400만', 'sand', '1.0%')],
     martial: [blue('500만', 'sand', '1.0%')], esoteric: [blue('500만', 'sand', '1.0%')], virtuosic: [blue('500만', 'sand', '1.0%')],
     'belmervolk-hard': [blue('580만', 'sand', '1.0%')], 'nihuyvintae-hard': [blue('564만', 'sand', '1.0%')], 'zamalvoch-hard': [blue('552만', 'sand', '1.0%')],
-    // 0.2% of the HP like the other three, but the HP (2.889B) is still kamigame's estimate and the sand's rate is not known (2026-12-22)
-    'papahlukruva-hard': [blue('578만', 'sand', '?', { pre: '추정' })],
+    // same standard as the other three (user, 2026-12-23): 0.2% of the HP (kamigame's 2.889B) and 1% sand; not on the wiki yet
+    'papahlukruva-hard': [blue('578만', 'sand', '1.0%')],
     subaha: [gold('sand', '1.0%')], lucizero: [gold('sand', '1.0%')], hexachromatic: [gold('sand', '1.0%')], versusia: [gold('sand', '1.0%')]
   };
   const BOSSES = [

@@ -1,7 +1,7 @@
 // 재료판 tab (1.51.0, was 저널 "육성 재료" in 1.50.0): pick a target, switch its steps on or off, and see what the chosen steps cost together.
 (function (root) {
   const { h, bindTip } = root.GBF_UI;
-  const { TARGETS, ITEMS, SOURCES, SOURCE_DATE, total } = root.GBF_MATERIAL_DATA;
+  const { TARGETS, ITEMS, SOURCES, total } = root.GBF_MATERIAL_DATA;
   let app = null;
   const host = h('div', { class: 'ma-wrap' });
 
@@ -67,7 +67,7 @@
     }
     // What a step needs besides its items; dimmed while the step is off
     const words = s => [s.sub.replace(/^Lv\d+( · )?/, ''), s.note].filter(Boolean).join('. ');
-    const notes = [...target.steps.filter(words).map(s => [s.name, words(s), s.id]), ...(target.note ? [['공통', target.note]] : []), ['입수처', `${SOURCE_DATE.replace(/^(\d+)-(\d+)-(\d+)$/, '$1년 $2월')} 기준`]]
+    const notes = [...target.steps.filter(words).map(s => [s.name, words(s), s.id]), ...(target.note ? [['공통', target.note]] : [])]
       .map(([k, v, id]) => h('li', { dataset: { note: id || '' } }, h('b', { text: k }), ' ', v));
 
     function update(changed) {
@@ -94,7 +94,7 @@
         type: 'button', class: 'ma-target', dataset: { target: t.id }, 'aria-pressed': String(t === target),
         onclick: () => { st.target = t.id; app.save(); render(); host.querySelector(`[data-target="${t.id}"]`).focus({ preventScroll: true }); }
       }, h('img', { src: t.img, alt: '' }), h('span', { text: t.name })))),
-      h('div', { class: 'ma-head' }, h('span', { text: '필요한 단계만 켜면 재료를 합쳐서 보여줘요' }), h('span', { class: 'ma-alls' }, all)),
+      h('div', { class: 'ma-head' }, h('span', { class: 'ma-alls' }, all)),
       h('div', { class: 'ma-steps' }, rows.map(r => r.el)),
       h('div', { class: 'ma-bar' }, h('label', { class: 'ma-top' }, top, h('span', { text: '필요한 재료만 위로 올리기' })), h('span', { class: 'ma-hint', text: '재료를 누르면 입수처' })),
       grid,

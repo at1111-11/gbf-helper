@@ -243,8 +243,7 @@
         h('span', { class: 'pt-head-stamp' }, tipIcon({ img: P.ICONS.stamp.img, name: '이렇게요!', lines: [] }),
           h('span', null, isTouch() ? '각 아이콘을 누르면' : '각 아이콘에 커서를 올리면', h('br'), '상세 내용이 나와요.'))),
       b.opening ? opening(b.opening) : null,
-      board(b),
-      h('p', { class: 'note', text: '메모는 이 브라우저에만 저장돼요.' })
+      board(b)
     ].filter(Boolean));
     requestAnimationFrame(fitAll);
     // Text wraps differently when the panel width changes, so the boxes are re-fitted then (width only, to avoid loops).

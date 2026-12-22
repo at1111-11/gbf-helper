@@ -234,7 +234,7 @@
           holdTile('crystals', '보정석', 'img/item-crystal.webp', '개'),
           holdTile('singles', '단챠', 'img/gacha/ticket-1.webp', '장'),
           holdTile('tens', '10연', 'img/gacha/ticket-10.webp', '장')),
-        h('div', { class: 'gc-sub' }, h('span', { class: 'gc-sub-name', text: '앞으로 받을 이벤트' }), h('span', { class: 'gc-sub-hint', text: '눌러서 켜기·끄기 · +1은 한 번 더' })),
+        h('div', { class: 'gc-sub' }, h('span', { class: 'gc-sub-name', text: '앞으로 받을 이벤트' })),
         h('div', { class: 'gc-events' }, D.GACHA_EVENTS.map(eventBanner)),
         heldTotal()),
       card('획득 확률',
