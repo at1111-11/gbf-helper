@@ -344,9 +344,25 @@ test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 withou
   require('../js/stack.js');
   const { BUFFS, MORE, ROWS, sidesOf, relation } = g.GBF_STACK;
   assert.ok(ROWS.length > 800);
-  // 1.60.0 (user): only buffs whose sides the wiki names; nothing split by how it is given (어빌 / 오의 / 소환 …)
-  assert.deepEqual(BUFFS.map(b => b.id), ['echo', 'amp', 'sup', 'hon', 'ta']);
-  assert.ok(ROWS.every(r => r.buff === 'echo' || !['sk', 'ca', 'su', 'pa', 'st'].includes(r.side)));
+  // 1.60.0 (user): buffs without a confirmed side stay out. 1.61.0 (user): every side the wiki does confirm is shown.
+  assert.deepEqual(BUFFS.map(b => b.id), ['echo', 'amp', 'sup', 'hon', 'atk', 'ta', 'lim', 'cbg', 'def', 'cut']);
+  const bySource = { echo: ['ca', 'su'], ta: ['ca', 'su'], cbg: ['sk', 'ca', 'su', 'pa'], atk: ['su'], def: ['su'] }; // the wiki itself splits these by how they are given
+  for (const r of ROWS) if (['sk', 'ca', 'su', 'pa', 'st'].includes(r.side)) assert.ok((bySource[r.buff] || []).includes(r.side), r.buff + r.side + r.name);
+  // the ability number at the icon's top right: 1–4 on character abilities only, never on support skills, 오의, jobs, weapons or summons
+  assert.ok(ROWS.every(r => /^[1-4]?$/.test(r.no) && (!r.no || (r.kind === 'c' && r.icon >= 0))));
+  const no = (n, skill) => (ROWS.find(r => r.wiki === n && r.skill === skill) || {}).no;
+  assert.deepEqual([no('Tien', 'Stardust'), no('Tien', "Ten-Wolf's Triumph"), no('Tien (Halloween)', 'Spectral Light'), no('Alanaan', 'Renatian Creed'), no('Naoise (Fire)', 'x')], ['3', '4', '3', '2', undefined]);
+  assert.equal(no('Percival (Grand)', 'Cardinal Procession'), ''); assert.equal(no('Percival (Grand)', 'Stolze Flamme'), '');
+  const amount = b => { const a = ROWS.filter(r => r.buff === b); return a.filter(r => r.amount).length / a.length; };
+  assert.ok(amount('echo') > .9 && amount('cut') === 1 && amount('cbg') === 1 && amount('sup') > .98 && amount('hon') > .7, 'amounts are filled in');
+  assert.equal(ROWS.find(r => r.wiki === 'Percival' && r.skill === 'Traeumerei' && r.buff === 'echo').amount, '30%'); // not the 60% of its 혼신
+  assert.equal(ROWS.find(r => r.wiki === 'Percival' && r.skill === 'Traeumerei' && r.buff === 'hon').amount, '~60%');
+  const cut = ROWS.filter(r => r.buff === 'cut'), sk = (side, who) => cut.filter(r => r.side === side && (!who || r.who === who));
+  assert.equal(relation(sk('Ask', 'all')[0], sk('Ask', 'all')[1]), 'one');  // same kind, same source
+  assert.equal(relation(sk('Ask', 'all')[0], sk('Asu')[0]), 'both');         // same kind, another source
+  assert.equal(relation(sk('Ask', 'all')[0], sk('Wsk')[0]), 'both');         // another kind
+  const pp = ROWS.filter(r => r.side === 'pp'); assert.equal(relation(pp[0], pp[1]), 'both');
+  const lim = side => ROWS.filter(r => r.buff === 'lim' && r.side === side); assert.equal(relation(lim('na')[0], lim('na')[1]), 'one'); assert.equal(relation(lim('na')[0], lim('ab')[0]), 'both');
   for (const b of BUFFS) for (const el of 'FWENLD') assert.ok(ROWS.some(r => r.buff === b.id && (r.el === el || r.el === '*')), b.id + el + ' is not an empty page');
   assert.ok(BUFFS.every(b => sidesOf(b.id).every(s => s[0] !== 'x' && !/미확인/.test(s[1] + s[3]))) && ROWS.every(r => r.side !== 'x'));
   for (const e of E.ENTS) assert.ok(e[2] && e[5] < E.SHEETS[e[4]] && !/undefined/.test(e[2] + e[3]), e.join());

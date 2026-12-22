@@ -1418,7 +1418,10 @@ button.ma-item:focus-visible { outline: 2px solid var(--gold); outline-offset: -
 .ek-pick.bad { background: #7a1f12; border-color: #e0573f; }
 .ek-pick.empty { background: rgba(255, 240, 210, .05); border: 1px dashed rgba(217, 183, 122, .3); cursor: default; }
 .ek-info, .ek-result { margin: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ek-skill { background-repeat: no-repeat; }
+.ek-skill { position: relative; background-repeat: no-repeat; }
+.ek-no { position: absolute; top: -4px; right: -5px; min-width: 13px; height: 13px; border-radius: 4px; font-size: 10px; line-height: 13px; font-weight: 900; font-style: normal; text-align: center; color: #fff; background: #1c120a; box-shadow: 0 0 0 1px var(--gold); }
+.ek-info .ek-skill:has(.ek-no) { margin-right: 5px; }
+.ek-info .ek-no { top: -3px; right: -5px; min-width: 11px; height: 11px; font-size: 9px; line-height: 11px; }
 .ek-info .ek-skill { flex: none; width: 18px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px #000; }
 .ek-info { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 5px; height: 20px; font-size: 11px; line-height: 16px; font-weight: 700; color: var(--parch); }
 .ek-result { height: 18px; font-size: 12.5px; line-height: 18px; font-weight: 900; color: var(--gold); }
@@ -1443,10 +1446,10 @@ button.ma-item:focus-visible { outline: 2px solid var(--gold); outline-offset: -
 .ek-more p { display: flex; align-items: flex-start; gap: 7px; margin: 7px 0 0; font-size: 11px; line-height: 1.45; font-weight: 700; color: #5a3a1a; word-break: keep-all; overflow-wrap: anywhere; }
 .ek-more p b { display: block; font-size: 12px; font-weight: 900; color: #3a2205; }
 .ek-more .sk-how { width: 48px; padding: 3px 0; text-align: center; }
-.ek-meta { display: flex; align-items: center; justify-content: center; gap: 4px; height: 24px; margin-top: auto; }
+.ek-meta { display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding-top: 4px; margin-top: auto; }
 .ek-meta .ek-skill { flex: none; width: 24px; height: 24px; border-radius: 4px; box-shadow: 0 0 0 1px #3a2416; }
 .ek-meta > span:last-child { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
-.ek-meta b { font-size: 9px; line-height: 11px; font-weight: 800; letter-spacing: -.5px; white-space: nowrap; }
+.ek-meta b { font-size: 10.5px; line-height: 12px; font-weight: 800; letter-spacing: -.5px; white-space: nowrap; }
 .ek-who { padding: 0 4px; border-radius: 3px; font-size: 9px; line-height: 12px; font-weight: 800; font-style: normal; white-space: nowrap; color: #fff; background: #6b5138; }
 .ek-who[data-who="all"] { background: #2f6a9c; }
 .ek-who[data-who="one"] { background: #8a6414; }

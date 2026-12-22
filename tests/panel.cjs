@@ -1574,7 +1574,7 @@ const PARTS = {
     await ek('a', '알라난').click();
     await expect(page.locator('.ek-result')).toHaveText('빨간 버프는 같은 항이라 하나만 적용돼요');
     await expect(page.locator('.ek-pick.bad')).toHaveCount(2);
-    await expect(page.locator('.ek-info')).toHaveText('알라난 · 어빌 A항 · 전체');
+    await expect(page.locator('.ek-info')).toHaveText('2알라난 · 어빌 A항 · 2어빌 · 전체 · 30%');
     await expect(page.locator('.ek-info .ek-skill')).toHaveCount(1); // the ability's icon
     assert.ok(await page.locator('.ek-tile').evaluateAll(t => t.filter(x => !x.closest('[data-side="su"], [data-side="ss"]') && !x.querySelector('.ek-skill')).length === 0), 'every entry shows its skill icon');
     await ek('a', '알라난').click();
@@ -1590,6 +1590,12 @@ const PARTS = {
     assert.deepEqual(names.filter(n => !(n.mid && n.under)), [], 'names stand right below the picture');
     const SEASON = /수영복|유카타|할로윈|크리스마스|발렌타인|리미티드|드레스업|이벤트|배포|새 버전|[화수토풍광암]속성/;
     assert.deepEqual(names.filter(n => SEASON.test(n.t)), [], 'no season or element words on a name');
+    // the ability's number sits at the top right of its icon; support skills and 오의 have none; amounts are shown (user, 1.61.0)
+    const nos = await page.locator('.ek-tile .ek-skill').evaluateAll(is => is.map(i => { const n = i.querySelector('.ek-no'), a = i.getBoundingClientRect(), b = n && n.getBoundingClientRect();
+      return { side: i.closest('.sk-card').dataset.side, no: n && n.textContent, right: !n || (b.left > a.left + a.width / 2 - 1 && b.top < a.top + 1 && b.bottom < a.top + a.height / 2) }; }));
+    assert.ok(nos.filter(n => n.no).length > 20 && nos.every(n => n.right && (n.no === null || /^[1-4]$/.test(n.no))));
+    assert.ok(nos.filter(n => ['ca', 'qA', 'qB', 'qC'].includes(n.side)).every(n => n.no === null), 'support skills and 오의 have no number');
+    assert.ok(await page.locator('.ek-tile').evaluateAll(t => t.filter(x => x.querySelector('.ek-meta b')).length / t.length) > .85, 'amounts');
     // other buffs: 혼신 has two sides that work together
     await page.locator('.ek-buff[data-buff="hon"]').click();
     await expect(page.locator('.ek-title b')).toHaveText('혼신 (버프)');
@@ -1609,19 +1615,24 @@ const PARTS = {
     await page.locator('.sk-card[data-side="se"] .ek-tile[aria-label^="오메가 무기,"]').click();
     await expect(page.locator('.ek-result')).toHaveText('빨간 버프는 같은 항이라 하나만 적용돼요');
     const buffIds = await page.locator('.ek-buff').evaluateAll(b => b.map(x => x.dataset.buff));
-    assert.deepEqual(buffIds, ['echo', 'amp', 'sup', 'hon', 'ta']); // only buffs whose sides the wiki names (user, 1.60.0)
-    assert.ok(!/거는 방식|확인되지/.test(await page.locator('#tab-stack').innerText()));
+    assert.deepEqual(buffIds, ['echo', 'amp', 'sup', 'hon', 'atk', 'ta', 'lim', 'cbg', 'def', 'cut']); // every buff whose sides the wiki confirms (user, 1.61.0)
+    // 데미지 컷: kinds and sources each have their side
+    await page.locator('.ek-buff[data-buff="cut"]').click();
+    await page.locator('.sk-card[data-side="Ask"] .ek-tile').first().click();
+    await page.locator('.sk-card[data-side="Nsk"] .ek-tile').first().click();
+    await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
       // every buff in one pass inside the page; elements take turns so all of them are seen at each width
       const bad = await page.evaluate(() => { const out = []; const els = [...document.querySelectorAll('.ek-el')];
         [...document.querySelectorAll('.ek-buff')].forEach((b, i) => { b.click(); for (const e of i % 4 ? [els[i % 6], els[(i + 3) % 6]] : els) { e.click();
-          for (const x of document.querySelectorAll('.sk-wrap *')) if (x.clientWidth && x.scrollWidth > x.clientWidth + 1) out.push(b.dataset.buff + e.dataset.el + ' ' + x.className + ' ' + x.textContent.slice(0, 40)); } });
+          for (const n of document.querySelectorAll('.ek-tile .ek-no')) { const p = n.getBoundingClientRect(), t = n.closest('.ek-tile').getBoundingClientRect(), b = n.closest('.ek-meta').querySelector('.ek-who').getBoundingClientRect(); if (p.right > t.right || p.right > b.left + .5) out.push('number touches something ' + n.closest('.ek-tile').textContent); }
+          for (const x of document.querySelectorAll('.sk-wrap *:not(.ek-skill)')) if (x.clientWidth && x.scrollWidth > x.clientWidth + 1) out.push(b.dataset.buff + e.dataset.el + ' ' + x.className + ' ' + x.textContent.slice(0, 40)); } });
         return out; });
       assert.deepEqual(bad.slice(0, 12), [], `항 체크 text cut at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    checks.push('항 체크: 위키에 항이 적힌 버프 5종, 이름은 그림 아래·시즌/속성 표기 없음, 귀걸이(증뎀)·천사 무기(증폭)는 같은 항끼리 하나만, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
+    checks.push('항 체크: 위키에 항이 적힌 버프 10종, 어빌 아이콘 오른쪽 위에 번호(서포트·오의 없음), 수치, 이름은 그림 아래·시즌/속성 표기 없음, 귀걸이(증뎀)·천사 무기(증폭)는 같은 항끼리 하나만, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
   }
 };
 
