@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>베인 노트</title>
   <link rel="icon" href="icons/icon32.png">
-  <meta name="description" content="그랑블루 판타지 월간교환 체크리스트, 가챠·극성기 계산기, 고전장 정보, 레이드 공략 검색, 보스 패턴표, 육성 재료, 겹치는 항, 용어집">
+  <meta name="description" content="그랑블루 판타지 월간교환 체크리스트, 가챠·극성기 계산기, 고전장 정보, 레이드 공략 검색, 보스 패턴표, 육성 재료, 추격 겹침표, 용어집">
   <meta name="theme-color" content="#2a1a10">
   <link rel="stylesheet" href="panel.css">
 </head>
@@ -14,15 +14,15 @@
     <nav class="tabs" role="tablist" aria-label="기능">
       <button type="button" class="tile tile-monthly" role="tab" data-tab="monthly" aria-selected="true">
         <span class="tile-icons" aria-hidden="true"><img src="img/item-gold.webp" alt=""><img src="img/item-half.webp" alt=""><img src="img/item-seed.webp" alt=""></span>
-        <span class="tile-text">월간교환</span>
+        <span class="tile-text">월간<wbr>교환</span>
       </button>
       <button type="button" class="tile tile-search" role="tab" data-tab="search" aria-selected="false">
         <span class="tile-icons yt" aria-hidden="true"></span>
         <span class="tile-text">레이드 탐색기</span>
       </button>
-      <button type="button" class="tile tile-trehun" role="tab" data-tab="trehun" aria-selected="false">
-        <span class="tile-icons" aria-hidden="true"><img src="img/item-crystal.webp" alt=""><img src="img/item-stellar.jpg" alt=""></span>
-        <span class="tile-text">계산기</span>
+      <button type="button" class="tile tile-gacha" role="tab" data-tab="gacha" aria-selected="false">
+        <span class="tile-icons" aria-hidden="true"><img src="img/item-crystal.webp" alt=""></span>
+        <span class="tile-text">가챠 계산기</span>
       </button>
       <button type="button" class="tile tile-gw" role="tab" data-tab="gw" aria-selected="false">
         <span class="tile-icons" aria-hidden="true"><img src="img/gw/g-meat.webp" alt=""></span>
@@ -32,6 +32,10 @@
         <span class="tile-icons" aria-hidden="true"><img src="img/raids/versusia.webp" alt=""></span>
         <span class="tile-text">패턴표</span>
       </button>
+      <button type="button" class="tile tile-material" role="tab" data-tab="material" aria-selected="false">
+        <span class="tile-icons" aria-hidden="true"><img src="img/mat/nwq.webp" alt=""></span>
+        <span class="tile-text">재료판</span>
+      </button>
       <button type="button" class="tile tile-recommend" role="tab" data-tab="recommend" aria-selected="false">
         <span class="tile-icons" aria-hidden="true"><img src="icons/icon48.png" alt=""></span>
         <span class="tile-text">저널</span>
@@ -40,16 +44,19 @@
   </header>
   <main>
     <div id="tab-monthly" class="tab" role="tabpanel"></div>
-    <div id="tab-trehun" class="tab" role="tabpanel" hidden>
+    <div id="tab-gacha" class="tab" role="tabpanel" hidden>
       <section id="calc-gacha" class="calc-sec" aria-label="가챠 계산기"></section>
+    </div>
+    <div id="tab-gw" class="tab" role="tabpanel" hidden>
+      <div id="gw-main"></div>
       <section class="calc-sec" aria-label="극성기 계산기">
-        <h2 class="calc-title"><img src="img/item-stellar.jpg" alt=""><span>극성기 계산기</span><img src="img/item-stellar.jpg" alt=""></h2>
+        <h2 class="ribbon"><span>극성기 계산기</span></h2>
         <div id="calc-trehun"></div>
       </section>
     </div>
-    <div id="tab-gw" class="tab" role="tabpanel" hidden></div>
     <div id="tab-search" class="tab" role="tabpanel" hidden></div>
     <div id="tab-pattern" class="tab" role="tabpanel" hidden></div>
+    <div id="tab-material" class="tab" role="tabpanel" hidden></div>
     <div id="tab-recommend" class="tab" role="tabpanel" hidden></div>
   </main>
   <script src="js/data.js"></script>
@@ -69,6 +76,7 @@
   <script src="js/setting.js"></script>
   <script src="js/material-data.js"></script>
   <script src="js/material.js"></script>
+  <script src="js/echo-data.js"></script>
   <script src="js/stack.js"></script>
   <script src="js/recommend.js"></script>
   <script src="js/panel.js"></script>

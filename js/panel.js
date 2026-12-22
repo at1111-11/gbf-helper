@@ -4,6 +4,7 @@
   const C = root.GBF_CORE;
   const Store = root.GBF_STORE;
   const { toast } = root.GBF_UI;
+  const TABS = ['monthly', 'search', 'gacha', 'gw', 'pattern', 'material', 'recommend'];
 
   // Settings as text with object keys in a fixed order: chrome.storage hands objects back with their keys
   // sorted, so plain JSON text never matched and every save redrew all tabs (typing lost the cursor).
@@ -56,7 +57,9 @@
     state.search = root.GBF_SEARCH.normalize(state.search);
     state.pattern = root.GBF_PATTERN.normalize(state.pattern);
     state.material = root.GBF_MATERIAL.normalize(state.material);
-    if (!['monthly', 'trehun', 'gw', 'search', 'pattern', 'recommend'].includes(state.tab)) state.tab = 'monthly';
+    // 1.51.0: the 계산기 tab became 가챠 계산기; 극성기 계산기 moved to 고전장 and 육성 재료 got its own tab.
+    if (state.tab === 'trehun') state.tab = 'gacha';
+    if (!TABS.includes(state.tab)) state.tab = 'monthly';
     return state;
   }
 
@@ -86,14 +89,9 @@
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
       btn.tabIndex = on ? 0 : -1;
     }
-    document.getElementById('tab-monthly').hidden = tab !== 'monthly';
-    document.getElementById('tab-trehun').hidden = tab !== 'trehun';
-    document.getElementById('tab-gw').hidden = tab !== 'gw';
-    document.getElementById('tab-search').hidden = tab !== 'search';
-    document.getElementById('tab-pattern').hidden = tab !== 'pattern';
-    document.getElementById('tab-recommend').hidden = tab !== 'recommend';
+    for (const id of TABS) document.getElementById(`tab-${id}`).hidden = tab !== id;
     if (tab === 'pattern' && root.GBF_PATTERN) requestAnimationFrame(() => root.GBF_PATTERN.refresh());
-    if (tab === 'trehun' && root.GBF_TREHUN) root.GBF_TREHUN.fit();
+    if (tab === 'gw' && root.GBF_TREHUN) root.GBF_TREHUN.fit();
   }
 
   function updateHeaderHeight() {
@@ -119,7 +117,7 @@
     root.GBF_PATTERN.mount(app);
     root.GBF_MATERIAL.mount(app);
     root.GBF_RECOMMEND.mount(app);
-    if (app.state.tab === 'trehun') root.GBF_TREHUN.fit();
+    if (app.state.tab === 'gw') root.GBF_TREHUN.fit();
     updateHeaderHeight();
     window.addEventListener('resize', updateHeaderHeight);
 

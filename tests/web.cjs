@@ -24,13 +24,13 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     const a = await open(desk), b = await open(desk);
     await a.locator('[data-tab="gw"]').click();
     await a.locator('[data-meat="goal"]').fill('12');
-    await b.locator('[data-tab="recommend"]').click();
+    await b.locator('[data-tab="material"]').click();
     await b.locator('.ma-target[data-target="opus"]').click();
     await expect.poll(async () => { const s = await saved(b); return [s.gw.meat.goal, s.material.target]; }).toEqual(['12', 'opus']);
     await expect(b.locator('[data-meat="goal"]')).toHaveValue('12');
     await expect(a.locator('.ma-target[data-target="opus"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(a.locator('#tab-gw')).toBeVisible(); // each browser tab stays on the page it shows
-    await expect(b.locator('#tab-recommend')).toBeVisible();
+    await expect(b.locator('#tab-material')).toBeVisible();
     // going back to an earlier value in the other tab counts as a change too
     await a.locator('[data-tab="gw"]').click();
     await a.locator('[data-meat="goal"]').fill('1');

@@ -127,7 +127,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual(broken, []);
     assert.equal(await page.locator('.tile-monthly .tile-icons img').evaluateAll(els => els.filter(e => getComputedStyle(e).display !== 'none').length), 3, '월간교환 tab shows 골드문 · 반홍 · 시드');
     assert.equal(await page.locator('.tile-pattern .tile-icons img').getAttribute('src'), 'img/raids/versusia.webp');
-    assert.deepEqual(await page.locator('.tile .tile-text').allInnerTexts().then(t => t.map(x => x.replace(/s+/g, ' ').trim())), ['월간교환', '레이드 탐색기', '계산기', '고전장', '패턴표', '저널']); // 고전장 after 계산기 (2026-12-08)
+    assert.deepEqual(await page.locator('.tile .tile-text').allInnerTexts().then(t => t.map(x => x.replace(/s+/g, ' ').trim())), ['월간교환', '레이드 탐색기', '가챠 계산기', '고전장', '패턴표', '재료판', '저널']); // 1.51.0: 극성기·고기 계산기 → 고전장, 육성 재료 → 재료판 (user)
     await expect(page.locator('.tile-search .tile-icons.yt')).toHaveCount(1); // YouTube-style icon
     assert.equal(await page.locator('.tile-recommend .tile-icons img').getAttribute('src'), 'icons/icon48.png'); // the extension's own icon
     await expect(page.locator('#tab-monthly .note')).toHaveCount(0); // usage note removed
@@ -137,7 +137,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-card')).toHaveCount(5);
     await expect(page.locator('#tab-recommend .rc-hero img[src="img/vane.webp"]')).toHaveCount(0);
     assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] .rc-ribbon').allTextContents().then(t => t.map(x => x.trim())), ['★ 공식 채널', '★ GBF.WIKI', '★ 루리아노트', 'GBFAL', '친구 찾기']); // 공식 first, 친구 찾기 last (2026-12-09)
-    await expect(page.locator('#tab-recommend > .ribbon')).toHaveText(['사이트', '유튜버', '브라우저 세팅', '육성 재료', '겹치는 항', '용어집']); // section lines like the other tabs
+    await expect(page.locator('#tab-recommend > .ribbon')).toHaveText(['사이트', '유튜버', '브라우저 세팅', '겹치는 항', '용어집']); // section lines like the other tabs
     // The round picture is the link (2026-11-27 request); the name is plain text.
     assert.deepEqual(await page.locator('#tab-recommend .rc-list[data-section="sites"] a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['https://granbluefantasy.com/ja/news/', 'https://x.com/granbluefantasy', 'https://gbf.wiki/', 'https://lyria-note-korean.com/', 'https://mizagbf.github.io/GBFAL/index.html', 'https://gbf-to-me-my-friend.vercel.app/']);
     assert.deepEqual(await page.locator('#rc-sites-0 a.rc-portrait').evaluateAll(a => a.map(x => x.getAttribute('aria-label'))), ['공식 사이트 뉴스 열기', '공식 X 열기']); // two pictures share the 공식 card
@@ -191,8 +191,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#tab-recommend .rc-ribbon a')).toHaveCount(0);
     await expect(page.locator('#tab-recommend .rc-url')).toHaveCount(0); // no address line
     // Contents on top (above the 사이트 line): Journal-style section banners; each scrolls to its section.
-    assert.deepEqual(await page.locator('#tab-recommend > *').evaluateAll(els => els.map(e => e.classList[0])), ['rc-toc', 'ribbon', 'rc-list', 'ribbon', 'rc-list', 'ribbon', 'st-wrap', 'ribbon', 'ma-wrap', 'ribbon', 'sk-wrap', 'ribbon', 'gl-wrap']);
-    assert.deepEqual(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.map(x => x.alt)), ['사이트', '유튜버', '브라우저 세팅', '육성 재료', '겹치는 항', '용어집']);
+    assert.deepEqual(await page.locator('#tab-recommend > *').evaluateAll(els => els.map(e => e.classList[0])), ['rc-toc', 'ribbon', 'rc-list', 'ribbon', 'rc-list', 'ribbon', 'st-wrap', 'ribbon', 'sk-wrap', 'ribbon', 'gl-wrap']);
+    assert.deepEqual(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.map(x => x.alt)), ['사이트', '유튜버', '브라우저 세팅', '겹치는 항', '용어집']);
     assert.ok(await page.locator('#tab-recommend .rc-banner img').evaluateAll(i => i.every(x => x.complete && x.naturalWidth === 720)), 'banner pictures load');
     await page.screenshot({ path: path.join(out, 'journal-toc.png') });
     await page.setViewportSize({ width: 360, height: 400 });
@@ -657,12 +657,11 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.setViewportSize({ width: 360, height: 760 });
     checks.push('Shop rows stay compact and nothing scrolls sideways at 300/360/480px');
 
-    await page.getByRole('tab', { name: '계산기', exact: true }).click();
-    // 계산기 tab: 가챠 계산기 on top, the old 극성기 계산기 below under its own title (2026-12-08 requests).
-    assert.deepEqual(await page.locator('#tab-trehun .calc-title').allInnerTexts(), ['가챠 계산기', '극성기 계산기']);
+    await page.getByRole('tab', { name: '가챠 계산기' }).click();
+    assert.deepEqual(await page.locator('#tab-gacha .calc-title').allInnerTexts(), ['가챠 계산기']);
     // the ◆ beside each title became 보정석 / 극성핵 icons
-    assert.deepEqual(await page.locator('#tab-trehun .calc-title img').evaluateAll(i => i.map(x => x.getAttribute('src'))),
-      ['img/item-crystal.webp', 'img/item-crystal.webp', 'img/item-stellar.jpg', 'img/item-stellar.jpg']);
+    assert.deepEqual(await page.locator('#tab-gacha .calc-title img').evaluateAll(i => i.map(x => x.getAttribute('src'))),
+      ['img/item-crystal.webp', 'img/item-crystal.webp']);
     assert.deepEqual(await page.locator('#calc-gacha .gc-card-head').allInnerTexts(), ['보유 연차', '획득 확률']);
     // banners from the fewest 보정석 up, 10연 티켓 (서프라이즈, shown as 보정석 3,000) always last
     assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['단챠', '월초 플래티넘', '프리미엄 프라이데이', '신멸전', '십천중전기', '시나복각', '사상강림', '시나리오', '고전장', '10연티켓']); // first three added 2026-12-09
@@ -821,6 +820,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('[data-mult="summer"]')).not.toHaveClass(/set/);
     checks.push('가챠 계산기: 보정석·단챠·10연 → 56연; banners from the fewest 보정석 up with 10연티켓 (보정석 3,000) last, 4 a row; a banner press turns it on/off, only +1 stacks (×2 badge); 획득 확률 has its own draw count: 0.3%·300연 = 59.4 / 22.7 / 6.3 / 1.3 / 0.2% for 1~5장 이상, 수영복/소환석, 할로윈통합 0.2%, 서불석, typed rates; ×2 → ×3 → none per rate; typing keeps the cursor; nothing moves; remembered; fits at 300/360/480px; title icons; clear button');
 
+    await page.getByRole('tab', { name: '고전장' }).click(); // 1.51.0: 극성기 계산기 lives at the bottom of 고전장
     await page.waitForTimeout(150); // let the fragment text settle its size
     await expect(page.locator('#resItem')).toHaveText('0.359%');
     await expect(page.locator('#resItemRuns')).toHaveText('평균 278.5회에 1개');
@@ -886,7 +886,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     assert.deepEqual(await slotEl('chara').locator('.tc-slot-pic img').evaluate(i => [i.naturalWidth, i.naturalHeight]), [48, 48], 'SR 리처드 picture is a 48px square like the others');
     await choose(slotEl('chara'), 'minic');
     await buffEl('crew').click(); await expect(popEl).toHaveCount(1);
-    await page.locator('#tab-trehun .calc-title').last().click(); // a press outside closes the picker
+    await page.locator('#tab-gw .ribbon').last().click(); // a press outside closes the picker
     await expect(popEl).toHaveCount(0);
     assert.deepEqual(await boxes(page, watchCalc), rowsBefore, 'calculator layout moved');
     await choose(slotEl('weapon'), 'none'); await buffEl('tears').click(); await popEl.locator('.tc-opt', { hasText: '기본' }).click(); await page.keyboard.press('Escape');
@@ -894,7 +894,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
 
     await slotEl('dbee').click();
     await page.reload(); await ready();
-    await expect(page.locator('#tab-trehun')).toBeVisible();
+    await expect(page.locator('#tab-gw')).toBeVisible();
     await expect(page.locator('#calc-trehun .tc-hell[aria-pressed="true"]')).toHaveText('250헬4.5%');
     await expect(slotEl('chara').locator('.tc-slot-name')).toHaveText('미믹베리');
     await expect(buffEl('trehun').locator('.tc-buff-val')).toHaveText('Lv10 · 70%');
@@ -938,6 +938,10 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await expect(page.locator('#tab-gw')).toBeVisible();
     assert.deepEqual(await page.locator('.gw-row').evaluateAll(els => els.map(e => e.dataset.stage)), ['exp', 'h90', 'h95', 'h100', 'h150', 'h200', 'h250']);
     const rowOf = id => page.locator(`.gw-row[data-stage="${id}"]`);
+    await page.setViewportSize({ width: 300, height: 760 });
+    assert.ok(await page.locator('.speed-line').evaluate(e => e.scrollWidth <= e.clientWidth), '속도 비교 sentence fits at 300px');
+    assert.ok(await page.locator('.mt-big b, .mt-row > *').evaluateAll(a => a.every(e => e.scrollWidth <= e.clientWidth + 1)));
+    await page.setViewportSize({ width: 360, height: 760 });
     assert.deepEqual(await rowOf('h100').locator('.gw-stat b').allInnerTexts(), ['2억 8,875만', '15', '265만']);
     await expect(rowOf('h100').locator('.gw-sub')).toHaveText(' · 후반 14');
     const cut = await page.locator('.gw-stat > *').evaluateAll(els => els.filter(k => k.scrollWidth > k.clientWidth + 0.5).map(k => k.textContent));
@@ -1114,9 +1118,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     // Source notes only on 레이드 탐색기; 계산기 (극성기) shows the reference site as a link.
     const notes = await page.locator('.tab .note').allTextContents();
     assert.ok(notes.every(n => !/gbf\.wiki|kamigame|GameWith|출처|수량:/.test(n)), 'no source notes at the bottom: ' + notes);
-    await expect(page.locator('#tab-trehun .note')).toHaveText('참고 사이트 : liliel.web.fc2.com');
-    await expect(page.locator('#tab-trehun .note a')).toHaveCount(0); // plain text, not a link
-    await expect(page.locator('#tab-gw .note')).toHaveCount(0);
+    await expect(page.locator('#tab-gw .note')).toHaveText('참고 사이트 : liliel.web.fc2.com');
+    await expect(page.locator('#tab-gw .note a')).toHaveCount(0); // plain text, not a link
     checks.push('검색기: pick 육룡 → 윌나스 + 풀오토·솔로·편성·주회 gives "グラブル ウィルナス フルオート ソロ 編成 周回" / English, game-name switch, 고전장 with 화 + 150헬, YouTube button opens the search, remembered, credit "도움 : ww99w"');
     await page.setViewportSize({ width: 360, height: 1100 });
     await page.screenshot({ path: path.join(out, 'search.png') });
@@ -1385,7 +1388,7 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.setViewportSize({ width: 360, height: 760 });
     for (const width of [300, 360, 480]) {
       await page.setViewportSize({ width, height: 760 });
-      for (const tab of ['고전장', '레이드 탐색기', '패턴표', '저널']) {
+      for (const tab of ['고전장', '레이드 탐색기', '가챠 계산기', '패턴표', '재료판', '저널']) {
         await page.getByRole('tab', { name: tab }).click();
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.ok(over <= 0, `${tab} overflows by ${over}px at ${width}px`);
@@ -1398,10 +1401,10 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
       assert.deepEqual(clippedTabs, [], `tab names cut at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    checks.push('고전장, 검색기, 패턴표 and the six tabs fit at 300/360/480px (no tab name, raid name, honor or phase name cut)');
+    checks.push('고전장, 검색기, 패턴표 and the seven tabs fit at 300/360/480px (no tab name, raid name, honor or phase name cut)');
     // 1.50.0 고기 계산기: typing changes numbers only, remembered after reopening
     await page.getByRole('tab', { name: '고전장' }).click();
-    await expect(page.locator('#tab-gw > .ribbon')).toHaveText(['단계별 정보', '고기 계산기', '속도 비교']);
+    await expect(page.locator('#tab-gw .ribbon')).toHaveText(['단계별 정보', '속도 비교', '고기 계산기', '극성기 계산기']);
     const mtWatch = '.mt, .mt-big, .mt-row, .mt-row > *, .mt-goal, .mt .speed-sub, .mt-note';
     const mtBox = await boxes(page, mtWatch);
     await page.locator('[data-meat="goal"]').fill('20');
@@ -1426,8 +1429,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     await page.setViewportSize({ width: 360, height: 760 });
     checks.push('고기 계산기: 20억 → 고기 1,925 · 왕고기 500 (90헬 385판), 가진 고기만큼 빠짐, 200헬은 왕고기 0, 입력해도 칸이 안 움직임');
 
-    // 1.50.0 육성 재료 / 겹치는 항
-    await page.getByRole('tab', { name: '저널' }).click();
+    // 재료판 (1.51.0: its own tab)
+    await page.getByRole('tab', { name: '재료판' }).click();
     await page.locator('.ma-target[data-target="world"]').click();
     await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('90');
     const maWatch = '.ma-wrap, .ma-item, .ma-step, .ma-target, .ma-all';
@@ -1447,13 +1450,46 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
         const bad = await page.locator('.ma-wrap *').evaluateAll(els => els.filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
         assert.deepEqual(bad, [], `육성 재료 text cut at ${width}px`);
       }
-      const bad = await page.locator('.sk-wrap *').evaluateAll(els => els.filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
-      assert.deepEqual(bad, [], `겹치는 항 text cut at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    await expect(page.locator('.sk-card')).toHaveCount(9);
-    assert.ok(await page.locator('.ma-wrap img, .sk-wrap img').evaluateAll(async is => { for (const i of is) { i.loading = 'eager'; await i.decode(); } return is.every(i => i.naturalWidth); }), 'material and bracket icons load');
-    checks.push('저널 육성 재료: 대상 8개, 단계를 끄고 켜면 합계만 바뀌고 칸은 그대로, 기억됨 · 겹치는 항 카드 9장, 300/360/480px 잘림 없음');
+    assert.ok(await page.locator('.ma-wrap img').evaluateAll(async is => { for (const i of is) { i.loading = 'eager'; await i.decode(); } return is.every(i => i.naturalWidth); }), 'material icons load');
+    checks.push('재료판: 대상 8개, 단계를 끄고 켜면 합계만 바뀌고 칸은 그대로, 기억됨');
+
+    // 1.51.0 저널 겹치는 항: 추격 sides per element; picking changes colours and the fixed board only
+    await page.getByRole('tab', { name: '저널' }).click();
+    const ek = (side, name) => page.locator(`.sk-card[data-side="${side}"] .ek-tile[aria-label^="${name},"]`).first();
+    await expect(page.locator('.ek-el[data-el="F"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.ek-result')).toHaveText('같은 항은 하나만, 다른 항은 같이 적용돼요');
+    const ekWatch = '.ek-list .sk-card, .ek-tile, .ek-el, .ek-note'; // the board itself is sticky, so only its height is checked
+    const boardH = () => page.locator('.ek-board').evaluate(e => e.offsetHeight);
+    const ekBoard = await boardH();
+    const ekBox = await boxes(page, ekWatch);
+    await ek('a', '유엘').click();
+    await expect(ek('a', '알라난')).toHaveClass(/near/);
+    await expect(ek('b', '퍼시발')).not.toHaveClass(/near/);
+    await ek('b', '퍼시발').click();
+    await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
+    await ek('a', '알라난').click();
+    await expect(page.locator('.ek-result')).toHaveText('빨간 추격은 같은 항이라 하나만 적용돼요');
+    await expect(page.locator('.ek-pick.bad')).toHaveCount(2);
+    await expect(page.locator('.ek-info')).toHaveText('알라난 · 어빌 A항 · 전체');
+    await expect(page.locator('.ek-info .ek-skill')).toHaveCount(1); // the ability's icon
+    assert.ok(await page.locator('.ek-tile').evaluateAll(t => t.filter(x => !x.closest('[data-side="su"], [data-side="ss"]') && !x.querySelector('.ek-skill')).length === 0), 'every entry shows its skill icon');
+    await ek('a', '알라난').click();
+    await ek('b', '그레아').click(); // two self-only buffs sit on different characters
+    await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
+    assert.deepEqual(await boxes(page, ekWatch), ekBox, '겹치는 항 moved while picking');
+    assert.equal(await boardH(), ekBoard, 'the picks board keeps its height');
+    for (const width of [300, 360, 480]) {
+      await page.setViewportSize({ width, height: 760 });
+      for (const b of await page.locator('.ek-el').all()) {
+        await b.click();
+        const bad = await page.locator('.sk-wrap *').evaluateAll(els => els.filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+        assert.deepEqual(bad, [], `겹치는 항 text cut at ${width}px`);
+      }
+    }
+    await page.setViewportSize({ width: 360, height: 760 });
+    checks.push('저널 겹치는 항(추격): 속성별 목록, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
 
     assert.deepEqual(errors, []);
     assert.deepEqual(outside, [], 'the extension must not request anything outside itself');

@@ -183,19 +183,19 @@
   }
 
   function render() {
-    const host = document.getElementById('tab-gw');
+    const host = document.getElementById('gw-main');
     if (!host || !app) return;
     const el = element();
     resultEl = h('div', { class: 'speed-result', id: 'speedResult', 'aria-live': 'polite' });
     host.replaceChildren(
       h('h2', { class: 'ribbon' }, h('span', { text: '단계별 정보' })),
       h('div', { class: 'shops' }, D.GW_STAGES.map(row)),
-      h('h2', { class: 'ribbon' }, h('span', { text: '고기 계산기' })),
-      meatBox(),
       h('h2', { class: 'ribbon' }, h('span', { text: '속도 비교' })),
       h('div', { class: 'speed' },
         h('div', { class: 'speed-inputs' }, side('a'), h('span', { class: 'vs', text: 'vs' }), side('b')),
-        resultEl));
+        resultEl),
+      h('h2', { class: 'ribbon' }, h('span', { text: '고기 계산기' })),
+      meatBox());
     renderMeat();
     renderResult();
   }

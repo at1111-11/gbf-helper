@@ -308,6 +308,29 @@ test('육성 재료 data (1.50.0)', () => {
   assert.ok(none.every(x => x[1] === 0));
 });
 
+test('추격 겹침 data and rules (1.51.0)', () => {
+  const E = require('../js/echo-data.js');
+  const g = globalThis; g.GBF_UI = g.GBF_UI || { h: () => null };
+  require('../js/stack.js');
+  const { SIDES, clash } = g.GBF_STACK;
+  assert.ok(E.ROWS.length > 600);
+  for (const r of E.ROWS) {
+    assert.ok(SIDES.some(s => s[0] === r[0]), r.join());
+    assert.ok(['me', 'one', 'all'].includes(r[5]) && r[3], r.join());
+    assert.ok(r[7] < E.SHEETS[r[1]], r.join());
+    assert.ok(Number.isInteger(r[8]) && r[8] < E.ICONS && r[9], r.join()); // which skill it is
+  }
+  assert.ok(E.ROWS.filter(r => r[8] < 0 && r[2] !== 's').length <= 1);
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'echo', 'S.webp')));
+  for (const e of Object.keys(E.SHEETS)) assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'echo', (e === '*' ? 'X' : e) + '.webp')), e);
+  const f = (side, name, el = 'F') => E.ROWS.find(r => r[0] === side && r[3] === name && r[1] === el);
+  assert.ok(clash(f('a', '유엘'), f('a', '알라난')));       // same side, both for the party
+  assert.ok(!clash(f('a', '유엘'), f('b', '퍼시발')));      // different sides
+  assert.ok(!clash(f('b', '퍼시발'), f('b', '그레아')));    // self-only on two characters
+  assert.ok(clash(f('a', '유엘'), f('a', '테레즈')));       // party buff meets a self-only one on 테레즈
+  assert.ok(!clash(f('u', '미카엘'), f('u', '하우헤트')));  // unique works with everything
+});
+
 test('monthly shop order from [편집] ▲▼ (1.40.0)', () => {
   const ids = m => C.resolveGroups(D.GROUPS, C.normalizeMonthly ? C.normalizeMonthly(m) : m, D.KINDS).map(g => g.id);
   const base = ids({});

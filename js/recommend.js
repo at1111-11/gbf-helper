@@ -167,8 +167,7 @@
     { id: 'sites', title: '사이트', banner: 'img/notes/banner-sites.webp', items: SITES },
     { id: 'youtubers', title: '유튜버', banner: 'img/notes/banner-youtubers.webp', items: YOUTUBERS },
     { id: 'setting', title: '브라우저 세팅', banner: 'img/notes/banner-setting.webp', body: () => root.GBF_SETTING.render() },
-    // 1.50.0 (user): 육성 재료 (js/material.js) and 겹치는 항 (js/stack.js)
-    { id: 'material', title: '육성 재료', banner: 'img/notes/banner-material.webp', body: () => root.GBF_MATERIAL.host },
+    // 1.50.0 (user): 겹치는 항 (js/stack.js); 육성 재료 moved to its own 재료판 tab in 1.51.0
     { id: 'stack', title: '겹치는 항', banner: 'img/notes/banner-stack.webp', body: () => root.GBF_STACK.render() },
     { id: 'glossary', title: '용어집', banner: 'img/notes/banner-glossary.webp', body: glossary }
   ];

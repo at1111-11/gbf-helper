@@ -1,4 +1,4 @@
-// 저널 "육성 재료" (1.50.0): pick a target, switch its steps on or off, and see what the chosen steps cost together.
+// 재료판 tab (1.51.0, was 저널 "육성 재료" in 1.50.0): pick a target, switch its steps on or off, and see what the chosen steps cost together.
 (function (root) {
   const { h } = root.GBF_UI;
   const { TARGETS, ITEMS, total } = root.GBF_MATERIAL_DATA;
@@ -62,5 +62,11 @@
     update(false);
   }
 
-  root.GBF_MATERIAL = { normalize, mount(appRef) { app = appRef; render(); }, render, host };
+  root.GBF_MATERIAL = { normalize, 
+    mount(appRef) {
+      app = appRef;
+      document.getElementById('tab-material').replaceChildren(h('h2', { class: 'ribbon' }, h('span', { text: '육성 재료' })), host);
+      render();
+    },
+    render };
 })(globalThis);
