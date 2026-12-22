@@ -18,6 +18,7 @@
     { id: 'lucizero', ko: '고난이도', stars: 9, img: R('lucizero') },
     { id: 'sandbox', ko: '샌드박스', stars: 0, img: R('sandbox-banner') },
     { id: 'babyl', ko: '바브탑', stars: 0, img: R('babyl') },
+    { id: 'crucible', ko: '신멸전', stars: 0, img: R('exo-sagittarius') },
     { id: 'event', ko: '고전장', stars: 0, img: R('hell-150') }
   ];
 
@@ -50,6 +51,8 @@
     siete: [blue('400만', 'sand', '1.0%', { more: [['infinito', '1%']] })], cosmos: [blue('400만', 'sand', '1.0%')], agastia: [blue('400만', 'sand', '1.0%')],
     martial: [blue('500만', 'sand', '1.0%')], esoteric: [blue('500만', 'sand', '1.0%')], virtuosic: [blue('500만', 'sand', '1.0%')],
     'belmervolk-hard': [blue('580만', 'sand', '1.0%')], 'nihuyvintae-hard': [blue('564만', 'sand', '1.0%')], 'zamalvoch-hard': [blue('552만', 'sand', '1.0%')],
+    // 0.2% of the HP like the other three, but the HP (2.889B) is still kamigame's estimate and the sand's rate is not known (2026-12-22)
+    'papahlukruva-hard': [blue('578만', 'sand', '?', { pre: '추정' })],
     subaha: [gold('sand', '1.0%')], lucizero: [gold('sand', '1.0%')], hexachromatic: [gold('sand', '1.0%')], versusia: [gold('sand', '1.0%')]
   };
   const BOSSES = [
@@ -84,7 +87,7 @@
     B('narophirmidas', 'odious', '나로필미다스', 'ナロフィルミダス', 'Narophirmidas'),
     B('macutanmacar', 'odious', '마크탄마칼', 'マクタンマカル', 'Macutanmacar'),
     B('papahlukruva', 'odious', '파파루크루바', 'パパルクルヴァ', 'Papahlukruva'),
-    B('zamalvoch', 'odious', '자마르보치', 'ザマルヴォッチ', 'Zamalvoch'),
+    B('zamalvoch', 'odious', '자말봇치', 'ザマルヴォッチ', 'Zamalvoch'),
     B('faahl', 'faa', '루시퍼 HL', 'ルシHL', 'Lucilius HL'),
     B('bubs', 'faa', '벨제바브', 'バブさん', 'Beelzebub'),
     B('belial', 'faa', '벨리알', 'ベリアル', 'Belial'),
@@ -100,7 +103,8 @@
     B('virtuosic', 'special', '신장의 시련', '神匠の試練', 'Virtuosic Mastery Trial'),
     B('belmervolk-hard', 'hard', '벨메르볼크 하렙', 'ベルメルヴォルクHARD', 'Belmervolk (Hard)'),
     B('nihuyvintae-hard', 'hard', '니후이빈테 하렙', 'ニフイヴィンテHARD', 'Nihuyvintae Hard'),
-    B('zamalvoch-hard', 'hard', '자마르보치 하렙', 'ザマルヴォッチHARD', 'Zamalvoch Hard'),
+    B('zamalvoch-hard', 'hard', '자말봇치 하렙', 'ザマルヴォッチHARD', 'Zamalvoch Hard'),
+    B('papahlukruva-hard', 'hard', '파파루크루바 하렙', 'パパルクルヴァHARD', 'Papahlukruva Hard'),
     B('subaha', 'subaha', '슈퍼 바하무트', 'スパバハ', 'Super Ultimate Bahamut'),
     B('lucizero', 'lucizero', '루시퍼 제로', 'ルシゼロ', 'Dark Rapture Zero'),
     B('hexachromatic', 'lucizero', '천원', '天元', 'Hexachromatic Hierarch'),
@@ -115,6 +119,13 @@
     // ワン・トゥルー・キング (kamigame). Both pictures get the blue raid-banner frame (tools/frame-banners.cjs).
     B('babyl', 'babyl', '바브탑', 'バブ塔', 'Tower of Babyl'),
     B('babyl-100', 'babyl', '원 트루 킹', 'バブ塔 100-1', 'Tower of Babyl 100-1'),
+    // 神滅戦 (event, one boss at a time): solo fights, so no chest rows. The orb in the picture is the boss's own element.
+    B('exo-ifrit', 'crucible', '이프리트', 'エクスイフリート神滅戦', 'Exo Ifrit Crucible'),
+    B('exo-cocytus', 'crucible', '코퀴토스', 'エクスコキュートス神滅戦', 'Exo Cocytus Crucible'),
+    B('exo-vohu', 'crucible', '보후마나', 'エクスウォフマナフ神滅戦', 'Exo Vohu Manah Crucible'),
+    B('exo-sagittarius', 'crucible', '사지타리우스', 'エクスサジタリウス神滅戦', 'Exo Sagittarius Crucible'),
+    B('exo-corow', 'crucible', '코로우', 'エクスコロゥ神滅戦', 'Exo Corow Crucible'),
+    B('exo-diablo', 'crucible', '디아볼로스', 'エクスディアボロス神滅戦', 'Exo Diablo Crucible'),
     B('gw', 'event', '고전장', '古戦場', 'GW', 'hell-150')
   ];
 

@@ -1006,8 +1006,8 @@ const PARTS = {
     // ---- 검색기 tab ----
     await page.getByRole('tab', { name: '탐색기' }).click();
     await expect(page.locator('#tab-search')).toBeVisible();
-    await expect(page.locator('#tab-search .sr-card')).toHaveCount(15);
-    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '별 7 아스트랄', '레반스', '시련', '금주 하렙', '슈퍼 바하무트', '고난이도', '샌드박스', '바브탑', '고전장']);
+    await expect(page.locator('#tab-search .sr-card')).toHaveCount(16);
+    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '별 7 아스트랄', '레반스', '시련', '금주 하렙', '슈퍼 바하무트', '고난이도', '샌드박스', '바브탑', '신멸전', '고전장']);
     // 슈퍼 바하무트 has its own card (picked without going in); its chest info moves to the hover text so the grid rows stay even.
     await expect(page.locator('.sr-card[data-cat="subaha"]')).toHaveAttribute('title', '슈퍼 바하무트\n금상: 모래시계 1.0%');
     await expect(page.locator('.sr-grid > .sr-card .sr-loot-row')).toHaveCount(0);
@@ -1059,6 +1059,26 @@ const PARTS = {
     await settle(page, '#tab-search img'); const brokenSearch = await page.locator('#tab-search img').evaluateAll(imgs => imgs.filter(i => !i.complete || !i.naturalWidth).map(i => i.src));
     assert.deepEqual(brokenSearch, []);
     await expect(page.locator('#srQuery')).toHaveText('グラブル スパバハ');
+    // 1.56.0: 신멸전, one card per element, and 파파루크루바 하렙 (its cut is an estimate, the sand's rate is unknown)
+    await page.locator('.sr-card[data-cat="crucible"]').click();
+    await expect(page.locator('.sr-card.boss .sr-name')).toHaveText(['이프리트', '코퀴토스', '보후마나', '사지타리우스', '코로우', '디아볼로스']);
+    await expect(page.locator('.sr-legend')).toHaveCount(0);
+    await settle(page, '.sr-card.boss img'); assert.deepEqual(await page.locator('.sr-card.boss img').evaluateAll(imgs => imgs.filter(i => i.naturalWidth !== 180 || i.naturalHeight !== 126).map(i => i.src)), []);
+    await page.locator('.sr-card[data-boss="exo-ifrit"]').click();
+    await expect(page.locator('#srQuery')).toHaveText('グラブル エクスイフリート神滅戦');
+    await page.locator('#tab-search').screenshot({ path: path.join(out, 'search-crucible.png') });
+    await page.getByRole('button', { name: '← 전체' }).click();
+    await page.locator('.sr-card[data-cat="hard"]').click();
+    assert.deepEqual(await rowsOf('papahlukruva-hard'), ['chest-blue+item-sand:추정 578만?']);
+    await expect(page.locator('.sr-legend')).toContainText('? = 확률 정보 없음');
+    for (const width of [300, 360, 480]) {
+      await page.setViewportSize({ width, height: 760 });
+      assert.deepEqual(await page.locator('.sr-loot-row').evaluateAll(rs => rs.filter(r => [...r.querySelectorAll('.sr-loot-item')].some(c => c.getBoundingClientRect().right > r.closest('.sr-card').getBoundingClientRect().right || c.getBoundingClientRect().left < r.closest('.sr-card').getBoundingClientRect().left)).map(r => r.textContent)), [], 'hard rows fit at ' + width);
+      await page.locator('#tab-search').screenshot({ path: path.join(out, `search-hard-${width}.png`) });
+    }
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.getByRole('button', { name: '← 전체' }).click();
+    await page.locator('.sr-card[data-cat="subaha"]').click(); await expect(page.locator('#srQuery')).toHaveText('グラブル スパバハ');
     // 샌드박스: Zone Mundus defenders + area boss, solo fights so no chest rows.
     await page.locator('.sr-card[data-cat="sandbox"]').click();
     await expect(page.locator('.sr-card.boss .sr-name')).toHaveText(['프로메테우스 미레스', '카온 미레스', '길가메시 미레스', '바이브카하 미레스', '더 월드']);
@@ -1496,7 +1516,7 @@ const PARTS = {
     await page.locator('.ma-item[data-item="idean"]').click();
     await expect(tip).toHaveClass(/show/);
     await expect(tip.locator('b')).toHaveText('이데아');
-    await expect(tip.locator('div')).toHaveText([/^① 아카룸 9-3 보스/, /^② 아카룸 포인트 교환/]);
+    await expect(tip.locator('div')).toHaveText([/^① 샌드박스 존 문두스/, /^② 아카룸 EX 9-3 보스/]);
     await page.locator('.ma-item[data-item="nalhe"]').click();
     await expect(tip.locator('div')).toHaveCount(6);
     const tb = await tip.boundingBox();

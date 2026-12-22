@@ -201,6 +201,9 @@ test('검색기: search words like 그랑블루 검색 도우미', () => {
   assert.equal(gw.ja, '火古戦場 150HELL');
   assert.equal(gw.en, 'Fire GW 150HELL');
   assert.equal(Q.buildQuery(boss('wilnas'), { difficulty: '150' }, S.GROUPS, true).ja, 'グラブル ウィルナス');
+  // 1.56.0: 신멸전 keeps the chosen element as a condition (only 고전장 puts it in front of the name)
+  assert.equal(Q.buildQuery(boss('exo-sagittarius'), { element: 'fire', mode: 'full' }, S.GROUPS, true).ja, 'グラブル エクスサジタリウス神滅戦 火属性 フルオート');
+  assert.deepEqual(S.BOSSES.filter(b => b.category === 'hard').map(b => b.ko), ['벨메르볼크 하렙', '니후이빈테 하렙', '자말봇치 하렙', '파파루크루바 하렙']);
   assert.equal(Q.searchUrl(S.SEARCH_URLS.youtube, '火古戦場 150HELL'), 'https://www.youtube.com/results?search_query=%E7%81%AB%E5%8F%A4%E6%88%A6%E5%A0%B4%20150HELL');
   for (const b of S.BOSSES) assert.ok(require('node:fs').existsSync(path.join(__dirname, '..', b.img)), b.id + ' picture');
   for (const c of S.CATEGORIES) assert.ok(S.BOSSES.some(b => b.category === c.id), c.id);
@@ -306,6 +309,13 @@ test('육성 재료 data (1.50.0)', () => {
   assert.deepEqual(Object.keys(M.ITEMS).filter(k => !M.SOURCES[k]), none2);
   assert.deepEqual(Object.keys(M.SOURCES).filter(k => !M.ITEMS[k]), []);
   for (const [k, s] of Object.entries(M.SOURCES)) assert.ok(s.by ? ['showdown', 'nalhe'].includes(k) : s.length >= 1 && s.length <= 2, k);
+  // 1.56.0 (user): real farming spots only. No event rewards for what can be farmed any time (다마스커스 해정 excepted), 훈장 only for what cannot
+  const from = w => Object.keys(M.SOURCES).filter(k => !M.SOURCES[k].by && M.SOURCES[k].some(s => s.includes(w)));
+  assert.equal(M.ITEMS.sand.name, '모래시계');
+  assert.deepEqual(from('훈장').sort(), ['agate', 'lapis', 'sunlight']);
+  assert.deepEqual(from('이벤트').sort(), ['adamant', 'dama']);
+  assert.deepEqual(from('펜던트').sort(), ['astaroth', 'distinction', 'shard']);
+  assert.deepEqual(from('FP').sort(), ['hq', 'sunlight']);
   for (const k of ['showdown', 'nalhe']) for (const n of ['저스티스', '행드맨', '데스', '템퍼런스', '데빌', '타워', '스타', '문', '선', '저지먼트']) assert.equal(M.SOURCES[k].by.slice(1).join('·').split(/[·:/ ]+/).filter(x => x === n).length, 1, k + n);
   // 아카룸 소환석, SR to 5돌 (kamigame's totals)
   const ev = M.TARGETS.find(t => t.id === 'evoker'), sm = new Map(M.total(ev, new Set(ev.steps.filter(s => /^s\d$/.test(s.id)).map(s => s.id))));
