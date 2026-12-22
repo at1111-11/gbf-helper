@@ -18,7 +18,8 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
 
 (async () => {
   const checks = [], errors = [], outside = [];
-  const context = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'gbf-helper-')), {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'gbf-helper-')); // removed again at the end
+  const context = await chromium.launchPersistentContext(profile, {
     executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true,
     viewport: { width: 360, height: 760 },
     args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`]
@@ -1460,5 +1461,6 @@ const boxes = (page, selector) => page.locator(selector).evaluateAll(els => els.
     console.log(checks.map(c => '✔ ' + c).join('\n'));
   } finally {
     await context.close();
+    try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
   }
 })().catch(e => { console.error(e); process.exitCode = 1; });
