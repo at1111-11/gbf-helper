@@ -335,8 +335,13 @@ const PARTS = {
     // 브라우저 세팅 (one plain layout for every card, user, 1.54.1): 4 setup steps + 4 extensions, TEMP 변수 설정 right after 기본 탭,
     // ban-risk cautions on Shortkeys and gbfdrop, copy buttons never move layout, no link points at the game
     await expect(page.locator('.st-intro')).toHaveCount(0);
-    await expect(page.locator('.st-step')).toHaveCount(8);
-    assert.deepEqual(await page.locator('#st-step-base-0 .st-group-name').allInnerTexts(), ['기본 탭', '기본 탭 맨 아래 → TEMP 변수 설정…', '고급 탭', '데이터 탭']);
+    await expect(page.locator('.st-step')).toHaveCount(9);
+    // 1.59.0: 0번 = monitor refresh rate, the only 중요 card; the old steps keep 1~4
+    assert.deepEqual(await page.locator('.st-num').allInnerTexts(), ['0', '1', '2', '3', '4', '1', '2', '3', '4']);
+    await expect(page.locator('.st-key')).toHaveText(['중요']);
+    await expect(page.locator('#st-step-base-0 .st-group dd')).toHaveText(['62Hz (31의 배수)', '60Hz (30의 배수)']);
+    await page.locator('#st-step-base-0').screenshot({ path: path.join(out, 'setting-hz.png') });
+    assert.deepEqual(await page.locator('#st-step-base-1 .st-group-name').allInnerTexts(), ['기본 탭', '기본 탭 맨 아래 → TEMP 변수 설정…', '고급 탭', '데이터 탭']);
     assert.deepEqual(await page.locator('.st-caution').allInnerTexts(), [
       '마우스 클릭 좌표를 건드리면 정지의 위험이 있으니 막 쓰면 안 돼요.',
       '몇 년째 문제없는 확장이지만 정지의 위험이 없다고 볼 수는 없어요.'
@@ -359,7 +364,7 @@ const PARTS = {
     }
     await page.setViewportSize({ width: 360, height: 760 });
     await page.locator('.st-wrap').screenshot({ path: path.join(out, 'setting.png') });
-    checks.push('저널 브라우저 세팅: Setting 배너(유튜버와 용어집 사이), 4단계+확장 4개, 복사 시 움직임 없음, 게임 주소 링크 없음, 300/360/480px 넘침 없음');
+    checks.push('저널 브라우저 세팅: Setting 배너(유튜버와 용어집 사이), 0~4번+확장 4개, 복사 시 움직임 없음, 게임 주소 링크 없음, 300/360/480px 넘침 없음');
     await page.evaluate(() => window.scrollTo(0, 0));
     assert.ok(await page.locator('#tab-recommend .rc-desc').allInnerTexts().then(t => t.every(x => !x.trim().endsWith('.'))), 'no trailing period');
     assert.ok(await page.locator('#tab-recommend .rc-desc').evaluateAll(d => d.every(x => getComputedStyle(x).textAlign === 'center')), 'descriptions are centered');

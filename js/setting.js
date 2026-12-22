@@ -8,7 +8,14 @@
   //   flags: { on: […], off: […] }                 notes: [[tag, text], …]
   // Same order in every card (user, 1.54.1), but each kind keeps its own look so it can be told apart at a glance (user, 1.54.2):
   // settings = white table with a brown name bar, text to copy = dark box, flags = green / red box, caution = red box, notes = tan strip.
+  // The base steps count from 0; key = 중요 mark (monitor refresh rate, user, 1.59.0).
   const STEPS = [
+    { title: '모니터 주사율 맞추기', key: true, summary: '62Hz가 가장 빠르고, 안 되면 60Hz',
+      items: [
+        { step: '윈도우 설정 → 시스템 → 디스플레이 → *고급 디스플레이*에서 *새로 고침 빈도* 바꾸기' },
+        { set: [['새로 고침 빈도', [['가능하면', '62Hz (31의 배수)'], ['불가능하면', '60Hz (30의 배수)']]]] }],
+      notes: [['목록에 62Hz가 없을 때', '그래픽카드 제어판의 사용자 지정 해상도에서 62Hz 추가. 추가가 안 되는 모니터는 60Hz']] },
+
     { title: '램디스크 (ImDisk Toolkit)', summary: '캐시를 램(R:)에 올려 로딩 단축',
       links: [{ label: 'ImDisk 받기', url: 'https://sourceforge.net/projects/imdisk-toolkit/' }],
       items: [
@@ -146,10 +153,10 @@
       let stepNo = 0;
       const blocks = s.items.map(b => b.step ? h('div', { class: 'st-row' }, h('span', { class: 'st-no', text: String(++stepNo) }), h('p', { class: 'st-p' }, rich(b.step)))
         : b.copy ? copyBlock(b.copy) : b.set ? setBlock(b.set) : flagBlock(b.flags));
-      return h('section', { class: 'st-step', id: `st-step-${group}-${i}` },
+      return h('section', { class: 'st-step' + (s.key ? ' is-key' : ''), id: `st-step-${group}-${i}` },
         h('header', { class: 'st-head' },
-          h('span', { class: 'st-num', text: String(i + 1) }),
-          h('div', { class: 'st-name' }, h('h3', { class: 'st-title', text: s.title }), h('p', { class: 'st-summary', text: s.summary })),
+          h('span', { class: 'st-num', text: String(group === 'base' ? i : i + 1) }),
+          h('div', { class: 'st-name' }, h('div', { class: 'st-title-row' }, h('h3', { class: 'st-title', text: s.title }), s.key ? h('span', { class: 'st-key', text: '중요' }) : null), h('p', { class: 'st-summary', text: s.summary })),
           s.links ? h('div', { class: 'st-links' }, s.links.map(l =>
             h('a', Object.assign({ class: 'st-link', href: l.url, title: `${l.label} 열기` }, out), l.label))) : null),
         h('div', { class: 'st-body' },
