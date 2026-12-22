@@ -332,18 +332,17 @@ const PARTS = {
     await page.locator('.rc-banner[data-target="rc-sec-setting"]').evaluate(b => b.click());
     await page.waitForTimeout(700);
     assert.ok(await page.evaluate(() => { const c = document.getElementById('rc-sec-setting').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return c.top >= top - 1 && c.top < window.innerHeight; }), '브라우저 세팅 section is scrolled into view');
-    // 1.47.1~1.47.2 브라우저 세팅: no intro line, 4 merged setup steps + 4 extensions, nested TEMP sub-dialog inside 기본 탭,
+    // 브라우저 세팅 (one plain layout for every card, user, 1.54.1): 4 setup steps + 4 extensions, TEMP 변수 설정 right after 기본 탭,
     // ban-risk cautions on Shortkeys and gbfdrop, copy buttons never move layout, no link points at the game
     await expect(page.locator('.st-intro')).toHaveCount(0);
     await expect(page.locator('.st-step')).toHaveCount(8);
-    assert.deepEqual(await page.locator('#st-step-base-0 .st-table dt').allInnerTexts(), ['기본 탭', '고급 탭', '데이터 탭']);
-    await expect(page.locator('#st-step-base-0 .st-subbox-btn')).toHaveText('TEMP 변수 설정…');
-    assert.deepEqual(await page.locator('.st-caution-text').allInnerTexts(), [
+    assert.deepEqual(await page.locator('#st-step-base-0 .st-group-name').allInnerTexts(), ['기본 탭', '기본 탭 맨 아래 → TEMP 변수 설정…', '고급 탭', '데이터 탭']);
+    assert.deepEqual(await page.locator('.st-caution').allInnerTexts(), [
       '마우스 클릭 좌표를 건드리면 정지의 위험이 있으니 막 쓰면 안 돼요.',
       '몇 년째 문제없는 확장이지만 정지의 위험이 없다고 볼 수는 없어요.'
     ]);
-    await expect(page.locator('.st-flag-box.is-on .st-flag')).toHaveCount(7);
-    await expect(page.locator('.st-flag-box.is-off .st-flag')).toHaveCount(5);
+    await expect(page.locator('.st-group.is-on .st-flag')).toHaveCount(7);
+    await expect(page.locator('.st-group.is-off .st-flag')).toHaveCount(5);
     assert.equal(await page.locator('.st-wrap .st-code').last().evaluate(e => e.textContent.split('\n').length), 5, 'AdGuard has 5 filter lines');
     assert.ok(await page.locator('.st-wrap a[href]').evaluateAll(as => as.length === 7 && as.every(a => !/granbluefantasy/i.test(a.getAttribute('href')))), 'setting links never point to the game');
     const stWatch = '.st-step, .st-copy-btn, .st-flag';

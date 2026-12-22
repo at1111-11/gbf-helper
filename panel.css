@@ -937,143 +937,72 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .st-wrap { max-width: 460px; margin: 0 auto; --serif: "Gowun Batang Note", "Gowun Batang", "Nanum Myeongjo", "Batang", "AppleMyungjo", serif; }
 .st-wrap + .ribbon { margin-top: 24px; }
 .st-step {
-  margin-bottom: 11px; border-radius: 8px; overflow: hidden; background: var(--parch);
+  margin-bottom: 11px; border-radius: 8px; overflow: hidden; background: linear-gradient(180deg, #fbf3df, #f3e4c3);
   border: 1px solid #1a0e07; box-shadow: 0 0 0 1px rgba(217, 183, 122, .42), 0 6px 14px rgba(0, 0, 0, .45);
 }
 .st-head {
-  display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 10px;
+  display: flex; align-items: center; gap: 9px; padding: 7px 10px;
   background: linear-gradient(180deg, #5b3b24, #33200f); border-bottom: 2px solid #b08850; box-shadow: inset 0 1px 0 rgba(255, 230, 180, .25);
 }
 .st-num {
-  flex: none; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font: 800 11.5px/1 system-ui, sans-serif; color: #3b2412;
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font: 800 12px/1 system-ui, sans-serif; color: #3b2412;
   background: radial-gradient(circle at 35% 30%, #fff4c8, var(--gold) 55%, var(--gold-2)); box-shadow: 0 0 0 1px #4a2e17, 0 1px 3px rgba(0, 0, 0, .5);
 }
-.st-title { min-width: 0; font: 700 14.5px/1.3 var(--serif); color: #f8eedb; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); word-break: keep-all; }
-.st-summary {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px;
-  padding: 6px 10px; background: linear-gradient(180deg, #efe0be, #e6d1a4); border-bottom: 1px solid rgba(107, 72, 38, .32);
+.st-name { flex: 1; min-width: 0; }
+.st-title { margin: 0; font: 700 14.5px/1.3 var(--serif); color: #f8eedb; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); word-break: keep-all; }
+.st-summary { margin: 1px 0 0; font-size: 11px; font-weight: 700; line-height: 1.35; color: #d9c39a; word-break: keep-all; }
+.st-links { flex: none; display: flex; gap: 5px; }
+.st-link, .st-copy-btn {
+  display: flex; align-items: center; justify-content: center; height: 24px; padding: 0 9px; border-radius: 5px; cursor: pointer;
+  font: 800 11px/1 system-ui, sans-serif; color: #3b2412; text-decoration: none; white-space: nowrap;
+  background: linear-gradient(180deg, #fffaf0, #ecd5a0); border: 1px solid #b08850; transition: background .12s, color .12s;
 }
-.st-summary-text { font-size: 12px; font-weight: 800; line-height: 1.35; color: #4a2a12; word-break: keep-all; }
-.st-links { display: flex; flex-wrap: wrap; gap: 5px; margin-left: auto; }
-.st-link {
-  display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 2px 8px 2px 6px; border-radius: 5px;
-  font: 700 11px/1.15 var(--serif); color: #fffaf0; text-decoration: none; white-space: nowrap;
-  background: linear-gradient(180deg, #4b7db5, #325e91); border: 1px solid #24456c;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 2px 4px rgba(30, 15, 5, .28); transition: filter .12s, transform .12s;
-}
-.st-link::before { content: "→"; flex: none; font: 900 11px/1 system-ui, sans-serif; color: #ffe8a6; }
-.st-link:hover, .st-link:focus-visible { filter: brightness(1.1); transform: translateY(-1px); outline: none; }
-.st-body { display: grid; gap: 8px; padding: 9px 10px 10px; background: linear-gradient(180deg, #fbf3df, #f3e4c3); color: var(--ink); }
-.st-row { display: flex; align-items: flex-start; gap: 7px; }
+.st-link:hover, .st-link:focus-visible, .st-copy-btn:hover, .st-copy-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(243, 205, 109, .85); }
+.st-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 11px 12px 12px; color: #2b180b; }
+.st-caution { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.45; color: #b3261a; word-break: keep-all; }
+.st-row { display: flex; align-items: flex-start; gap: 8px; }
 .st-no {
   flex: none; width: 17px; height: 17px; margin-top: 1px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   font: 800 10.5px/1 system-ui, sans-serif; color: #fffaf0; background: #7b4e24;
 }
-.st-p { flex: 1; min-width: 0; margin: 0; font-size: 12.5px; line-height: 1.48; color: #2b180b; word-break: keep-all; overflow-wrap: anywhere; }
-.st-p b { color: #7a1f10; font-weight: 800; }
-.st-inline {
-  padding: 0 4px; border-radius: 3px; font: 700 11.5px/1.35 Consolas, "Cascadia Mono", ui-monospace, monospace;
-  color: #4a2109; background: rgba(107, 72, 38, .13); box-shadow: inset 0 0 0 1px rgba(107, 72, 38, .22); overflow-wrap: anywhere;
-}
-.st-tip {
-  display: flex; align-items: flex-start; gap: 6px; padding: 5px 8px; border-radius: 5px;
-  background: rgba(107, 72, 38, .09); border-left: 3px solid #9d7140; font-size: 11.5px; line-height: 1.45; color: #4d3017;
-}
-.st-caution {
-  display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px; border-radius: 5px;
-  background: #fdeae6; border: 1px solid rgba(196, 56, 42, .38); border-left: 3.5px solid #c9382a;
-  font-size: 12px; font-weight: 800; line-height: 1.45; color: #75160d;
-}
-.st-bang {
-  flex: none; width: 17px; height: 17px; margin-top: 1px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font: 900 11.5px/1 system-ui, sans-serif; color: #fff; background: #c9382a;
-}
-.st-caution-text { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
-.st-tip.is-warn { background: rgba(186, 72, 46, .09); border-left-color: #b84a36; color: #5c2015; }
-.st-tip-tag {
-  flex: none; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 800; line-height: 1.4;
-  color: #fffaf0; background: #8a6236; white-space: nowrap;
-}
-.st-tip.is-warn .st-tip-tag { background: #b54534; }
-.st-tip-text { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
-.st-tip-text b { color: inherit; font-weight: 800; }
-.st-table {
-  display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px 8px; margin: 0; padding: 7px 8px; border-radius: 6px;
-  background: rgba(255, 252, 242, .72); box-shadow: inset 0 0 0 1px rgba(107, 72, 38, .26);
-}
-.st-table dt {
-  align-self: start; padding: 2px 5px; border-radius: 4px; text-align: center;
-  font-size: 11px; font-weight: 800; line-height: 1.35; color: #fffaf0; background: #6b4826; word-break: keep-all;
-}
-.st-table dd { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0; min-width: 0; }
-.st-table dt:not(:first-child), .st-table dt:not(:first-child) + dd { padding-top: 6px; border-top: 1px dashed rgba(107, 72, 38, .25); }
-.st-table dt:not(:first-child) { padding: 2px 5px; border-top: 0; }
-/* Nested sub-dialog opened from a button inside a tab (e.g. 기본 탭 → TEMP 변수 설정…) */
-.st-subbox {
-  flex: 1 0 100%; margin-top: 3px; padding: 5px 7px 6px; border-radius: 5px;
-  background: #eef4fb; border: 1px solid rgba(59, 116, 184, .34); border-left: 3px solid #3b74b8;
-}
-.st-subbox-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 5px; margin-bottom: 4px; }
-.st-subbox-arrow { font: 900 12px/1 system-ui, sans-serif; color: #2f6ab0; }
-.st-subbox-btn {
-  padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 800; color: #1b3f6b;
-  background: #fff; border: 1px solid rgba(59, 116, 184, .5); box-shadow: 0 1px 0 rgba(59, 116, 184, .22);
-}
-.st-subbox-note { font-size: 10.5px; font-weight: 700; color: #36577d; word-break: keep-all; }
-.st-subbox-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.st-chip {
-  display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; padding: 2px 6px; border-radius: 4px;
-  font-size: 11.5px; line-height: 1.38; color: #2b180b; background: #fff; box-shadow: inset 0 0 0 1px rgba(107, 72, 38, .28); overflow-wrap: anywhere;
-}
-.st-chip .st-ck { font-size: 10.5px; font-weight: 700; color: #755332; white-space: nowrap; }
-.st-chip .st-cv { font-weight: 800; color: #2a1406; }
-.st-chip.is-check { background: #edf7eb; box-shadow: inset 0 0 0 1px rgba(63, 143, 86, .42); color: #1f4d2b; font-weight: 700; }
-.st-chip.is-check i { font-style: normal; font-weight: 900; color: #2e8446; }
-.st-chip.is-radio { background: #ebf3fc; box-shadow: inset 0 0 0 1px rgba(59, 116, 184, .42); color: #1b3f6b; font-weight: 700; }
-.st-chip.is-radio i { font-style: normal; font-size: 10px; color: #2f74c0; }
-.st-copy { min-width: 0; }
-.st-copy-head { display: flex; align-items: center; gap: 6px; margin: 0 0 3px; }
-.st-copy-tag { padding: 1px 6px; border-radius: 3px; font-size: 10.5px; font-weight: 800; color: #fffaf0; background: #5a381b; }
-.st-copy-hint { font-size: 11px; font-weight: 700; color: #6e4e2e; }
-.st-copy-box {
-  display: flex; align-items: flex-start; gap: 6px; padding: 6px 6px 6px 9px; border-radius: 6px;
-  background: #23160c; box-shadow: inset 0 0 0 1px #4f341b, inset 0 1px 3px rgba(0, 0, 0, .55);
-}
-/* long text (the AdGuard rules) wraps anywhere and scrolls inside the box instead of making the page wide */
-.st-code {
-  flex: 1; min-width: 0; max-height: 7.8em; overflow-y: auto; padding-top: 2px;
-  font: 11px/1.45 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #f8ebd0;
-  white-space: pre-wrap; word-break: break-all; overflow-wrap: anywhere;
-}
-.st-copy-btn {
-  flex: none; width: 50px; height: 24px; padding: 0; border-radius: 5px; cursor: pointer;
-  font: 800 11px/1 system-ui, sans-serif; color: #3b2412;
-  background: linear-gradient(180deg, #fffaf0, #ecd5a0); border: 1.5px solid #b08850; transition: background .12s, color .12s;
-}
-.st-copy-btn:hover, .st-copy-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(243, 205, 109, .85); }
-.st-copy-btn.is-done { color: #fffaf0; background: #3f8a48; border-color: #8ee096; }
+.st-p { flex: 1; min-width: 0; margin: 0; font-size: 12.5px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.st-p b, .st-note span b { font-weight: 700; color: #7a1f10; }
+.st-inline { font: 700 11.5px/1.35 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #7a1f10; overflow-wrap: anywhere; }
+/* What belongs to a step (settings, text to copy, flags) stands under its text, in the same pale box */
+.st-set, .st-copy { min-width: 0; padding: 7px 10px; border-radius: 6px; background: rgba(255, 253, 246, .75); box-shadow: inset 0 0 0 1px rgba(107, 72, 38, .2); }
+.st-row ~ .st-set, .st-row ~ .st-copy { margin-left: 25px; }
+.st-group + .st-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(107, 72, 38, .2); }
+.st-group-name { margin: 0 0 3px; font-size: 12px; font-weight: 700; line-height: 1.4; color: #5a381b; word-break: keep-all; }
+.st-group dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 2px 8px; margin: 0; font-size: 12px; line-height: 1.5; }
+.st-group dt { font-size: 11.5px; line-height: 18px; letter-spacing: -.3px; color: #7d5c3b; word-break: keep-all; }
+.st-group dd { margin: 0; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+.st-check { display: block; padding-left: 13px; text-indent: -13px; }
+.st-check::before { content: "✓"; display: inline-block; width: 13px; text-indent: 0; color: #7b4e24; }
+.st-copy-head { display: flex; align-items: center; gap: 7px; font-size: 12px; line-height: 1.4; }
+.st-copy-head b { font-weight: 700; color: #5a381b; }
+.st-copy-head span { font-size: 11px; color: #7d5c3b; }
+.st-copy-btn { flex: none; width: 50px; padding: 0; margin-left: auto; }
+.st-copy-head .st-copy-btn span { font-size: 11px; color: inherit; }
+.st-code { display: block; margin-top: 4px; letter-spacing: -.1px; font: 10.5px/1.55 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #4d3017; overflow-wrap: anywhere; }
+.st-code span { display: inline-block; max-width: 100%; word-break: break-all; } /* breaks between options, not inside one */
+.st-copy-head .st-code { margin: 0; font-size: 12px; font-weight: 700; }
+/* the AdGuard rules: one rule a line, scrolled sideways inside the box */
+.st-code.is-lines { white-space: pre; overflow-x: auto; overflow-wrap: normal; padding-bottom: 4px; scrollbar-width: thin; }
+.st-copy-btn.is-done { color: #fffaf0; background: #3f8a48; border-color: #3f8a48; }
 .st-copy-btn.is-done span { display: none; }
 .st-copy-btn.is-done::after { content: "복사됨"; }
-.st-flags { display: grid; gap: 7px; }
-.st-flag-box { padding: 6px 7px; border-radius: 6px; }
-.st-flag-box.is-on { background: #e8f5e6; border: 1px solid rgba(58, 134, 72, .45); }
-.st-flag-box.is-off { background: #fbeae7; border: 1px solid rgba(186, 70, 58, .45); }
-.st-flag-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
-.st-flag-badge { padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 800; color: #fff; }
-.is-on .st-flag-badge { background: #327d42; }
-.is-off .st-flag-badge { background: #b84237; }
-.st-flag-cnt { font-size: 11px; font-weight: 800; color: #5c4028; }
-.st-flag-list { display: grid; gap: 3px; }
 .st-flag {
-  position: relative; display: block; width: 100%; min-height: 24px; padding: 3px 48px 3px 8px; border-radius: 4px; cursor: pointer; text-align: left;
-  font: 700 11px/1.35 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #24150a; overflow-wrap: anywhere;
-  background: rgba(255, 255, 255, .82); border: 1px solid rgba(90, 60, 30, .22); transition: background .12s, border-color .12s;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 25px; padding: 3px 0; border: 0; cursor: pointer; text-align: left;
+  font: 700 11.5px/1.35 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #2b180b; background: none; overflow-wrap: anywhere;
 }
-.st-flag::after { content: "복사"; position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font: 700 10px/1 system-ui, sans-serif; color: #8c6e4e; }
-.st-flag:hover, .st-flag:focus-visible { outline: none; background: #fff; border-color: #7b4e24; }
-.st-flag.is-done { background: #d2f0d0; border-color: #327d42; }
-.st-flag.is-done::after { content: "복사됨"; color: #1f6b2e; }
+.st-flag::after { content: "복사"; flex: none; width: 34px; text-align: right; font: 700 10.5px/1 system-ui, sans-serif; color: #9a7a55; }
+.st-flag:hover, .st-flag:focus-visible { outline: none; background: rgba(176, 136, 80, .16); }
+.st-flag.is-done::after { content: "복사됨"; color: #2e7d3a; }
+.st-notes { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid rgba(107, 72, 38, .22); }
+.st-notes:first-child { padding-top: 0; border-top: 0; }
+.st-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: #5f4226; word-break: keep-all; overflow-wrap: anywhere; }
+.st-note > b { margin-right: 6px; font-weight: 700; color: #5a381b; }
 .st-sub { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font: 700 13.5px/1.3 var(--serif); color: #f3dca8; }
 .st-sub::before, .st-sub::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(217, 183, 122, .7), transparent); }
 .st-source { margin-top: 4px; }
