@@ -960,31 +960,40 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 }
 .st-link:hover, .st-link:focus-visible, .st-copy-btn:hover, .st-copy-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(243, 205, 109, .85); }
 .st-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 11px 12px 12px; color: #2b180b; }
-.st-caution { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.45; color: #b3261a; word-break: keep-all; }
+.st-caution {
+  position: relative; margin: 0; padding: 7px 9px 7px 33px; border-radius: 5px; background: #fdeae6; border: 1px solid rgba(196, 56, 42, .38); border-left: 4px solid #c9382a;
+  font-size: 12px; font-weight: 700; line-height: 1.45; color: #75160d; word-break: keep-all;
+}
+.st-caution::before {
+  content: "!"; position: absolute; left: 8px; top: 7px; width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font: 900 11.5px/1 system-ui, sans-serif; color: #fff; background: #c9382a;
+}
 .st-row { display: flex; align-items: flex-start; gap: 8px; }
 .st-no {
   flex: none; width: 17px; height: 17px; margin-top: 1px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   font: 800 10.5px/1 system-ui, sans-serif; color: #fffaf0; background: #7b4e24;
 }
 .st-p { flex: 1; min-width: 0; margin: 0; font-size: 12.5px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
-.st-p b, .st-note span b { font-weight: 700; color: #7a1f10; }
+.st-note span b { font-weight: 700; }
+.st-p b { font-weight: 700; color: #7a1f10; }
 .st-inline { font: 700 11.5px/1.35 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #7a1f10; overflow-wrap: anywhere; }
-/* What belongs to a step (settings, text to copy, flags) stands under its text, in the same pale box */
-.st-set, .st-copy { min-width: 0; padding: 7px 10px; border-radius: 6px; background: rgba(255, 253, 246, .75); box-shadow: inset 0 0 0 1px rgba(107, 72, 38, .2); }
-.st-row ~ .st-set, .st-row ~ .st-copy { margin-left: 25px; }
-.st-group + .st-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(107, 72, 38, .2); }
-.st-group-name { margin: 0 0 3px; font-size: 12px; font-weight: 700; line-height: 1.4; color: #5a381b; word-break: keep-all; }
-.st-group dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 2px 8px; margin: 0; font-size: 12px; line-height: 1.5; }
+/* What belongs to a step stands under its text: settings in white tables, text to copy in a dark box */
+.st-set { display: grid; gap: 6px; min-width: 0; }
+.st-row ~ .st-set, .st-row ~ .st-copy, .st-row ~ .st-flags { margin-left: 25px; }
+.st-group { overflow: hidden; border-radius: 6px; background: #fffdf6; border: 1px solid rgba(107, 72, 38, .42); }
+.st-group-name { margin: 0; padding: 3px 9px; font-size: 12px; font-weight: 700; line-height: 1.45; color: #fffaf0; background: #6b4826; word-break: keep-all; }
+.st-group dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 2px 8px; margin: 0; padding: 5px 9px 6px; font-size: 12px; line-height: 1.5; }
 .st-group dt { font-size: 11.5px; line-height: 18px; letter-spacing: -.3px; color: #7d5c3b; word-break: keep-all; }
 .st-group dd { margin: 0; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .st-check { display: block; padding-left: 13px; text-indent: -13px; }
-.st-check::before { content: "✓"; display: inline-block; width: 13px; text-indent: 0; color: #7b4e24; }
+.st-check::before { content: "✓"; display: inline-block; width: 13px; text-indent: 0; font-weight: 700; color: #2e8446; }
+.st-copy { min-width: 0; padding: 6px 7px 7px 10px; border-radius: 6px; background: #23160c; box-shadow: inset 0 0 0 1px #4f341b, inset 0 1px 3px rgba(0, 0, 0, .55); }
 .st-copy-head { display: flex; align-items: center; gap: 7px; font-size: 12px; line-height: 1.4; }
-.st-copy-head b { font-weight: 700; color: #5a381b; }
-.st-copy-head span { font-size: 11px; color: #7d5c3b; }
+.st-copy-head b { font-weight: 700; color: #f3cd6d; }
+.st-copy-head span { font-size: 11px; color: #cbb08a; }
 .st-copy-btn { flex: none; width: 50px; padding: 0; margin-left: auto; }
 .st-copy-head .st-copy-btn span { font-size: 11px; color: inherit; }
-.st-code { display: block; margin-top: 4px; letter-spacing: -.1px; font: 10.5px/1.55 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #4d3017; overflow-wrap: anywhere; }
+.st-code { display: block; margin-top: 4px; letter-spacing: -.1px; font: 10.5px/1.55 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #f8ebd0; overflow-wrap: anywhere; }
 .st-code span { display: inline-block; max-width: 100%; word-break: break-all; } /* breaks between options, not inside one */
 .st-copy-head .st-code { margin: 0; font-size: 12px; font-weight: 700; }
 /* the AdGuard rules: one rule a line, scrolled sideways inside the box */
@@ -992,17 +1001,28 @@ a.rc-portrait:hover, a.rc-portrait:focus-visible { transform: scale(1.05); box-s
 .st-copy-btn.is-done { color: #fffaf0; background: #3f8a48; border-color: #3f8a48; }
 .st-copy-btn.is-done span { display: none; }
 .st-copy-btn.is-done::after { content: "복사됨"; }
+.st-flags { display: grid; gap: 7px; }
+.st-flag-box { padding: 6px 7px; border-radius: 6px; }
+.st-flag-box.is-on { background: #e8f5e6; border: 1px solid rgba(58, 134, 72, .45); }
+.st-flag-box.is-off { background: #fbeae7; border: 1px solid rgba(186, 70, 58, .45); }
+.st-flag-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.st-flag-badge { padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 800; color: #fff; }
+.is-on .st-flag-badge { background: #327d42; }
+.is-off .st-flag-badge { background: #b84237; }
+.st-flag-cnt { font-size: 11px; font-weight: 800; color: #5c4028; }
+.st-flag-list { display: grid; gap: 3px; }
 .st-flag {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 25px; padding: 3px 0; border: 0; cursor: pointer; text-align: left;
-  font: 700 11.5px/1.35 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #2b180b; background: none; overflow-wrap: anywhere;
+  position: relative; display: block; width: 100%; min-height: 24px; padding: 3px 48px 3px 8px; border-radius: 4px; cursor: pointer; text-align: left;
+  font: 700 11px/1.35 Consolas, "Cascadia Mono", ui-monospace, monospace; color: #24150a; overflow-wrap: anywhere;
+  background: rgba(255, 255, 255, .82); border: 1px solid rgba(90, 60, 30, .22); transition: background .12s, border-color .12s;
 }
-.st-flag::after { content: "복사"; flex: none; width: 34px; text-align: right; font: 700 10.5px/1 system-ui, sans-serif; color: #9a7a55; }
-.st-flag:hover, .st-flag:focus-visible { outline: none; background: rgba(176, 136, 80, .16); }
-.st-flag.is-done::after { content: "복사됨"; color: #2e7d3a; }
-.st-notes { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid rgba(107, 72, 38, .22); }
-.st-notes:first-child { padding-top: 0; border-top: 0; }
-.st-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: #5f4226; word-break: keep-all; overflow-wrap: anywhere; }
-.st-note > b { margin-right: 6px; font-weight: 700; color: #5a381b; }
+.st-flag::after { content: "복사"; position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font: 700 10px/1 system-ui, sans-serif; color: #8c6e4e; }
+.st-flag:hover, .st-flag:focus-visible { outline: none; background: #fff; border-color: #7b4e24; }
+.st-flag.is-done { background: #d2f0d0; border-color: #327d42; }
+.st-flag.is-done::after { content: "복사됨"; color: #1f6b2e; }
+.st-notes { display: grid; gap: 4px; padding: 6px 9px; border-radius: 5px; background: rgba(107, 72, 38, .12); border-left: 4px solid #9d7140; }
+.st-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: #4d3017; word-break: keep-all; overflow-wrap: anywhere; }
+.st-note > b { margin-right: 6px; font-weight: 700; color: #7a1f10; }
 .st-sub { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font: 700 13.5px/1.3 var(--serif); color: #f3dca8; }
 .st-sub::before, .st-sub::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(217, 183, 122, .7), transparent); }
 .st-source { margin-top: 4px; }

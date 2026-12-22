@@ -341,8 +341,8 @@ const PARTS = {
       '마우스 클릭 좌표를 건드리면 정지의 위험이 있으니 막 쓰면 안 돼요.',
       '몇 년째 문제없는 확장이지만 정지의 위험이 없다고 볼 수는 없어요.'
     ]);
-    await expect(page.locator('.st-group.is-on .st-flag')).toHaveCount(7);
-    await expect(page.locator('.st-group.is-off .st-flag')).toHaveCount(5);
+    await expect(page.locator('.st-flag-box.is-on .st-flag')).toHaveCount(7);
+    await expect(page.locator('.st-flag-box.is-off .st-flag')).toHaveCount(5);
     assert.equal(await page.locator('.st-wrap .st-code').last().evaluate(e => e.textContent.split('\n').length), 5, 'AdGuard has 5 filter lines');
     assert.ok(await page.locator('.st-wrap a[href]').evaluateAll(as => as.length === 7 && as.every(a => !/granbluefantasy/i.test(a.getAttribute('href')))), 'setting links never point to the game');
     const stWatch = '.st-step, .st-copy-btn, .st-flag';

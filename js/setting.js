@@ -6,7 +6,8 @@
   //   step: numbered action (*bold*, `code`)   copy: { label, hint, text }
   //   set: [[group name, [[label, value], …]], …]  a list value = boxes to tick, one per line
   //   flags: { on: […], off: […] }                 notes: [[tag, text], …]
-  // One parchment tone for everything; red is only for the caution (user, 1.54.1: it looked cluttered).
+  // Same order in every card (user, 1.54.1), but each kind keeps its own look so it can be told apart at a glance (user, 1.54.2):
+  // settings = white table with a brown name bar, text to copy = dark box, flags = green / red box, caution = red box, notes = tan strip.
   const STEPS = [
     { title: '램디스크 (ImDisk Toolkit)', summary: '캐시를 램(R:)에 올려 로딩 단축',
       links: [{ label: 'ImDisk 받기', url: 'https://sourceforge.net/projects/imdisk-toolkit/' }],
@@ -135,13 +136,13 @@
       h('h4', { class: 'st-group-name', text: name }),
       h('dl', null, rows.flatMap(([k, v]) => [h('dt', { text: k }),
         h('dd', null, Array.isArray(v) ? v.map(x => h('span', { class: 'st-check', text: x })) : v)])))));
-    const flagBlock = flags => h('div', { class: 'st-set' }, [['on', 'Enabled'], ['off', 'Disabled']].map(([key, name]) =>
-      h('div', { class: `st-group is-${key}` },
-        h('h4', { class: 'st-group-name', text: `${name}로 바꾸기` }),
-        flags[key].map(f => {
+    const flagBlock = flags => h('div', { class: 'st-flags' }, [['on', 'Enabled'], ['off', 'Disabled']].map(([key, name]) =>
+      h('div', { class: `st-flag-box is-${key}` },
+        h('div', { class: 'st-flag-head' }, h('span', { class: 'st-flag-badge', text: name }), h('span', { class: 'st-flag-cnt', text: `${flags[key].length}개` })),
+        h('div', { class: 'st-flag-list' }, flags[key].map(f => {
           const btn = h('button', { type: 'button', class: 'st-flag', title: '눌러서 복사', onclick: () => copyText(f, btn) }, f);
           return btn;
-        }))));
+        })))));
     function card(s, group, i) {
       let stepNo = 0;
       const blocks = s.items.map(b => b.step ? h('div', { class: 'st-row' }, h('span', { class: 'st-no', text: String(++stepNo) }), h('p', { class: 'st-p' }, rich(b.step)))
