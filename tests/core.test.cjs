@@ -209,7 +209,7 @@ test('검색기: search words like 그랑블루 검색 도우미', () => {
   assert.equal(corow.ja, 'グラブル 神滅戦 エクスコロゥ 火属性');
   assert.equal(corow.summary, '그랑블루 · 신멸전 엑스 코로우 · 화속성');
   assert.equal(Q.buildQuery(null, {}, S.GROUPS, true).summary, '');
-  for (const b of S.BOSSES) for (const [ja, ko] of [[/HL/, /HL/], [/HARD/, /하렙/], [/神滅戦/, /^신멸전 엑스 /], [/サンドボックス/, /샌드박스/], [/バブ塔/, /바브탑/], [/100-1/, /100-1/]]) if (ja.test(b.jp)) assert.match(b.read, ko, b.id);
+  for (const b of S.BOSSES) for (const [ja, ko] of [[/HL/, /HL/], [/HARD/, /하렙/], [/神滅戦/, /^신멸전 엑스 /], [/天上征伐戦/, /^천상정벌전 /], [/幽世/, /유세에 떨어진/], [/サンドボックス/, /샌드박스/], [/バブ塔/, /바브탑/], [/100-1/, /100-1/]]) if (ja.test(b.jp)) assert.match(b.read, ko, b.id);
   assert.deepEqual(S.BOSSES.filter(b => b.category === 'hard').map(b => b.ko), ['벨메르볼크 하렙', '니후이빈테 하렙', '자말봇치 하렙', '파파루크루바 하렙']);
   assert.equal(Q.searchUrl(S.SEARCH_URLS.youtube, '火古戦場 150HELL'), 'https://www.youtube.com/results?search_query=%E7%81%AB%E5%8F%A4%E6%88%A6%E5%A0%B4%20150HELL');
   for (const b of S.BOSSES) assert.ok(require('node:fs').existsSync(path.join(__dirname, '..', b.img)), b.id + ' picture');
@@ -256,7 +256,7 @@ test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at l
   assert.equal(C.gachaDraws({ crystals: -5, singles: 'x', events: { nope: 3 } }, D.GACHA_EVENTS, 300).total, 0);
   // fewest 보정석 first, 10연 티켓 (서프라이즈, worth 3,000) last (2026-12-08 request)
   assert.deepEqual(D.GACHA_EVENTS.map(e => [e.name, e.crystals || e.draws + '연/' + e.worth]),
-    [['단챠', 300], ['월초 플래티넘', 500], ['프리미엄 프라이데이', 600], ['신멸전', 750], ['십천중전기', 1250], ['시나복각', 2300], ['사상강림', 3900], ['시나리오', 5100], ['고전장', 16600], ['10연티켓', '10연/3000']]);
+    [['단챠', 300], ['월초 플래티넘', 500], ['프리미엄 프라이데이', 600], ['신멸전', 750], ['십천중전기', 1250], ['시나복각', 2300], ['사상강림', 3900], ['시나리오', 5100], ['고전장', 16600], ['10연', '10연/3000']]);
   assert.deepEqual(D.GACHA_RATES.map(r => [r.label, r.rate]), [['페스', 0.3], ['수영복/소환석', 0.5], ['할로윈통합', 0.2], ['서불석', 0.25]]);
   assert.ok(Math.abs(C.gachaChance(0.3, 300) - 0.59398) < 1e-4);
   assert.ok(Math.abs(C.gachaChance(0.5, 300) - 0.77771) < 1e-4);

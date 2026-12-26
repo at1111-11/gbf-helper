@@ -3,6 +3,7 @@
 // and added what is not a buff but shares a side: 귀걸이, 천사 무기, 무기 스킬 …
 // 1.60.0 (user): entries stay only where the wiki names the side. 1.61.0 (user): everything the wiki does name is shown (컷, 게이지, 공격력, 방어력, 상한 무기),
 // each ability icon carries its number (1–4) at the top right (none for support skills and 오의), and amounts are filled in.
+// 1.63.0 (user: wasted room): no title line (the pressed button already says it; its one-line note sits in the empty board), card notes stand beside the card title.
 // Same side = only one of them works on one character; different sides work together. Data: js/buff-data.js (tools/buff-data.cjs).
 (function (root) {
   const { h } = root.GBF_UI;
@@ -21,7 +22,7 @@
     ['sup', '증뎀', '증뎀 (데미지 보충)', 2, '데미지에 고정 수치를 더해요'],
     ['hon', '혼신', '혼신 (버프)', 3, '전체항과 단독항은 더해져요'],
     ['atk', '공격력', '공격력 업', 4, '위키에 항이 적힌 버프만 모았어요'],
-    ['ta', 'TA', '트리플 어택 확률 업', 8, '연속 공격 확률 업도 포함, 위키에 항이 적힌 것만 모았어요'],
+    ['ta', 'TA', '트리플 어택 확률 업', 8, '연속 공격 확률 업 포함, 위키에 항이 적힌 것만 모았어요'],
     ['lim', '상한 무기', '데미지 상한 무기 스킬', 9, ''],
     ['cbg', '게이지', '오의게이지 상승량 업', 15, '거는 방식이 다르면 같이 적용돼요'],
     ['def', '방어력', '방어력 업', 16, '위키에 항이 적힌 버프만 모았어요'],
@@ -122,7 +123,6 @@
       onclick: () => { if (el === id) return; el = id; picks = []; draw(); }
     }, h('img', { src: `img/icons/elem-${file}.png`, alt: '' }), name)));
     const board = h('div', { class: 'ek-board', 'aria-live': 'polite' });
-    const title = h('div', { class: 'ek-title' });
     const list = h('div', { class: 'ek-list' });
     let tiles = new Map();
 
@@ -153,7 +153,7 @@
           return r ? h('button', { type: 'button', class: 'ek-pick' + (bad.has(r) ? ' bad' : ''), 'aria-label': `${full(r)} 빼기`, onclick: () => toggle(r) }, picture(r), h('small', { text: sideOf(r)[2] }))
             : h('span', { class: 'ek-pick empty' });
         })),
-        h('p', { class: 'ek-info' }, last ? [skill(last), h('span', { text: [shown(last), sideOf(last)[1], last.no && `${last.no}어빌`, target(last), last.amount].filter(Boolean).join(' · ') })] : '같이 쓸 버프를 골라 보세요'),
+        h('p', { class: 'ek-info' }, last ? [skill(last), h('span', { text: [shown(last), sideOf(last)[1], last.no && `${last.no}어빌`, target(last), last.amount].filter(Boolean).join(' · ') })] : h('span', { text: buffOf(buff).rule || '같이 쓸 버프를 골라 보세요' })),
         h('p', { class: `ek-result ${tone}`.trim(), text }));
     }
 
@@ -167,9 +167,11 @@
       return t;
     }
 
-    function card(id, name, how, text, sum, body) {
+    function card(id, name, how, text, what, stays, body) {
       return h('section', { class: 'sk-card', dataset: { side: id } },
-        h('h3', { class: 'sk-head' }, h('b', { text: name }), h('span', { class: 'sk-how', dataset: { how }, text })), sum, body);
+        h('h3', { class: 'sk-head' }, h('b', { text: name }),
+          h('span', { class: 'sk-sum' }, what ? h('span', { text: what }) : null, stays ? h('small', { text: stays }) : null),
+          h('span', { class: 'sk-how', dataset: { how }, text })), body);
     }
 
     // The other things that raise the same number: text only, nothing to pick
@@ -179,23 +181,20 @@
     }
 
     function draw() {
-      const b = buffOf(buff);
       for (const x of kinds.children) x.setAttribute('aria-pressed', String(x.dataset.buff === buff));
       for (const x of elements.children) x.setAttribute('aria-pressed', String(x.dataset.el === el));
-      title.replaceChildren(h('b', { text: b.name }), b.rule ? h('p', { text: b.rule }) : '');
       tiles = new Map();
       list.replaceChildren(...sidesOf(buff).map(([id, name, , what, stays]) => {
         const rows = ROWS.filter(r => r.buff === buff && r.side === id && (r.el === el || r.el === '*'));
         if (!rows.length) return null;
-        const named = rows.filter(r => r.kind !== 'w').sort((p, q) => 'gcsj'.indexOf(p.kind) - 'gcsj'.indexOf(q.kind)), weapons = rows.filter(r => r.kind === 'w');
+        rows.sort((p, q) => 'gcsjw'.indexOf(p.kind) - 'gcsjw'.indexOf(q.kind)); // weapons last, in the same rows (1.63.0: one weapon used to take a whole line)
         const [how, text] = FREE.has(id) ? ['add', '모두 적용'] : ['max', '하나만'];
-        return card(id, name, how, text, what || stays ? h('p', { class: 'sk-sum' }, what, stays ? h('small', { text: stays }) : null) : null,
-          [named.length ? h('div', { class: 'ek-grid' }, named.map(tile)) : null, weapons.length ? h('div', { class: 'ek-grid weapons' }, weapons.map(tile)) : null]);
+        return card(id, name, how, text, what, stays, h('div', { class: 'ek-grid' }, rows.map(tile)));
       }).filter(Boolean), ...(MORE[buff] ? [more(MORE[buff])] : []));
       mark();
     }
 
-    wrap.append(kinds, elements, title, board, list,
+    wrap.append(kinds, elements, board, list,
       h('p', { class: 'ek-note', text: '자신에게만 거는 버프끼리는 캐릭터가 다르면 같은 항이어도 괜찮아요' }));
     draw();
     return wrap;

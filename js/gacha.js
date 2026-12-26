@@ -107,7 +107,7 @@
 
   // One "where the draws come from" line, as the user laid it out (2026-12-08):
   //   보정석 : typed(+from banners) = n(n연)   — 보정석 draws with one decimal (10.2연), so the leftover shows
-  //   티켓 : typed(+from banners) = n(n연)     — counted in draws: 10연 ticket = 10, the 10연티켓 banner = +10
+  //   티켓 : typed(+from banners) = n(n연)     — counted in draws: 10연 ticket = 10, the 10연 banner = +10
   // Without banner amounts it is just "typed(n연)".
   function sourceLine(icon, name, typed, extra, draws) {
     const parts = [h('img', { src: icon, alt: '' }), h('span', { class: 'gc-src-name', text: name }), ' : ', num(typed, 0)];
@@ -219,6 +219,17 @@
     return h('div', { class: 'gc-odds', 'aria-live': 'polite' }, rows, foot);
   }
 
+  // Right after the last banner (user, 1.59.2), one banner wide (user, 1.63.0): clears both cards of 가챠 계산기.
+  function clearButton() {
+    const btn = confirmButton('비우기', '한 번 더', () => {
+      app.state.gacha = normalize(null);
+      render();
+      app.save();
+    }, 'btn danger gc-clear');
+    btn.title = '가챠 계산 비우기';
+    return btn;
+  }
+
   function card(title, ...kids) {
     return h('section', { class: 'gc-card' }, h('h3', { class: 'gc-card-head' }, h('span', { text: title })), kids);
   }
@@ -235,13 +246,7 @@
           holdTile('singles', '단챠', 'img/gacha/ticket-1.webp', '장'),
           holdTile('tens', '10연', 'img/gacha/ticket-10.webp', '장')),
         h('div', { class: 'gc-sub' }, h('span', { class: 'gc-sub-name', text: '앞으로 받을 이벤트' })),
-        h('div', { class: 'gc-events' }, D.GACHA_EVENTS.map(eventBanner),
-          // right after the last banner (user, 1.59.2)
-          confirmButton('가챠 계산 비우기', '한 번 더 누르면 비워요', () => {
-            app.state.gacha = normalize(null);
-            render();
-            app.save();
-          }, 'btn danger gc-clear')),
+        h('div', { class: 'gc-events' }, D.GACHA_EVENTS.map(eventBanner), clearButton()),
         heldTotal()),
       card('획득 확률',
         rateCells(),

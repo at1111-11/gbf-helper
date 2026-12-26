@@ -209,7 +209,7 @@
     { id: 'beasts', name: '사상강림', crystals: 3900 },
     { id: 'story', name: '시나리오', crystals: 5100 },
     { id: 'gw', name: '고전장', crystals: 16600 },
-    { id: 'surprise', name: '10연티켓', draws: 10, worth: 3000 }
+    { id: 'surprise', name: '10연', draws: 10, worth: 3000 }
   ];
   // Rate presets for one wanted character (%), plus a box for any other rate.
   // 할로윈 통합 0.2% sits after 수영복/소환석 (2026-12-08 request). Each can be doubled or tripled (rate-up).

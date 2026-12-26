@@ -19,10 +19,13 @@
     { id: 'sandbox', ko: '샌드박스', stars: 0, img: R('sandbox-banner') },
     { id: 'babyl', ko: '바브탑', stars: 0, img: R('babyl') },
     { id: 'crucible', ko: '신멸전', stars: 0, img: R('exo-sagittarius') },
+    { id: 'pride1', ko: '정벌전1', stars: 0, img: R('pride-nalhe') },
+    { id: 'pride2', ko: '정벌전2', stars: 0, img: R('pride-cherub') },
     { id: 'event', ko: '고전장', stars: 0, img: R('hell-150') }
   ];
 
-  const B = (id, category, ko, jp, en, img) => ({ id, category, ko, jp, en, img: R(img || id), loot: LOOT[id] || [], read: READ[id] || (category === 'crucible' ? '신멸전 엑스 ' + ko : ko) });
+  const EVENT = { crucible: '신멸전 엑스 ', pride1: '천상정벌전 ', pride2: '천상정벌전 ' }; // said in front of the boss in the Korean line
+  const B = (id, category, ko, jp, en, img) => ({ id, category, ko, jp, en, img: R(img || id), loot: LOOT[id] || [], read: (EVENT[category] || '') + (READ[id] || ko) });
 
   // Chest info shown on boss cards, from each raid's gbf.wiki drop table (2026-11-26).
   // blue: 파상 — cut = honor that guarantees it (wiki % of total honor × HP/100); pre '권장' = recommended honor where it is never guaranteed (user's numbers).
@@ -59,7 +62,8 @@
   // The Korean line under the search words reads every word of them (user, 2026-12-23): only where the card name is shorter.
   const READ = {
     'four-primarchs': '사대천사 HL', lindwurm: '린드블룸 HL', akasha: '아카샤 HL', 'huanglong-and-qilin': '황룡·흑기린 HL',
-    'sandbox-world': '샌드박스 더 월드', 'babyl-100': '바브탑 100-1'
+    'sandbox-world': '샌드박스 더 월드', 'babyl-100': '바브탑 100-1',
+    'pride-nalhe': '나르 그레이트월', 'pride-echidna': '유세에 떨어진 에키드나', 'pride-otherworld-violet': '유세에 떨어진 보라의 기사'
   };
   const BOSSES = [
     B('tiamal', 'malice', '티아마트 마리스', 'ティアマリス', 'Tiamat Malice'),
@@ -134,6 +138,19 @@
     B('exo-sagittarius', 'crucible', '사지타리우스', '神滅戦 エクスサジタリウス', 'Exo Sagittarius Crucible'),
     B('exo-corow', 'crucible', '코로우', '神滅戦 エクスコロゥ', 'Exo Corow Crucible'),
     B('exo-diablo', 'crucible', '디아볼로스', '神滅戦 エクスディアボロス', 'Exo Diablo Crucible'),
+    // 天上征伐戦 (Pride of the Ascendant, free quests, solo): season 1 has six bosses, season 2 five (no light boss as of 2026-12-26).
+    // In the bosses' own element order, like 신멸전. Season 2 opens after the season 1 boss of the same element.
+    B('pride-nalhe', 'pride1', '그레이트월', '天上征伐戦 ナル・グレートウォール', 'Pride of the Ascendant Nalhe Great Wall'),
+    B('pride-violet', 'pride1', '보라의 기사', '天上征伐戦 紫の騎士', 'Pride of the Ascendant Violet Knight'),
+    B('pride-golden', 'pride1', '황금의 기사', '天上征伐戦 黄金の騎士', 'Pride of the Ascendant Golden Knight'),
+    B('pride-echidna', 'pride1', '에키드나', '天上征伐戦 幽世に堕ちたエキドナ', 'Pride of the Ascendant Otherworld Echidna'),
+    B('pride-white', 'pride1', '백기사', '天上征伐戦 白騎士', 'Pride of the Ascendant White Knight'),
+    B('pride-gilbert', 'pride1', '길베르트', '天上征伐戦 ギルベルト', 'Pride of the Ascendant Gilbert'),
+    B('pride-cherub', 'pride2', '케루브', '天上征伐戦 ケルブ', 'Pride of the Ascendant Cherub'),
+    B('pride-otherworld-violet', 'pride2', '보라의 기사', '天上征伐戦 幽世に堕ちた紫の騎士', 'Pride of the Ascendant Otherworld Violet Knight'),
+    B('pride-zwei', 'pride2', '츠바이', '天上征伐戦 ツヴァイ', 'Pride of the Ascendant Zwei'),
+    B('pride-kikuri', 'pride2', '키쿠리', '天上征伐戦 キクリ', 'Pride of the Ascendant Kikuri'),
+    B('pride-maxwell', 'pride2', '맥스웰', '天上征伐戦 マクスウェル', 'Pride of the Ascendant Maxwell'),
     B('gw', 'event', '고전장', '古戦場', 'GW', 'hell-150')
   ];
 

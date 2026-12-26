@@ -660,7 +660,7 @@ const PARTS = {
       ['img/item-crystal.webp', 'img/item-crystal.webp', 'img/gw/g-meat.webp', 'img/gw/g-clump.webp', 'img/item-stellar.jpg', 'img/item-stellar.jpg']);
     assert.deepEqual(await page.locator('#calc-gacha .gc-card-head').allInnerTexts(), ['보유 연차', '획득 확률']);
     // banners from the fewest 보정석 up, 10연 티켓 (서프라이즈, shown as 보정석 3,000) always last
-    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['단챠', '월초 플래티넘', '프리미엄 프라이데이', '신멸전', '십천중전기', '시나복각', '사상강림', '시나리오', '고전장', '10연티켓']); // first three added 2026-12-09
+    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['단챠', '월초 플래티넘', '프리미엄 프라이데이', '신멸전', '십천중전기', '시나복각', '사상강림', '시나리오', '고전장', '10연']); // first three added 2026-12-09
     assert.deepEqual(await page.locator('.gc-ev-amt').allInnerTexts(), ['300', '500', '600', '750', '1,250', '2,300', '3,900', '5,100', '16,600', '3,000']);
     assert.ok(await page.locator('.gc-ev-amt img').evaluateAll(i => i.every(x => x.getAttribute('src') === 'img/item-crystal.webp')), 'every amount has the 보정석 icon');
     assert.deepEqual(await page.locator('.gc-ev-more').allInnerTexts(), Array(10).fill('+1'));
@@ -697,7 +697,7 @@ const PARTS = {
     await expect(page.locator('#gcDetail')).toHaveText('보정석 : 10,000(+26,800) = 36,800(122.6연)');
     await page.locator('[data-ev="surprise"]').click();
     await expect(page.locator('#gcTotal')).toHaveText('155'); // 서프라이즈 티켓 = +10연 as a ticket
-    await expect(page.locator('#gcTickets')).toHaveText('티켓 : 23(+10) = 33(33연)'); // the 10연티켓 banner is +10
+    await expect(page.locator('#gcTickets')).toHaveText('티켓 : 23(+10) = 33(33연)'); // the 10연 banner is +10
     // the banner amount looks like the typed number (1.24.0 drew it smaller and paler)
     assert.ok(await page.locator('#gcDetail, #gcTickets').evaluateAll(ls => ls.every(l => l.querySelector('small') === null)), 'banner amounts in the line style');
     await expect(page.locator('.gc-ev.ev-story .gc-ev-count')).toHaveText('×2');
@@ -808,19 +808,20 @@ const PARTS = {
     }
     await page.setViewportSize({ width: 360, height: 760 });
     await page.screenshot({ path: path.join(out, 'gacha.png'), fullPage: true });
-    const clear = page.getByRole('button', { name: '가챠 계산 비우기' });
-    // 1.59.2 (user): the last cell of the event banners, as tall as a banner; the confirm text fits too and moves nothing
+    const clear = page.locator('.gc-clear');
+    await expect(clear).toHaveText('비우기');
+    // 1.59.2 (user): the last cell of the event banners; 1.63.0 (user): exactly as big as one banner; the confirm text fits too and moves nothing
     for (const width of [300, 360, 480, 360]) {
       await page.setViewportSize({ width, height: 760 });
-      const at = await page.evaluate(() => { const c = document.querySelector('.gc-events').lastElementChild, p = c.previousElementSibling, a = c.getBoundingClientRect(), b = p.getBoundingClientRect(), t = c.textContent; c.textContent = '한 번 더 누르면 비워요'; const fit = c.scrollWidth <= c.clientWidth, same = c.getBoundingClientRect().height === a.height; c.textContent = t; return { last: c.matches('.gc-clear'), row: Math.abs(a.top - b.top) < 1 && Math.abs(a.height - b.height) < 1, right: a.left > b.right, end: Math.abs(a.right - c.parentElement.getBoundingClientRect().right) < 1, fit, same }; });
+      const at = await page.evaluate(() => { const c = document.querySelector('.gc-events').lastElementChild, p = c.previousElementSibling, a = c.getBoundingClientRect(), b = p.getBoundingClientRect(), t = c.textContent; c.textContent = '한 번 더'; const fit = c.scrollWidth <= c.clientWidth, same = c.getBoundingClientRect().height === a.height; c.textContent = t; return { last: c.matches('.gc-clear'), row: Math.abs(a.top - b.top) < 1 && Math.abs(a.height - b.height) < 1, right: a.left > b.right, one: Math.abs(a.width - b.width) < 1, fit, same }; });
       assert.ok(Object.values(at).every(Boolean), width + ' ' + JSON.stringify(at));
     }
-    await clear.click(); await page.getByRole('button', { name: '한 번 더 누르면 비워요' }).click();
+    await clear.click(); await expect(clear).toHaveText('한 번 더'); await clear.click();
     await expect(page.locator('#gcTotal')).toHaveText('0');
     await expect(page.locator('[data-rate="fes"]')).toHaveAttribute('aria-pressed', 'true');
     assert.equal(await page.locator('[data-key="draws"]').inputValue(), '300');
     await expect(page.locator('[data-mult="summer"]')).not.toHaveClass(/set/);
-    checks.push('가챠 계산기: 보정석·단챠·10연 → 56연; banners from the fewest 보정석 up with 10연티켓 (보정석 3,000) last, 4 a row; a banner press turns it on/off, only +1 stacks (×2 badge); 획득 확률 has its own draw count: 0.3%·300연 = 59.4 / 22.7 / 6.3 / 1.3 / 0.2% for 1~5장 이상, 수영복/소환석, 할로윈통합 0.2%, 서불석, typed rates; ×2 → ×3 → none per rate; typing keeps the cursor; nothing moves; remembered; fits at 300/360/480px; title icons; clear button');
+    checks.push('가챠 계산기: 보정석·단챠·10연 → 56연; banners from the fewest 보정석 up with 10연 (보정석 3,000) last, 4 a row; a banner press turns it on/off, only +1 stacks (×2 badge); 획득 확률 has its own draw count: 0.3%·300연 = 59.4 / 22.7 / 6.3 / 1.3 / 0.2% for 1~5장 이상, 수영복/소환석, 할로윈통합 0.2%, 서불석, typed rates; ×2 → ×3 → none per rate; typing keeps the cursor; nothing moves; remembered; fits at 300/360/480px; title icons; clear button');
 
     // 1.53.0 (user): two buttons at the bottom of 고전장 open 고기 / 극성기 계산기 in the 계산기 tab
     for (const [name, id] of [['고기 계산기', 'calc-meat'], ['극성기 계산기', 'calc-trehun-sec']]) {
@@ -1018,8 +1019,8 @@ const PARTS = {
     // ---- 검색기 tab ----
     await page.getByRole('tab', { name: '탐색기' }).click();
     await expect(page.locator('#tab-search')).toBeVisible();
-    await expect(page.locator('#tab-search .sr-card')).toHaveCount(16);
-    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '루바벨+월드', '레반스', '시련', '금주 하렙', '슈퍼 바하무트', '고난이도', '샌드박스', '바브탑', '신멸전', '고전장']);
+    await expect(page.locator('#tab-search .sr-card')).toHaveCount(18);
+    assert.deepEqual(await page.locator('#tab-search .sr-card .sr-name').allInnerTexts(), ['마리스', '별 4 레이드', '마그나 III', '육룡', '채광터', '금주', '루바벨+월드', '레반스', '시련', '금주 하렙', '슈퍼 바하무트', '고난이도', '샌드박스', '바브탑', '신멸전', '정벌전1', '정벌전2', '고전장']);
     // 슈퍼 바하무트 has its own card (picked without going in); its chest info moves to the hover text so the grid rows stay even.
     await expect(page.locator('.sr-card[data-cat="subaha"]')).toHaveAttribute('title', '슈퍼 바하무트\n금상: 모래시계 1.0%');
     await expect(page.locator('.sr-grid > .sr-card .sr-loot-row')).toHaveCount(0);
@@ -1085,6 +1086,16 @@ const PARTS = {
     await page.locator('.sr-box').screenshot({ path: path.join(out, 'search-words.png') });
     await page.locator('#tab-search').screenshot({ path: path.join(out, 'search-crucible.png') });
     await page.getByRole('button', { name: '← 전체' }).click();
+    // 1.63.0 (user): 정벌전 (天上征伐戦) split by season; names fit from 300px up
+    for (const [cat, names] of [['pride1', ['그레이트월', '보라의 기사', '황금의 기사', '에키드나', '백기사', '길베르트']], ['pride2', ['케루브', '보라의 기사', '츠바이', '키쿠리', '맥스웰']]]) {
+      await page.locator(`.sr-card[data-cat="${cat}"]`).click();
+      await expect(page.locator('.sr-card.boss .sr-name')).toHaveText(names);
+      await expect(page.locator('.sr-legend')).toHaveCount(0);
+      await settle(page, '.sr-card.boss img'); assert.deepEqual(await page.locator('.sr-card.boss img').evaluateAll(imgs => imgs.filter(i => i.naturalWidth !== 180 || i.naturalHeight !== 126).map(i => i.src)), []);
+      for (const width of [300, 360]) { await page.setViewportSize({ width, height: 760 }); assert.deepEqual(await page.locator('.sr-card.boss .sr-name').evaluateAll(n => n.filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent)), [], cat + ' names at ' + width); }
+      if (cat === 'pride2') { await page.locator('.sr-card[data-boss="pride-otherworld-violet"]').click(); await expect(page.locator('#srQuery')).toHaveText('グラブル 天上征伐戦 幽世に堕ちた紫の騎士'); await expect(page.locator('#srSummary')).toHaveText('그랑블루 · 천상정벌전 유세에 떨어진 보라의 기사'); }
+      await page.getByRole('button', { name: '← 전체' }).click();
+    }
     await page.locator('.sr-card[data-cat="hard"]').click();
     assert.deepEqual(await rowsOf('papahlukruva-hard'), ['chest-blue+item-sand:578만1.0%']);
     for (const width of [300, 360, 480]) {
@@ -1569,7 +1580,7 @@ const PARTS = {
     const ek = (side, name) => page.locator(`.sk-card[data-side="${side}"] .ek-tile[aria-label^="${name},"]`).first();
     await expect(page.locator('.ek-el[data-el="F"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.ek-result')).toHaveText('같은 항은 하나만, 다른 항은 같이 적용돼요');
-    const ekWatch = '.ek-list .sk-card, .ek-tile, .ek-el, .ek-buff, .ek-title, .ek-note'; // the board itself is sticky, so only its height is checked
+    const ekWatch = '.ek-list .sk-card, .ek-tile, .ek-el, .ek-buff, .ek-note'; // the board itself is sticky, so only its height is checked
     const boardH = () => page.locator('.ek-board').evaluate(e => e.offsetHeight);
     const ekBoard = await boardH();
     const ekBox = await boxes(page, ekWatch);
@@ -1605,7 +1616,7 @@ const PARTS = {
     assert.ok(await page.locator('.ek-tile').evaluateAll(t => t.filter(x => x.querySelector('.ek-meta b')).length / t.length) > .85, 'amounts');
     // other buffs: 혼신 has two sides that work together
     await page.locator('.ek-buff[data-buff="hon"]').click();
-    await expect(page.locator('.ek-title b')).toHaveText('혼신 (버프)');
+    await expect(page.locator('.ek-info')).toHaveText('전체항과 단독항은 더해져요'); // 1.63.0: the buff's note sits in the empty board
     await expect(page.locator('.ek-pick:not(.empty)')).toHaveCount(0);
     await page.locator('.sk-card[data-side="T"] .ek-tile').first().click();
     await page.locator('.sk-card[data-side="S"] .ek-tile').first().click();
@@ -1628,8 +1639,12 @@ const PARTS = {
     await page.locator('.sk-card[data-side="Ask"] .ek-tile').first().click();
     await page.locator('.sk-card[data-side="Nsk"] .ek-tile').first().click();
     await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
-    for (const width of [300, 360, 480]) {
+    for (const width of [300, 356, 360, 430, 480, 560, 760]) {
       await page.setViewportSize({ width, height: 760 });
+      // 1.63.0 (user: wasted room): the first card starts right below the buttons and the board; icon and label stay inside their button
+      const top = await page.evaluate(() => document.querySelector('.sk-card').getBoundingClientRect().top - document.querySelector('.ek-buffs').getBoundingClientRect().top);
+      assert.ok(top <= (width >= 560 ? 160 : 215), `room above the cards at ${width}px: ${top}`);
+      assert.deepEqual(await page.locator('.ek-buff').evaluateAll(bs => bs.filter(b => { const r = b.getBoundingClientRect(); return [...b.children].some(c => { const q = c.getBoundingClientRect(); return q.left < r.left + 1 || q.right > r.right - 1; }); }).map(b => b.textContent)), [], 'buff buttons at ' + width);
       // every buff in one pass inside the page; elements take turns so all of them are seen at each width
       const bad = await page.evaluate(() => { const out = []; const els = [...document.querySelectorAll('.ek-el')];
         [...document.querySelectorAll('.ek-buff')].forEach((b, i) => { b.click(); for (const e of i % 4 ? [els[i % 6], els[(i + 3) % 6]] : els) { e.click();
@@ -1639,7 +1654,7 @@ const PARTS = {
       assert.deepEqual(bad.slice(0, 12), [], `항 체크 text cut at ${width}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    checks.push('항 체크: 위키에 항이 적힌 버프 10종, 어빌 아이콘 오른쪽 위에 번호(서포트·오의 없음), 수치, 이름은 그림 아래·시즌/속성 표기 없음, 귀걸이(증뎀)·천사 무기(증폭)는 같은 항끼리 하나만, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300/360/480px 잘림 없음');
+    checks.push('항 체크: 위키에 항이 적힌 버프 10종, 어빌 아이콘 오른쪽 위에 번호(서포트·오의 없음), 수치, 이름은 그림 아래·시즌/속성 표기 없음, 귀걸이(증뎀)·천사 무기(증폭)는 같은 항끼리 하나만, 고르면 같은 항은 빨강·다른 항은 같이 적용, 자신 전용끼리는 안 부딪힘, 칸은 안 움직임, 300~760px 잘림 없음');
   }
 };
 
