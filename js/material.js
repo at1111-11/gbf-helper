@@ -94,9 +94,8 @@
         type: 'button', class: 'ma-target', dataset: { target: t.id }, 'aria-pressed': String(t === target),
         onclick: () => { st.target = t.id; app.save(); render(); host.querySelector(`[data-target="${t.id}"]`).focus({ preventScroll: true }); }
       }, h('img', { src: t.img, alt: '' }), h('span', { text: t.name })))),
-      h('div', { class: 'ma-head' }, h('span', { class: 'ma-alls' }, all)),
       h('div', { class: 'ma-steps' }, rows.map(r => r.el)),
-      h('div', { class: 'ma-bar' }, h('label', { class: 'ma-top' }, top, h('span', { text: '필요한 재료만 위로 올리기' }))),
+      h('div', { class: 'ma-bar' }, h('label', { class: 'ma-top' }, top, h('span', { text: '필요한 재료만 위로 올리기' })), h('span', { class: 'ma-alls' }, all)),
       h('p', { class: 'ma-hint' }, h('span', { class: 'hint-mark static', 'aria-hidden': 'true', text: '!' }), h('span', { text: `${isTouch() ? '누르면' : '커서를 올리면'} 뜨는 입수처는 틀렸을 수 있으니 주의해서 참고하세요.` })),
       grid,
       notes.length ? h('ul', { class: 'ma-notes' }, notes) : null

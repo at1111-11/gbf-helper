@@ -38,7 +38,8 @@
   const MALICE = [gold('sand', '0.1%')];
   const LOOT = {
     tiamal: MALICE, levimal: MALICE, phronesis: MALICE, 'lumi-mal': MALICE, anima: MALICE, 'legion-void': MALICE,
-    'huanglong-and-qilin': [host('hihi', '2.0%')], // 자발 2%: user's number (wiki lists the brick without a rate)
+    'huanglong-and-qilin': [host('hihi', '2.0%')], // 자발 2%: user's number, confirmed again 2026-12-26 (the wiki table and kamigame say HL has none)
+    huanglong: [host('hihi', '?')], qilin: [host('hihi', '?')], // the wiki lists the brick in the host chest without a rate
     'faa-normal': [blue('70만')], 'four-primarchs': [blue('42만')], lindwurm: [blue('100만')],
     colo3: MAGNA, levi3: MAGNA, ygg3: MAGNA, tia3: MAGNA, lumi3: MAGNA, cele3: MAGNA,
     wilnas: DRAGON, wamdus: DRAGON, galleon: DRAGON, ewiyar: DRAGON, luwoh: DRAGON, fediel: DRAGON,
@@ -57,7 +58,7 @@
   };
   // The Korean line under the search words reads every word of them (user, 2026-12-23): only where the card name is shorter.
   const READ = {
-    'four-primarchs': '사대천사 HL', lindwurm: '린드블룸 HL', akasha: '아카샤 HL',
+    'four-primarchs': '사대천사 HL', lindwurm: '린드블룸 HL', akasha: '아카샤 HL', 'huanglong-and-qilin': '황룡·흑기린 HL',
     'sandbox-world': '샌드박스 더 월드', 'babyl-100': '바브탑 100-1'
   };
   const BOSSES = [
@@ -68,7 +69,6 @@
     B('anima', 'malice', '아니마 아니무스 코어', 'アニマ・アニムス・コア', 'Anima-Animus Core'),
     B('legion-void', 'malice', '레기온 보이드', 'レギオン・ヴォイド', 'Legion Void'),
     B('faa-normal', 'normal', '루시퍼 NORMAL', 'ルシN', 'Lucilius Normal'),
-    B('huanglong-and-qilin', 'normal', '황룡·흑기린 HL', '黄龍・黒麒麟HL', 'Huanglong & Qilin HL'),
     B('four-primarchs', 'normal', '사대천사', '四大天司HL', 'Four Primarchs'),
     B('lindwurm', 'normal', '린드블룸', 'リンドヴルムHL', 'Lindwurm'),
     B('colo3', 'magna3', '콜로서스 이라 마그나', 'コロッサス・イラマグナ', 'Colossus Ira Omega'),
@@ -87,6 +87,9 @@
     B('ubhl', 'proto', '얼티밋 바하무트 HL', 'アルバハHL', 'Ultimate Bahamut HL'),
     B('akasha', 'proto', '아카샤', 'アーカーシャHL', 'Akasha'),
     B('grand-order-hl', 'proto', '그랑데 HL', 'グランデHL', 'Grand Order HL'),
+    B('huanglong', 'proto', '황룡', '黄龍', 'Huanglong'),
+    B('qilin', 'proto', '흑기린', '黒麒麟', 'Qilin'),
+    B('huanglong-and-qilin', 'proto', '황룡기린 HL', '黄龍・黒麒麟HL', 'Huanglong & Qilin HL'),
     B('belmervolk', 'odious', '벨메르볼크', 'ベルメルヴォルク', 'Belmervolk'),
     B('nihuyvintae', 'odious', '니후이빈테', 'ニフイヴィンテ', 'Nihuyvintae'),
     B('narophirmidas', 'odious', '나로필미다스', 'ナロフィルミダス', 'Narophirmidas'),

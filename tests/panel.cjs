@@ -1039,7 +1039,7 @@ const PARTS = {
     assert.deepEqual(await rowsOf('lucizero'), ['chest-gold+item-sand:1.0%']);
     await page.getByRole('button', { name: '← 전체' }).click();
     await page.locator('.sr-card[data-cat="normal"]').click();
-    assert.deepEqual(await rowsOf('huanglong-and-qilin'), ['chest-red+item-hihi:2.0%']);
+    await expect(page.locator('.sr-card[data-boss]')).toHaveCount(3); // 황룡·흑기린 HL moved to 채광터 (user, 2026-12-26)
     await expect(page.locator('.sr-legend')).not.toContainText('?');
     await page.getByRole('button', { name: '← 전체' }).click();
     await page.locator('.sr-card[data-cat="revans"]').click();
@@ -1059,6 +1059,9 @@ const PARTS = {
     await page.locator('.sr-card[data-cat="proto"]').click();
     assert.deepEqual(await rowsOf('pbhl'), ['chest-blue+item-hihi:권장 120만+2.2%', 'chest-red+item-hihi:2.5%']);
     assert.deepEqual(await rowsOf('ubhl'), ['chest-gold+item-hihi:0.05%', 'chest-red+item-hihi:2.4%']);
+    // 1.62.0 (user): 황룡, 흑기린 and both together; HL's 2% is the user's number, the single raids have no known rate
+    assert.deepEqual(await page.locator('.sr-card[data-boss] .sr-name').allInnerTexts(), ['프로토 바하무트 HL', '얼티밋 바하무트 HL', '아카샤', '그랑데 HL', '황룡', '흑기린', '황룡기린 HL']);
+    assert.deepEqual([await rowsOf('huanglong'), await rowsOf('qilin'), await rowsOf('huanglong-and-qilin')], [['chest-red+item-hihi:?'], ['chest-red+item-hihi:?'], ['chest-red+item-hihi:2.0%']]);
     await settle(page, '.sr-loot img, .sr-legend img'); const brokenIcons = await page.locator('.sr-loot img, .sr-legend img').evaluateAll(imgs => imgs.filter(i => !i.complete || !i.naturalWidth).length);
     assert.equal(brokenIcons, 0);
     const lootCut = await page.locator('.sr-loot-row').evaluateAll(rs => rs.filter(r => [...r.children].some(c => c.getBoundingClientRect().right > r.getBoundingClientRect().right + 1)).map(r => r.textContent));
@@ -1478,6 +1481,10 @@ const PARTS = {
     await page.locator('.ma-target[data-target="world"]').click();
     await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('90');
     const maWatch = '.ma-wrap, .ma-item, .ma-step, .ma-gname, .ma-target, .ma-all, .ma-top, .ma-notes li';
+    // 1.62.0 (user: too much empty room): seven targets in one row, one-line steps, the two buttons in the checkbox line
+    const tops = q => page.locator(q).evaluateAll(e => [...new Set(e.map(x => Math.round(x.getBoundingClientRect().top)))].length);
+    assert.deepEqual([await tops('.ma-target'), await tops('.ma-step'), await tops('.ma-all')], [1, 1, 1]);
+    assert.ok(await page.evaluate(() => document.querySelector('.ma-items').getBoundingClientRect().top - document.querySelector('.ma-wrap').getBoundingClientRect().top) < 190, 'the controls above the items stay low');
     const maBox = await boxes(page, maWatch);
     await page.locator('.ma-step[data-step="u5"]').click();
     await expect(page.locator('.ma-item[data-item="nwq"] b')).toHaveText('60');
@@ -1538,7 +1545,7 @@ const PARTS = {
     await expect(tip.locator('div')).toHaveCount(6);
     const tb = await tip.boundingBox();
     assert.ok(tb.x >= 0 && tb.x + tb.width <= 360 && tb.y >= 0 && tb.y + tb.height <= 760, 'the note stays on screen');
-    await page.locator('.ma-head').hover(); await page.locator('.ma-item[data-item="nalhe"]').blur();
+    await page.locator('#tab-material .ribbon').hover(); await page.locator('.ma-item[data-item="nalhe"]').blur();
     await expect(tip).not.toHaveClass(/show/);
     assert.deepEqual(await boxes(page, maWatch), before, '육성 재료 moved when an item was pressed');
     await page.locator('.ma-target[data-target="world"]').click();
