@@ -73,10 +73,8 @@
     if (icon.startsWith('g:')) {
       const name = icon.slice(2);
       const mark = {
-        in: '»', zero: '0', acct: 'ID', star: '★', no: 'NO', zzz: 'zZ', code: '#ID', cy: 'Cy', pd: 'PD', h24: '24h',
-        comic: '4컷', fes: 'FES', cafe: 'CAFE', mat: '◆', season: '할·수', dual: '1+1', host: 'HOST',
-        quota: '목표', share: '단', manner: '10연', heart: '♥', pal: '퐞+', tr: '번역', limit: 'LIMIT', unit: 'No.2',
-        hang: '항', science: '과학', buffcrew: 'BUFF', aclass: 'A조', lowcrew: '전승', jp: 'JP', plus: '+99', surprise: 'SP'
+        in: '»', zero: '0', acct: 'ID', no: 'NO', cy: 'Cy', pd: 'PD', comic: '4컷', fes: 'FES', cafe: 'CAFE', dual: '1+1', host: 'HOST',
+        pal: '퐞+', tr: '번역', jp: 'JP', plus: '+99', surprise: 'SP'
       }[name] || '';
       return h('span', { class: `gl-icon gl-g gl-g-${name}`, 'aria-hidden': 'true' }, mark);
     }

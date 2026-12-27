@@ -2,8 +2,6 @@
 // Shop and item pictures were saved once from gbf.wiki and ship inside the extension (img/).
 // Treasure hunt numbers follow liliel's トレハン計算機 ver0.31 (liliel.web.fc2.com/gbf).
 (function (root) {
-  const SOURCE_DATE = '2026-11-25';
-
   const KINDS = {
     gold: { label: '골드문', full: '골드문 (金月)', img: 'img/item-gold.webp' },
     half: { label: '반홍', full: '하프 엘릭서 (AP 75 회복)', img: 'img/item-half.webp' },
@@ -222,7 +220,7 @@
 
   const data = {
     GACHA, GACHA_EVENTS, GACHA_RATES,
-    SOURCE_DATE, KINDS, GROUPS, WEEKLY, TREHUN_LEVELS, TEARS, WEAPONS, MY_STONES, FRIEND_STONES, PARTY_IMG,
+    KINDS, GROUPS, WEEKLY, TREHUN_LEVELS, TEARS, WEAPONS, MY_STONES, FRIEND_STONES, PARTY_IMG,
     BOX_PRESETS, ITEM_RATE, TREASURE_KINDS_MAX, STELLAR, TREHUN_DEFAULTS, GW_STAGES, GW_MEAT, GW_ELEMENTS, GW_TESTS
   };
   root.GBF_DATA = data;
