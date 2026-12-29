@@ -4,6 +4,7 @@
 // 1.60.0 (user): entries stay only where the wiki names the side. 1.61.0 (user): everything the wiki does name is shown (컷, 게이지, 공격력, 방어력, 상한 무기),
 // each ability icon carries its number (1–4) at the top right (none for support skills and 오의), and amounts are filled in.
 // 1.63.0 (user: wasted room): no title line (the pressed button already says it; its one-line note sits in the empty board), card notes stand beside the card title.
+// 1.65.0 (user: which part of 발프검 and 롬페야 is the 5만?): what has no ability number carries 오의 / 서폿 / 스킬 in place of the shared icon; 마나베리 and weapon skill (武技) sides of 증뎀.
 // Same side = only one of them works on one character; different sides work together. Data: js/buff-data.js (tools/buff-data.cjs).
 (function (root) {
   const { h } = root.GBF_UI;
@@ -34,7 +35,7 @@
   // one = only one of them works, add = added up, mul = its own factor
   const MORE = {
     amp: [['add', '종말 무기 극파 · 극기 · 극오', '평타 · 어빌 · 오의 증폭'], ['add', '아카룸 소환석', '서브에 넣는 10% 증폭'], ['add', '금주 무기', '증폭 스킬이 있는 일부 무기'], ['add', '캐릭터 각성 (연격)', 'Lv9의 평타 증폭 5%']],
-    sup: [['add', '무기 스킬', '볼티지 등, 최대 10만'], ['add', '무기 스킬 (어빌 전용)', '기련 등, 최대 20만'], ['add', '무기 스킬 (오의 전용)', '극의 등, 최대 100만']],
+    sup: [['add', '무기 스킬', '볼티지 등, 무기 스킬항과 합쳐서 최대 10만'], ['add', '무기 스킬 (어빌 전용)', '기련 등, 최대 20만'], ['add', '무기 스킬 (오의 전용)', '극의 등, 최대 100만']],
     hon: [['add', '귀걸이 · 반지 · LB의 혼신', ''], ['mul', '무기 스킬 혼신', '']],
     atk: [['add', '통상 공인 무기 스킬', ''], ['mul', '방진 · EX 공인 무기 스킬', '']],
     lim: [['one', '일부 아스트랄 무기', '평타는 이노센트 러브 · 흑은의 멸조, 어빌은 롱고미니아드 등'], ['add', '다른 상한 무기 스킬', '평타는 20%, 오의와 어빌은 100%까지']],
@@ -45,7 +46,7 @@
   const LAST = '나중에 건 것이 남아요', HIGH = '가장 높은 것만 남아요';
   const COMMON = [
     ['T', '전체항', '전체', ''], ['S', '단독항', '단독', '자신이나 1명'],
-    ['std', '통상항', '통상', '증뎀 버프, 킨(크리티컬 증뎀), 귀걸이, 서포트 A', HIGH], ['pB', '서포트 B항', '서포트 B', ''], ['pC', '서포트 C항', '서포트 C', '오의 전용'], ['pD', '서포트 D항', '서포트 D', '어빌 전용'], ['au', '소환석 가호항', '가호', '서브 가호 포함'], ['fd', '필드항', '필드', ''],
+    ['std', '통상항', '통상', '증뎀 버프, 킨(크리티컬 증뎀), 귀걸이, 서포트 A', HIGH], ['pB', '서포트 B항', '서포트 B', ''], ['pC', '서포트 C항', '서포트 C', '오의 전용'], ['pD', '서포트 D항', '서포트 D', '어빌 전용'], ['au', '소환석 가호항', '가호', '서브 가호 포함'], ['fd', '필드항', '필드', ''], ['mn', '마나베리항', '마나', '마나다이버 · 위자드 오리진'], ['wm', '무기 스킬항', '스킬', '합쳐서 최대 10만'],
     ['sT', '어빌 전체항', '어빌 전체', ''], ['sS', '어빌 자신항', '어빌 자신', '자신이나 1명'],
     ['sk', '어빌항', '어빌', ''], ['dl', '양면항', '양면', '공격력 + 방어력'], ['ca', '오의항', '오의', '주인공의 무기 오의 포함'], ['su', '소환석항', '소환', ''], ['pa', '서포트항', '서포트', ''],
     ['as', '어쌔신항', '어쌔신', '공격력 대폭 업', HIGH], ['pp', '구원의 반지항', '구원', '구원의 반지와 더해지고, 다른 공격력 업과는 곱해져요'],
@@ -84,7 +85,7 @@
   const buffOf = id => BUFFS.find(b => b.id === id);
   const WHO = { me: '자신', one: '1명', all: '전체' };
   const MAX = 8;
-  const FREE = new Set(['u', 'pp']); // every one of these works
+  const FREE = new Set(['u', 'pp', 'wm']); // every one of these works
   let el = 'F', buff = 'echo', picks = [];
 
   // Who holds it: every job and weapon counts as the 주인공 (a self-only weapon effect works on whoever holds the main weapon).
@@ -104,7 +105,11 @@
   }
   const picture = r => sprite('ek-pic', r.sheet, r.pic, 10, SHEETS[r.sheet]);
   // Which skill gives it: the game's own ability icon (support skills, 오의 and weapon skills have one shared icon each), with the ability's number at its top right.
+  // Without a number the icon would be the same for everyone, so a word says what it is instead.
+  const PART = { 오의: '오의', 서폿: '서포트 어빌', 스킬: '무기 스킬' };
+  const part = r => PART[r.no] || (r.no && `${r.no}어빌`);
   const skill = r => {
+    if (PART[r.no]) return h('span', { class: 'ek-skill ek-part', dataset: { part: r.no }, text: r.no });
     if (r.icon < 0) return null;
     const pic = r.icon < 1000 ? sprite('ek-skill', 'S', r.icon, 20, ICONS[0]) : sprite('ek-skill', 'S2', r.icon - 1000, 20, ICONS[1]);
     if (r.no) pic.append(h('i', { class: 'ek-no', text: r.no }));
@@ -156,14 +161,14 @@
           return r ? h('button', { type: 'button', class: 'ek-pick' + (bad.has(r) ? ' bad' : ''), 'aria-label': `${full(r)} 빼기`, onclick: () => toggle(r) }, picture(r), h('small', { text: sideOf(r)[2] }))
             : h('span', { class: 'ek-pick empty' });
         })),
-        h('p', { class: 'ek-info' }, last ? [skill(last), h('span', { text: [shown(last), sideOf(last)[1], last.no && `${last.no}어빌`, target(last), last.amount].filter(Boolean).join(' · ') })] : h('span', { text: buffOf(buff).rule || '같이 쓸 버프를 골라 보세요' })),
+        h('p', { class: 'ek-info' }, last ? [skill(last), h('span', { text: [shown(last), sideOf(last)[1], part(last), target(last), last.amount].filter(Boolean).join(' · ') })] : h('span', { text: buffOf(buff).rule || '같이 쓸 버프를 골라 보세요' })),
         h('p', { class: `ek-result ${tone}`.trim(), text }));
     }
 
     // Nothing lies on the picture: the name, then the ability icon, who receives it and the amount stand below it.
     function tile(r) {
       const named = r.kind !== 'w';
-      const t = h('button', { type: 'button', class: 'ek-tile' + (named ? '' : ' pic'), 'aria-pressed': 'false', title: [shown(r), r.skill === 'call' || r.skill === 'ca' ? '' : (r.no ? `${r.no}어빌 ` : '') + r.skill, target(r), r.amount].filter(Boolean).join(' · '), 'aria-label': [full(r), r.no && `${r.no}번 어빌리티`, target(r), r.amount].filter(Boolean).join(', '), onclick: () => toggle(r) },
+      const t = h('button', { type: 'button', class: 'ek-tile' + (named ? '' : ' pic'), 'aria-pressed': 'false', title: [shown(r), part(r), r.skill === 'call' || r.skill === 'ca' ? '' : r.skill, target(r), r.amount].filter(Boolean).join(' · '), 'aria-label': [full(r), PART[r.no] || (r.no && `${r.no}번 어빌리티`), target(r), r.amount].filter(Boolean).join(', '), onclick: () => toggle(r) },
         picture(r), named ? h('span', { class: 'ek-name', text: shown(r) }) : null,
         h('span', { class: 'ek-meta' }, skill(r), h('span', null, h('i', { class: 'ek-who', dataset: { who: r.who }, text: WHO[r.who] }), r.amount ? h('b', { text: r.amount }) : null)));
       tiles.set(r, t);

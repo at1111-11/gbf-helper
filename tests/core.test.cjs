@@ -353,11 +353,13 @@ test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 withou
   assert.deepEqual(BUFFS.map(b => b.id), ['echo', 'amp', 'sup', 'hon', 'atk', 'ta', 'lim', 'cbg', 'def', 'cut']);
   const bySource = { echo: ['ca', 'su'], ta: ['ca', 'su'], cbg: ['sk', 'ca', 'su', 'pa'], atk: ['su'], def: ['su'] }; // the wiki itself splits these by how they are given
   for (const r of ROWS) if (['sk', 'ca', 'su', 'pa', 'st'].includes(r.side)) assert.ok((bySource[r.buff] || []).includes(r.side), r.buff + r.side + r.name);
-  // the ability number at the icon's top right: 1–4 on character abilities only, never on support skills, 오의, jobs, weapons or summons
-  assert.ok(ROWS.every(r => /^[1-4]?$/.test(r.no) && (!r.no || (r.kind === 'c' && r.icon >= 0))));
+  // the ability number at the icon's top right: 1–4 on character abilities; 1.65.0 (user): support skills, 오의 and weapon skills say so, and no character is left without either
+  assert.ok(ROWS.every(r => /^([1-4]|오의|서폿|스킬)?$/.test(r.no) && (!r.no || r.icon >= 0) && (!/^[1-4]$/.test(r.no) || r.kind === 'c')));
+  assert.deepEqual(ROWS.filter(r => (r.kind === 'c' || r.kind === 'w') && r.icon >= 0 && !r.no).map(r => r.wiki + '|' + r.skill), []);
   const no = (n, skill) => (ROWS.find(r => r.wiki === n && r.skill === skill) || {}).no;
   assert.deepEqual([no('Tien', 'Stardust'), no('Tien', "Ten-Wolf's Triumph"), no('Tien (Halloween)', 'Spectral Light'), no('Alanaan', 'Renatian Creed'), no('Naoise (Fire)', 'x')], ['3', '4', '3', '2', undefined]);
-  assert.equal(no('Percival (Grand)', 'Cardinal Procession'), ''); assert.equal(no('Percival (Grand)', 'Stolze Flamme'), '');
+  assert.equal(no('Percival (Grand)', 'Cardinal Procession'), '서폿'); assert.equal(no('Percival (Grand)', 'Stolze Flamme'), '오의');
+  assert.deepEqual([no('New Generations', 'Nagareboshi Kiseki'), no('Rackam (Grand)', 'Guiding Firearm'), no('Zooey', 'The Last Wish'), no('Yuel (Water)', 'Starlit Sky')], ['4', '4', '3', '1']);
   const amount = b => { const a = ROWS.filter(r => r.buff === b); return a.filter(r => r.amount).length / a.length; };
   assert.ok(amount('echo') > .9 && amount('cut') === 1 && amount('sup') > .98 && amount('hon') > .7, 'amounts are filled in');
   assert.deepEqual(ROWS.filter(r => r.buff === 'cbg' && !r.amount).map(r => r.name).sort(), ['닥터', '마법전사', '파이터 오리진']); // the wiki gives no number for these three
@@ -379,7 +381,7 @@ test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 withou
   }
   for (const b of BUFFS) assert.ok(ROWS.some(r => r.buff === b.id), b.id);
   // summon calls have no ability icon; everyone else shows which skill it is
-  const bare = ROWS.filter(r => r.icon < 0 && 'cj'.includes(r.kind));
+  const bare = ROWS.filter(r => r.icon < 0 && 'cj'.includes(r.kind) && r.skill !== '마나베리'); // a 마나베리 is its own picture
   assert.ok(bare.length <= 5, bare.map(r => r.name + r.skill).join());
   for (const s of [...Object.keys(E.SHEETS), 'S', 'S2', 'B']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'echo', s + '.webp')), s);
   assert.ok(ROWS.every(r => !/수영복|유카타|할로윈|크리스마스|발렌타인|리미티드|드레스업/.test(r.name.replace(/ \([^)]*\)$/, ''))), 'no season words in the shown names');
@@ -394,6 +396,13 @@ test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 withou
   const ear = f('sup', 'std', '귀걸이'), std = who => ROWS.find(r => r.buff === 'sup' && r.side === 'std' && r.who === who && r.name !== '귀걸이');
   assert.equal(relation(ear, std('all')), 'one'); assert.equal(relation(ear, std('me')), 'one');
   assert.equal(relation(ear, ROWS.find(r => r.buff === 'sup' && r.side === 'pB')), 'both');
+  // 1.65.0 (user): 발프검 오의 and 롬페야 오의 are both 킨 (통상항); 발프검's weapon skill and 천원베리 work beside them
+  const sup = (side, name) => f('sup', side, name, 'N'), bal = sup('std', '발프검'), rom = sup('std', '롬페야'), man = sup('wm', '발프검'), cheon = sup('mn', '천원베리');
+  assert.deepEqual([bal, rom, man].map(r => [r.no, r.amount]), [['오의', '5만'], ['오의', '5만'], ['스킬', '5만']]);
+  assert.equal(relation(bal, rom), 'one'); for (const r of [bal, rom, cheon, ear]) assert.equal(relation(man, r), 'both'); assert.equal(relation(cheon, bal), 'both');
+  assert.deepEqual([cheon.amount, cheon.who, f('ta', 'u', '천원베리').amount], ['~10만', 'all', '~20%']); assert.equal(relation(cheon, sup('mn', '우로베리')), 'one');
+  assert.equal(relation(f('atk', 'pp', '다크랩처베리'), f('atk', 'u', '부르로네베리')), 'both');
+  assert.ok(!ROWS.some(r => r.buff === 'echo' && r.name === '에우로페베리' && r.el !== 'W'));
   const angel = f('amp', 'se', '천사 무기');
   for (const n of ['오메가 무기', '파무']) assert.equal(relation(angel, f('amp', 'se', n)), 'one', n);
   for (const el of 'FWENLD') for (const [b, n] of [['sup', '귀걸이'], ['amp', '천사 무기'], ['amp', '오메가 무기'], ['amp', '파무']]) assert.ok(ROWS.some(r => r.buff === b && r.name === n && (r.el === el || r.el === '*')), el + n);

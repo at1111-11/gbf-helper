@@ -1600,7 +1600,7 @@ const PARTS = {
     await expect(page.locator('.ek-pick.bad')).toHaveCount(2);
     await expect(page.locator('.ek-info')).toHaveText('2알라난 · 어빌 A항 · 2어빌 · 전체 · 30%');
     await expect(page.locator('.ek-info .ek-skill')).toHaveCount(1); // the ability's icon
-    assert.ok(await page.locator('.ek-tile').evaluateAll(t => t.filter(x => !x.closest('[data-side="su"], [data-side="ss"]') && !x.querySelector('.ek-skill')).length === 0), 'every entry shows its skill icon');
+    assert.ok(await page.locator('.ek-tile').evaluateAll(t => t.filter(x => !x.closest('[data-side="su"], [data-side="ss"]') && !/베리$/.test(x.querySelector('.ek-name')?.textContent || '') && !x.querySelector('.ek-skill')).length === 0), 'every entry shows its skill icon');
     await ek('a', '알라난').click();
     await ek('b', '그레아').click(); // two self-only buffs sit on different characters
     await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
@@ -1619,6 +1619,7 @@ const PARTS = {
       return { side: i.closest('.sk-card').dataset.side, no: n && n.textContent, right: !n || (b.left > a.left + a.width / 2 - 1 && b.top < a.top + 1 && b.bottom < a.top + a.height / 2) }; }));
     assert.ok(nos.filter(n => n.no).length > 20 && nos.every(n => n.right && (n.no === null || /^[1-4]$/.test(n.no))));
     assert.ok(nos.filter(n => ['ca', 'qA', 'qB', 'qC'].includes(n.side)).every(n => n.no === null), 'support skills and 오의 have no number');
+    assert.ok(await page.locator('.ek-tile .ek-part').evaluateAll(ps => ps.length > 10 && ps.every(p => ['오의', '서폿', '스킬'].includes(p.textContent) && p.offsetWidth === 24 && p.scrollWidth <= 24)), 'the word stands in the icon\'s place');
     assert.ok(await page.locator('.ek-tile').evaluateAll(t => t.filter(x => x.querySelector('.ek-meta b')).length / t.length) > .85, 'amounts');
     // other buffs: 혼신 has two sides that work together
     await page.locator('.ek-buff[data-buff="hon"]').click();
@@ -1634,6 +1635,20 @@ const PARTS = {
     await page.locator('.sk-card[data-side="std"] .ek-tile:not([aria-label^="귀걸이,"])').first().click();
     await expect(page.locator('.ek-result')).toHaveText('빨간 버프는 같은 항이라 하나만 적용돼요');
     await expect(page.locator('.ek-more p')).toHaveCount(3);
+    // 1.65.0 (user): which part of the weapon it is
+    await page.locator('.ek-el[data-el="N"]').click();
+    const supBox = await boxes(page, ekWatch);
+    await page.locator('.ek-tile[aria-label^="발프검, 오의,"]').click();
+    await expect(page.locator('.ek-tile[aria-label^="롬페야, 오의,"]')).toHaveClass(/near/);
+    await expect(page.locator('.ek-tile[aria-label^="발프검, 무기 스킬,"]')).not.toHaveClass(/near/);
+    await page.locator('.ek-tile[aria-label^="발프검, 무기 스킬,"]').click();
+    await expect(page.locator('.ek-info')).toHaveText('스킬발프검 · 무기 스킬항 · 무기 스킬 · 전체 · 5만');
+    await page.locator('.ek-tile[aria-label^="천원베리,"]').click();
+    await expect(page.locator('.ek-result')).toHaveText('모두 같이 적용돼요');
+    assert.deepEqual(await boxes(page, ekWatch), supBox, '증뎀 moved while picking');
+    for (const width of [300, 400]) { await page.setViewportSize({ width, height: 760 }); assert.deepEqual(await page.locator('.ek-pick small').evaluateAll(x => x.filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().width > e.parentElement.clientWidth + 1).map(e => e.textContent)), [], 'side names on the board at ' + width); }
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.locator('.ek-el[data-el="F"]').click();
     await page.locator('.ek-buff[data-buff="amp"]').click();
     await page.locator('.sk-card[data-side="se"] .ek-tile[aria-label^="천사 무기,"]').click();
     await page.locator('.sk-card[data-side="se"] .ek-tile[aria-label^="오메가 무기,"]').click();
