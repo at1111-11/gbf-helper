@@ -58,14 +58,14 @@
       h('div', { class: 'gw-test-body' },
         h('div', { class: 'gw-test-head' },
           h('span', { class: 'gw-test-label', text: '테스트 목표 HP' }),
-          h('b', { class: 'gw-target', title: test.safe ? '예상 / 안전' : '목표 HP', text: test.safe ? `${test.target} / ${test.safe}` : test.target }),
+          h('b', { class: 'gw-target', title: test.safe ? '예상 / 안전' : '목표 HP', text: test.safe ? `${test.target} / ${test.safe}` : test.target || '\u00a0' }),
           uncertain ? warn() : null),
         h('div', { class: 'gw-test', text: test.mob + (test.debuff ? ' · 방깎 50% 기준' : '') })));
   }
 
   // sub goes next to the label (e.g. "방어 · 후반 13") so the number cell never gets cut off.
   function stat(label, value, sub) {
-    return h('span', { class: 'gw-stat' }, h('small', null, label, sub ? h('span', { class: 'gw-sub', text: ' · ' + sub }) : null), h('b', { text: value }));
+    return h('span', { class: 'gw-stat' }, h('small', null, label, sub ? h('span', { class: 'gw-sub', text: ' · ' + sub }) : null), h('b', { text: value || '\u00a0' })); // a blank value keeps its line
   }
 
   function row(stage) {
@@ -75,7 +75,7 @@
         stagePic(stage),
         h('div', { class: 'shop-body' },
           h('div', { class: 'shop-title' }, h('b', { text: stage.name }), h('span', { class: 'count gw-cost' }, stage.costImg ? h('img', { src: stage.costImg, alt: '' }) : null, stage.cost)),
-          h('div', { class: 'gw-stats' }, stat('체력', C.korNum(stage.hp)), stat('방어', stage.def, stage.defLater ? `후반 ${stage.defLater}` : ''), stat('공헌도', C.korNum(stage.honor))))),
+          h('div', { class: 'gw-stats' }, stat('체력', stage.hp ? C.korNum(stage.hp) : ''), stat('방어', stage.def, stage.defLater ? `후반 ${stage.defLater}` : ''), stat('공헌도', C.korNum(stage.honor))))),
       test ? testStrip(test) : null);
   }
   // ---- 고기 계산기 ----

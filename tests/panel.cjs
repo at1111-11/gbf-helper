@@ -660,8 +660,8 @@ const PARTS = {
       ['img/item-crystal.webp', 'img/item-crystal.webp', 'img/gw/g-meat.webp', 'img/gw/g-clump.webp', 'img/item-stellar.jpg', 'img/item-stellar.jpg']);
     assert.deepEqual(await page.locator('#calc-gacha .gc-card-head').allInnerTexts(), ['보유 연차', '획득 확률']);
     // banners from the fewest 보정석 up, 10연 티켓 (서프라이즈, shown as 보정석 3,000) always last
-    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['단챠', '월초 플래티넘', '프리미엄 프라이데이', '신멸전', '십천중전기', '시나복각', '사상강림', '시나리오', '고전장', '10연']); // first three added 2026-12-09
-    assert.deepEqual(await page.locator('.gc-ev-amt').allInnerTexts(), ['300', '500', '600', '750', '1,250', '2,300', '3,900', '5,100', '16,600', '3,000']);
+    assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['단챠', '신멸전', '월초 플래티넘', '프리미엄 프라이데이', '십천중전기', '시나복각', '사상강림', '시나리오', '고전장', '10연']); // first three added 2026-12-09
+    assert.deepEqual(await page.locator('.gc-ev-amt').allInnerTexts(), ['300', '350', '500', '600', '1,250', '2,300', '3,900', '5,100', '16,600', '3,000']);
     assert.ok(await page.locator('.gc-ev-amt img').evaluateAll(i => i.every(x => x.getAttribute('src') === 'img/item-crystal.webp')), 'every amount has the 보정석 icon');
     assert.deepEqual(await page.locator('.gc-ev-more').allInnerTexts(), Array(10).fill('+1'));
     await settle(page, '.gc-ev-art, #calc-gacha .gc-hold img');
@@ -955,14 +955,20 @@ const PARTS = {
     await page.setViewportSize({ width: 300, height: 760 });
     assert.ok(await page.locator('.speed-line').evaluate(e => e.scrollWidth <= e.clientWidth), '속도 비교 sentence fits at 300px');
     await page.setViewportSize({ width: 360, height: 760 });
-    assert.deepEqual(await rowOf('h100').locator('.gw-stat b').allInnerTexts(), ['2억 8,875만', '15', '265만']);
-    await expect(rowOf('h100').locator('.gw-sub')).toHaveText(' · 후반 14');
+    // 1.64.0 (user): EX+ / 90헬 HP x1.4; from 95헬 on HP, DEF and the test target are blank but keep their place
+    const gwNumbers = async id => (await rowOf(id).locator('.gw-stat b').allTextContents()).map(t => t.trim());
+    assert.deepEqual(await gwNumbers('h90'), ['7,000만', '14', '31만']);
+    await expect(rowOf('h90').locator('.gw-sub')).toHaveText(' · 후반 13');
+    assert.deepEqual(await gwNumbers('h100'), ['', '', '265만']);
+    await expect(page.locator('.gw-sub')).toHaveCount(1);
+    const statHeights = await page.locator('.gw-stat').evaluateAll(e => [...new Set(e.map(x => Math.round(x.getBoundingClientRect().height)))]);
+    assert.equal(statHeights.length, 1, 'blank cells are as tall as the others: ' + statHeights);
     const cut = await page.locator('.gw-stat > *').evaluateAll(els => els.filter(k => k.scrollWidth > k.clientWidth + 0.5).map(k => k.textContent));
     assert.deepEqual(cut, [], 'no stat cell is cut off');
     assert.equal(await rowOf('exp').locator('.gw-pic img').getAttribute('src'), 'img/raids/ex-plus.webp');
-    assert.deepEqual(await rowOf('h250').locator('.gw-stat b').allInnerTexts(), ['23억 2,617만', '25', '7,525만']);
+    assert.deepEqual(await gwNumbers('h250'), ['', '', '7,525만']);
     await expect(rowOf('h100').locator('.count')).toHaveText('고기 20');
-    await expect(rowOf('exp').locator('.gw-stat b').first()).toHaveText('3,500만');
+    await expect(rowOf('exp').locator('.gw-stat b').first()).toHaveText('4,900만');
     await expect(rowOf('h250').locator('.count')).toHaveText('왕고기 20');
     assert.equal(await rowOf('h250').locator('.gw-cost img').getAttribute('src'), 'img/gw/g-clump.webp');
     assert.equal(await rowOf('h90').locator('.gw-cost img').getAttribute('src'), 'img/gw/g-meat.webp');
@@ -971,10 +977,11 @@ const PARTS = {
     assert.equal(await rowOf('h90').locator('.gw-mob > img').getAttribute('src'), 'img/raids/ewiyar.webp');
     const under = await rowOf('h90').evaluate(r => r.querySelector('.gw-test-strip').getBoundingClientRect().top >= r.querySelector('.gw-main').getBoundingClientRect().bottom);
     assert.ok(under, 'the test mob sits under the 90헬 line, not in its place');
-    await expect(rowOf('h90').locator('.gw-target')).toHaveText('72.2%');
-    await expect(rowOf('h100').locator('.gw-target')).toHaveText('31.5% / 27.8%');
-    await expect(rowOf('h100').locator('.gw-warn')).toHaveText('!확실하지 않아요.');
-    await expect(rowOf('h90').locator('.gw-warn')).toHaveCount(0);
+    await expect(rowOf('h90').locator('.gw-target')).toHaveText('61.1%');
+    for (const id of ['h95', 'h100', 'h150']) assert.equal((await rowOf(id).locator('.gw-target').textContent()).trim(), '', id);
+    await expect(page.locator('.gw-warn')).toHaveCount(0);
+    const strips = await page.locator('.gw-test-strip').evaluateAll(e => [...new Set(e.map(x => Math.round(x.getBoundingClientRect().height)))]);
+    assert.equal(strips.length, 1, 'strips without a target are as tall as the one with it: ' + strips);
     await expect(rowOf('h200').locator('.gw-test-strip')).toHaveCount(0);
     await expect(rowOf('h90').locator('.el-badge')).toHaveAttribute('data-el', 'fire');
     assert.equal(await rowOf('h90').locator('.el-badge img').getAttribute('src'), 'img/icons/elem-fire.png');
@@ -982,17 +989,16 @@ const PARTS = {
     await rowOf('h90').locator('.el-badge').click();
     await expect(rowOf('h90').locator('.el-badge')).toHaveAttribute('data-el', 'water');
     await expect(rowOf('h150').locator('.el-badge')).toHaveAttribute('data-el', 'water');
-    await expect(rowOf('h90').locator('.gw-target')).toHaveText('69.7%');
+    await expect(rowOf('h90').locator('.gw-target')).toHaveText('57.6%');
     assert.equal(await rowOf('h90').locator('.gw-mob > img').getAttribute('src'), 'img/raids/wilnas.webp');
     assert.deepEqual(await boxes(page, '.gw-row, #tab-gw .speed'), gwRows, '고전장 rows moved when the element changed');
     for (let i = 0; i < 4; i++) await rowOf('h90').locator('.el-badge').click(); // 수 → 토 → 풍 → 광 → 암
-    await expect(rowOf('h100').locator('.gw-target')).toHaveText('39.8%');
-    await expect(rowOf('h100').locator('.gw-warn')).toHaveCount(0); // 어둠 100헬 has no 방깎 / 안전
+    await expect(rowOf('h90').locator('.gw-target')).toHaveText('63.5%');
     await expect(rowOf('h100').locator('.gw-test')).toHaveText('루오 레이드'); // no 방깎 → nothing written about it
-    await expect(rowOf('h150').locator('.gw-test')).toHaveText('루오 레이드 · 방깎 50% 기준');
+    await expect(rowOf('h150').locator('.gw-test')).toHaveText('루오 레이드');
     await rowOf('h90').locator('.el-badge').click(); // 암 → 화
     await expect(rowOf('h90').locator('.el-badge')).toHaveAttribute('data-el', 'fire');
-    checks.push('고전장: each HELL row shows last event\'s HELL picture; the test mob (raid icon) sits under it with target HP; element badge cycles 화→…→암 for all rows without moving them; 250헬 = 23억 2,617만 / 방어 25 / 7,525만');
+    checks.push('고전장: each HELL row shows last event\'s HELL picture; the test mob (raid icon) sits under it with target HP; element badge cycles 화→…→암 for all rows without moving them; EX+ 4,900만 / 90헬 7,000만, 95헬부터 체력·방어·목표는 빈칸이고 칸 크기는 같음');
 
     await expect(page.locator('.speed-line')).toHaveText('200헬의 시간당 공헌도가 1억 1,700만만큼 높아요.');
     const speedBox = await boxes(page, '#tab-gw .speed, #tab-gw .speed-line, #tab-gw .speed-sub');
@@ -1060,9 +1066,9 @@ const PARTS = {
     await page.locator('.sr-card[data-cat="proto"]').click();
     assert.deepEqual(await rowsOf('pbhl'), ['chest-blue+item-hihi:권장 120만+2.2%', 'chest-red+item-hihi:2.5%']);
     assert.deepEqual(await rowsOf('ubhl'), ['chest-gold+item-hihi:0.05%', 'chest-red+item-hihi:2.4%']);
-    // 1.62.0 (user): 황룡, 흑기린 and both together; HL's 2% is the user's number, the single raids have no known rate
+    // 1.62.0 (user): 황룡, 흑기린 and both together; 2% is the user's number for all three (single raids since 1.64.0)
     assert.deepEqual(await page.locator('.sr-card[data-boss] .sr-name').allInnerTexts(), ['프로토 바하무트 HL', '얼티밋 바하무트 HL', '아카샤', '그랑데 HL', '황룡', '흑기린', '황룡기린 HL']);
-    assert.deepEqual([await rowsOf('huanglong'), await rowsOf('qilin'), await rowsOf('huanglong-and-qilin')], [['chest-red+item-hihi:?'], ['chest-red+item-hihi:?'], ['chest-red+item-hihi:2.0%']]);
+    assert.deepEqual([await rowsOf('huanglong'), await rowsOf('qilin'), await rowsOf('huanglong-and-qilin')], [['chest-red+item-hihi:2.0%'], ['chest-red+item-hihi:2.0%'], ['chest-red+item-hihi:2.0%']]);
     await settle(page, '.sr-loot img, .sr-legend img'); const brokenIcons = await page.locator('.sr-loot img, .sr-legend img').evaluateAll(imgs => imgs.filter(i => !i.complete || !i.naturalWidth).length);
     assert.equal(brokenIcons, 0);
     const lootCut = await page.locator('.sr-loot-row').evaluateAll(rs => rs.filter(r => [...r.children].some(c => c.getBoundingClientRect().right > r.getBoundingClientRect().right + 1)).map(r => r.textContent));

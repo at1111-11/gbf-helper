@@ -42,7 +42,7 @@
   const LOOT = {
     tiamal: MALICE, levimal: MALICE, phronesis: MALICE, 'lumi-mal': MALICE, anima: MALICE, 'legion-void': MALICE,
     'huanglong-and-qilin': [host('hihi', '2.0%')], // 자발 2%: user's number, confirmed again 2026-12-26 (the wiki table and kamigame say HL has none)
-    huanglong: [host('hihi', '?')], qilin: [host('hihi', '?')], // the wiki lists the brick in the host chest without a rate
+    huanglong: [host('hihi', '2.0%')], qilin: [host('hihi', '2.0%')], // the user's number (2026-12-30)
     'faa-normal': [blue('70만')], 'four-primarchs': [blue('42만')], lindwurm: [blue('100만')],
     colo3: MAGNA, levi3: MAGNA, ygg3: MAGNA, tia3: MAGNA, lumi3: MAGNA, cele3: MAGNA,
     wilnas: DRAGON, wamdus: DRAGON, galleon: DRAGON, ewiyar: DRAGON, luwoh: DRAGON, fediel: DRAGON,

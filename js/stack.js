@@ -21,11 +21,11 @@
     ['amp', '증폭', '데미지 증폭', 1, '최종 데미지를 %로 늘려요'],
     ['sup', '증뎀', '증뎀 (데미지 보충)', 2, '데미지에 고정 수치를 더해요'],
     ['hon', '혼신', '혼신 (버프)', 3, '전체항과 단독항은 더해져요'],
-    ['atk', '공격력', '공격력 업', 4, '위키에 항이 적힌 버프만 모았어요'],
+    ['atk', '공격력', '공격력 업', 4, '항이 확인된 버프만 모았어요'],
     ['ta', 'TA', '트리플 어택 확률 업', 8, '연속 공격 확률 업 포함, 위키에 항이 적힌 것만 모았어요'],
     ['lim', '상한 무기', '데미지 상한 무기 스킬', 9, ''],
     ['cbg', '게이지', '오의게이지 상승량 업', 15, '거는 방식이 다르면 같이 적용돼요'],
-    ['def', '방어력', '방어력 업', 16, '위키에 항이 적힌 버프만 모았어요'],
+    ['def', '방어력', '방어력 업', 16, '항이 확인된 버프만 모았어요'],
     ['cut', '뎀 컷', '데미지 컷', 17, '종류나 거는 방식이 다르면 같이 적용돼요']
   ].map(([id, tag, name, pic, rule]) => ({ id, tag, name, pic, rule }));
   const ICON_COUNT = 23; // icons in img/echo/B.webp
@@ -52,8 +52,11 @@
     ['u', '고유항', '고유', '그 캐릭터나 직업만의 버프']
   ];
   const CUTS = (p, name, tag) => [['sk', '어빌'], ['ca', '오의'], ['su', '소환석'], ['pa', '서포트']].map(([s, by]) => [p + s, `${name} · ${by}항`, `${tag} ${by === '소환석' ? '소환' : by}`, '']);
+  // 공격력 / 방어력: the ordinary 단면·양면 buffs and the ones that build up by turns are sides of their own (1.64.0)
+  const STAT = [['sg', '단면항', '단면', ''], COMMON.find(s => s[0] === 'dl'), ['T', '누적 전체항', '누적 전체', ''], ['S', '누적 단독항', '누적 단독', '자신이나 1명'], ...COMMON.filter(s => !['T', 'S', 'dl'].includes(s[0]))];
   // Sides of one buff: [id, title, short tag, what it is, which one stays]
   const OWN = {
+    atk: STAT, def: STAT,
     echo: [
       ['a', '어빌 A항', '어빌 A', '', LAST],
       ['b', '어빌 B항', '어빌 B', '주로 자신', LAST],

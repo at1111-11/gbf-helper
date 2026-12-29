@@ -153,17 +153,19 @@
     book: false, bookSlot: 'gear', coexist: false
   };
   // 고전장 (Unite and Fight). HP and honors (solo) from gbf.wiki Unite and Fight September/November 2026 pages;
-  // DEF from kamigame 防御値一覧; 250헬 values from the user. Checked 2026-11-26.
+  // DEF from kamigame 防御値一覧. Checked 2026-11-26.
+  // 2026-12-30 (user): EX+ and 90헬 HP become 1.4 times (35,000,000 / 50,000,000 before); from 95헬 on HP, DEF and test targets
+  // are blank (hp null, def '') until the new values are known.
   // defLater: DEF drops to this partway through the fight (kamigame shows it as 14→13).
   // Pictures: last event's (September 2026) Nightmare quest banners and gbf.wiki Raids lobby icons, saved in img/raids/.
   const GW_STAGES = [
-    { id: 'exp', name: 'EX+', img: 'img/raids/ex-plus.webp', hp: 35000000, def: '10', honor: 127600, cost: '30 AP' },
-    { id: 'h90', name: '90헬', hell: 90, img: 'img/raids/hell-90.webp', hp: 50000000, def: '14', defLater: '13', honor: 310000, cost: '고기 5', costImg: 'img/gw/g-meat.webp' },
-    { id: 'h95', name: '95헬', hell: 95, img: 'img/raids/hell-95.webp', hp: 131250000, def: '15', defLater: '14', honor: 910000, cost: '고기 10', costImg: 'img/gw/g-meat.webp' },
-    { id: 'h100', name: '100헬', hell: 100, img: 'img/raids/hell-100.webp', hp: 288750000, def: '15', defLater: '14', honor: 2650000, cost: '고기 20', costImg: 'img/gw/g-meat.webp' },
-    { id: 'h150', name: '150헬', hell: 150, img: 'img/raids/hell-150.webp', hp: 288750000, def: '25', honor: 4100000, cost: '고기 20', costImg: 'img/gw/g-meat.webp' },
-    { id: 'h200', name: '200헬', hell: 200, img: 'img/raids/hell-200.webp', hp: 877800000, def: '25', honor: 20250000, cost: '고기 20', costImg: 'img/gw/g-meat.webp' },
-    { id: 'h250', name: '250헬', hell: 250, img: 'img/raids/hell-250.webp', hp: 2326170000, def: '25', honor: 75250000, cost: '왕고기 20', costImg: 'img/gw/g-clump.webp' }
+    { id: 'exp', name: 'EX+', img: 'img/raids/ex-plus.webp', hp: 49000000, def: '10', honor: 127600, cost: '30 AP' },
+    { id: 'h90', name: '90헬', hell: 90, img: 'img/raids/hell-90.webp', hp: 70000000, def: '14', defLater: '13', honor: 310000, cost: '고기 5', costImg: 'img/gw/g-meat.webp' },
+    { id: 'h95', name: '95헬', hell: 95, img: 'img/raids/hell-95.webp', hp: null, def: '', honor: 910000, cost: '고기 10', costImg: 'img/gw/g-meat.webp' },
+    { id: 'h100', name: '100헬', hell: 100, img: 'img/raids/hell-100.webp', hp: null, def: '', honor: 2650000, cost: '고기 20', costImg: 'img/gw/g-meat.webp' },
+    { id: 'h150', name: '150헬', hell: 150, img: 'img/raids/hell-150.webp', hp: null, def: '', honor: 4100000, cost: '고기 20', costImg: 'img/gw/g-meat.webp' },
+    { id: 'h200', name: '200헬', hell: 200, img: 'img/raids/hell-200.webp', hp: null, def: '', honor: 20250000, cost: '고기 20', costImg: 'img/gw/g-meat.webp' },
+    { id: 'h250', name: '250헬', hell: 250, img: 'img/raids/hell-250.webp', hp: null, def: '', honor: 75250000, cost: '왕고기 20', costImg: 'img/gw/g-clump.webp' }
   ];
   // 고기 계산기 (1.50.0): what one run costs and drops. Drops are averages per solo clear — gbf.wiki Unite and Fight
   // November 2026 calculator (2026-12-22). 왕고기 always comes from 90헬 (user: 90헬 뺑뺑이 is the fastest way).
@@ -179,17 +181,18 @@
     { id: 'light', label: '광', name: '빛', vs: '어둠', icon: 'img/icons/elem-light.png' },
     { id: 'dark', label: '암', name: '어둠', vs: '빛', icon: 'img/icons/elem-dark.png' }
   ];
-  // Test fights per element and HELL: the remaining HP% to aim for (user's table, 2026-11-26).
+  // Test fights per element and HELL: the remaining HP% to aim for (user's table, 2026-11-26). target '' = not known yet.
+  // 90헬 follows the 1.4 times HP (2026-12-30): 100 - 1.4 x (100 - old target). Old: 화 72.2, 수 69.7, 토 72.6, 풍 74.5, 광 72.2, 암 74.0.
   // debuff = [실전 방깎, 테스트 방깎]; safe = 안전 목표. Entries with debuff or safe values are marked as uncertain.
   const G = name => `img/raids/${name}.webp`;
-  const T = (mob, img, target, safe, debuff) => ({ mob, img: G(img), target, safe: safe || '', debuff: debuff || null });
+  const T = (mob, img, target, safe, debuff) => ({ mob, img: G(img), target: target || '', safe: safe || '', debuff: debuff || null });
   const GW_TESTS = {
-    fire: { 90: T('이위야 솔로', 'ewiyar', '72.2%'), 95: T('이위야 솔로', 'ewiyar', '27.1%'), 100: T('이위야 레이드', 'ewiyar', '31.5%', '27.8%', ['50%', '50%']), 150: T('이위야 레이드', 'ewiyar', '23.4%', '9.7%', ['50%', '50%']) },
-    water: { 90: T('윌나스 솔로', 'wilnas', '69.7%'), 95: T('윌나스 솔로', 'wilnas', '20.5%'), 100: T('윌나스 레이드', 'wilnas', '33.8%', '30.2%', ['50%', '50%']), 150: T('윌나스 레이드', 'wilnas', '26.0%', '12.8%', ['50%', '50%']) },
-    earth: { 90: T('왐듀스 솔로', 'wamdus', '72.6%'), 95: T('왐듀스 솔로', 'wamdus', '28.0%'), 100: T('왐듀스 레이드', 'wamdus', '33.5%', '29.9%', ['50%', '50%']), 150: T('왐듀스 레이드', 'wamdus', '25.6%', '12.3%', ['50%', '50%']) },
-    wind: { 90: T('가레온 솔로', 'galleon', '74.5%'), 95: T('가레온 솔로', 'galleon', '33.0%'), 100: T('가레온 레이드', 'galleon', '39.6%', '36.3%', ['50%', '50%']), 150: T('가레온 레이드', 'galleon', '32.4%', '20.4%', ['50%', '50%']) },
-    light: { 90: T('길베르트 PROUD', 'gilbert', '72.2%'), 95: T('길베르트 PROUD', 'gilbert', '27.1%'), 100: T('오시리스', 'osiris', '44.4%', '35.8%', ['50%', '50%']), 150: T('오시리스', 'osiris', '37.8%', '19.7%', ['50%', '50%']) },
-    dark: { 90: T('루오 솔로', 'luwoh', '74.0%'), 95: T('루오 솔로', 'luwoh', '31.6%'), 100: T('루오 레이드', 'luwoh', '39.8%'), 150: T('루오 레이드', 'luwoh', '32.7%', '24.8%', ['50%', '50%']) }
+    fire: { 90: T('이위야 솔로', 'ewiyar', '61.1%'), 95: T('이위야 솔로', 'ewiyar'), 100: T('이위야 레이드', 'ewiyar'), 150: T('이위야 레이드', 'ewiyar') },
+    water: { 90: T('윌나스 솔로', 'wilnas', '57.6%'), 95: T('윌나스 솔로', 'wilnas'), 100: T('윌나스 레이드', 'wilnas'), 150: T('윌나스 레이드', 'wilnas') },
+    earth: { 90: T('왐듀스 솔로', 'wamdus', '61.6%'), 95: T('왐듀스 솔로', 'wamdus'), 100: T('왐듀스 레이드', 'wamdus'), 150: T('왐듀스 레이드', 'wamdus') },
+    wind: { 90: T('가레온 솔로', 'galleon', '64.3%'), 95: T('가레온 솔로', 'galleon'), 100: T('가레온 레이드', 'galleon'), 150: T('가레온 레이드', 'galleon') },
+    light: { 90: T('길베르트 PROUD', 'gilbert', '61.1%'), 95: T('길베르트 PROUD', 'gilbert'), 100: T('오시리스', 'osiris'), 150: T('오시리스', 'osiris') },
+    dark: { 90: T('루오 솔로', 'luwoh', '63.5%'), 95: T('루오 솔로', 'luwoh'), 100: T('루오 레이드', 'luwoh'), 150: T('루오 레이드', 'luwoh') }
   };
   // 가챠 계산기 (2026-12-07 request). One draw = 300 보정석, a 10연 ticket = 10 draws, 천장 (spark) = 300 draws.
   // GACHA_EVENTS: 보정석 each event gives, as the user gave them; pressing a banner adds one more of that event.
@@ -199,9 +202,9 @@
   const GACHA_EVENTS = [
     // 단챠 (the daily 90-yen draw; renamed from 90엔 단챠 2026-12-09) / 월초 플래티넘 / 프리미엄 프라이데이 added 2026-12-09 with the user's amounts
     { id: 'yen90', name: '단챠', crystals: 300 },
+    { id: 'shinmetsu', name: '신멸전', crystals: 350 },
     { id: 'platinum', name: '월초 플래티넘', crystals: 500 },
     { id: 'friday', name: '프리미엄 프라이데이', crystals: 600 },
-    { id: 'shinmetsu', name: '신멸전', crystals: 750 },
     { id: 'eternals', name: '십천중전기', crystals: 1250 },
     { id: 'rerun', name: '시나복각', crystals: 2300 },
     { id: 'beasts', name: '사상강림', crystals: 3900 },

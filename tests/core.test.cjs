@@ -186,7 +186,12 @@ test('고전장: Korean numbers, time reading and speed comparison', () => {
   assert.equal(C.compareSpeed({ honor: 1, seconds: null }, { honor: 1, seconds: 60 }), null);
   assert.equal(C.compareSpeed({ honor: 600, seconds: 60 }, { honor: 1200, seconds: 120 }).same, true);
   assert.deepEqual(D.GW_STAGES.map(s => s.name), ['EX+', '90헬', '95헬', '100헬', '150헬', '200헬', '250헬']);
-  for (const el of D.GW_ELEMENTS) for (const lv of [90, 95, 100, 150]) assert.ok(D.GW_TESTS[el.id][lv].target, el.id + lv);
+  // 2026-12-30 (user): EX+ / 90헬 HP x1.4, 90헬 targets follow it; HP, DEF and targets from 95헬 on are blank, 공헌도 stays
+  assert.deepEqual(D.GW_STAGES.map(s => s.hp), [49e6, 70e6, null, null, null, null, null]);
+  assert.deepEqual(D.GW_STAGES.map(s => s.def), ['10', '14', '', '', '', '', '']);
+  assert.ok(D.GW_STAGES.every(s => s.honor > 0 && s.cost));
+  assert.deepEqual(D.GW_ELEMENTS.map(e => D.GW_TESTS[e.id][90].target), ['61.1%', '57.6%', '61.6%', '64.3%', '61.1%', '63.5%']);
+  for (const el of D.GW_ELEMENTS) for (const lv of [95, 100, 150]) { const t = D.GW_TESTS[el.id][lv]; assert.ok(t.mob && !t.target && !t.safe && !t.debuff, el.id + lv); }
 });
 
 test('검색기: search words like 그랑블루 검색 도우미', () => {
@@ -256,7 +261,7 @@ test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at l
   assert.equal(C.gachaDraws({ crystals: -5, singles: 'x', events: { nope: 3 } }, D.GACHA_EVENTS, 300).total, 0);
   // fewest 보정석 first, 10연 티켓 (서프라이즈, worth 3,000) last (2026-12-08 request)
   assert.deepEqual(D.GACHA_EVENTS.map(e => [e.name, e.crystals || e.draws + '연/' + e.worth]),
-    [['단챠', 300], ['월초 플래티넘', 500], ['프리미엄 프라이데이', 600], ['신멸전', 750], ['십천중전기', 1250], ['시나복각', 2300], ['사상강림', 3900], ['시나리오', 5100], ['고전장', 16600], ['10연', '10연/3000']]);
+    [['단챠', 300], ['신멸전', 350], ['월초 플래티넘', 500], ['프리미엄 프라이데이', 600], ['십천중전기', 1250], ['시나복각', 2300], ['사상강림', 3900], ['시나리오', 5100], ['고전장', 16600], ['10연', '10연/3000']]);
   assert.deepEqual(D.GACHA_RATES.map(r => [r.label, r.rate]), [['페스', 0.3], ['수영복/소환석', 0.5], ['할로윈통합', 0.2], ['서불석', 0.25]]);
   assert.ok(Math.abs(C.gachaChance(0.3, 300) - 0.59398) < 1e-4);
   assert.ok(Math.abs(C.gachaChance(0.5, 300) - 0.77771) < 1e-4);
@@ -354,7 +359,8 @@ test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 withou
   assert.deepEqual([no('Tien', 'Stardust'), no('Tien', "Ten-Wolf's Triumph"), no('Tien (Halloween)', 'Spectral Light'), no('Alanaan', 'Renatian Creed'), no('Naoise (Fire)', 'x')], ['3', '4', '3', '2', undefined]);
   assert.equal(no('Percival (Grand)', 'Cardinal Procession'), ''); assert.equal(no('Percival (Grand)', 'Stolze Flamme'), '');
   const amount = b => { const a = ROWS.filter(r => r.buff === b); return a.filter(r => r.amount).length / a.length; };
-  assert.ok(amount('echo') > .9 && amount('cut') === 1 && amount('cbg') === 1 && amount('sup') > .98 && amount('hon') > .7, 'amounts are filled in');
+  assert.ok(amount('echo') > .9 && amount('cut') === 1 && amount('sup') > .98 && amount('hon') > .7, 'amounts are filled in');
+  assert.deepEqual(ROWS.filter(r => r.buff === 'cbg' && !r.amount).map(r => r.name).sort(), ['닥터', '마법전사', '파이터 오리진']); // the wiki gives no number for these three
   assert.equal(ROWS.find(r => r.wiki === 'Percival' && r.skill === 'Traeumerei' && r.buff === 'echo').amount, '30%'); // not the 60% of its 혼신
   assert.equal(ROWS.find(r => r.wiki === 'Percival' && r.skill === 'Traeumerei' && r.buff === 'hon').amount, '~60%');
   const cut = ROWS.filter(r => r.buff === 'cut'), sk = (side, who) => cut.filter(r => r.side === side && (!who || r.who === who));
@@ -395,6 +401,12 @@ test('항 체크 data and rules (1.51.0 추격, 1.52.0 every buff, 1.53.0 withou
   const any = (buff, side, n = 0) => ROWS.filter(r => r.buff === buff && r.side === side && r.who === 'all')[n];
   assert.equal(relation(any('hon', 'T'), any('hon', 'T', 1)), 'one');
   assert.equal(relation(any('hon', 'T'), ROWS.find(r => r.buff === 'hon' && r.side === 'S')), 'both');
+  // 1.64.0 (user): 레이지3 and other job skills were missing. 단면 (ordinary single buffs), 양면 and the two stackable sides are four sides.
+  const rage = f('atk', 'sg', '레이지3'); assert.deepEqual([rage.amount, rage.who, rage.skill], ['30%', 'all', 'Rage III']);
+  assert.equal(relation(rage, f('atk', 'sg', '베르세르크')), 'one'); assert.equal(relation(rage, f('atk', 'sg', '마기사')), 'one');
+  assert.equal(relation(rage, any('atk', 'dl')), 'both'); assert.equal(relation(rage, f('atk', 'T', '럼버잭')), 'both'); assert.equal(relation(rage, f('atk', 'as', '마리아치')), 'both');
+  assert.deepEqual([...new Set(ROWS.filter(r => r.buff === 'atk' && r.side === 'S').map(r => r.wiki))].sort(), ['Fraux', 'Izmir', 'Narmaya (Summer)']); // stackable on one character only
+  for (const [b, side, n] of [['def', 'sg', '오라'], ['cut', 'Ask', '홀리 세이버'], ['cut', 'rAsk', '리플렉션'], ['hon', 'S', '브레이브 소울'], ['cbg', 'sk', '오거'], ['ta', 'sS', '듀얼 임펄스3']]) f(b, side, n);
 });
 
 test('monthly shop order from [편집] ▲▼ (1.40.0)', () => {
