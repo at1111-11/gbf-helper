@@ -26,8 +26,8 @@
     return img ? h('img', { class: 'item-ico', src: img, alt: '' }) : h('i', { class: 'item-ico other' });
   }
 
-  // One total: [icon] 1/2 on one line. An invisible copy of the largest value keeps the width fixed,
-  // so the evenly spaced totals never move when numbers change.
+  // One total: [icon] 1/2 in its own cell. An invisible copy of the largest value keeps the width fixed,
+  // so the numbers never move when they change.
   function stockEl(img, cur, total, kind, title) {
     return h('span', { class: 'stock' + (kind ? ` kind-${kind}` : ''), title },
       img ? h('img', { class: 'item-ico', src: img, alt: '' }) : h('i', { class: 'item-ico other' }),
@@ -39,12 +39,12 @@
           h('b', { text: num(total, 0) }), h('small', { text: `/${num(total, 0)}` }))));
   }
 
-  // Summary box shared by 주간 and 월간: the totals (evenly spaced) and, in the same box, the countdown —
+  // Summary box shared by 주간 and 월간: rows of equal cells with the totals (1.67.0: 월간 has two rows, 3 + 4) and, in the same box, the countdown —
   // at the right on wide panels, on its own centered line under the totals on narrow ones.
-  function summaryBox(stocks, now, next, leftId, atId, cls) {
+  function summaryBox(rows, now, next, leftId, atId, cls) {
     const p = C.jstParts(next);
     return h('div', { class: 'status' + (cls ? ' ' + cls : '') },
-      h('div', { class: 'status-left' }, stocks),
+      h('div', { class: 'status-left' }, rows.map(stocks => h('div', { class: 'stock-row' }, stocks))),
       h('div', { class: 'status-reset', title: `다음 리셋 ${p.month}월 ${p.day}일(${WEEKDAYS[p.weekday]}) 05:00` },
         h('span', { class: 'reset-line' }, h('small', { text: '리셋까지 ' }), h('b', { id: leftId, text: C.formatLeft(next - now).replace(' 남음', '') })),
         h('small', { class: 'reset-at', id: atId, text: `${p.month}/${p.day}(${WEEKDAYS[p.weekday]}) 05:00` })));
@@ -53,17 +53,17 @@
   function statusBar(groups) {
     const now = new Date();
     const { left, total } = C.remaining(groups);
-    return summaryBox(['gold', 'half', 'seed', 'quartz', 'armilla'].map(kind =>
-      stockEl(D.KINDS[kind].img, total[kind] - left[kind], total[kind], kind, `${D.KINDS[kind].full} · 이번 달 교환한 수량`)),
+    return summaryBox([['gold', 'half', 'seed'], ['quartz', 'armilla', 'ticket', 'bonus']].map(row => row.map(kind =>
+      stockEl(D.KINDS[kind].img, total[kind] - left[kind], total[kind], kind, `${D.KINDS[kind].full} · 이번 달 교환한 수량`))),
     now, C.nextReset(now), 'resetLeft', 'resetAt');
   }
 
   function weeklyBar() {
     const now = new Date();
-    return summaryBox(D.WEEKLY.map(x => {
+    return summaryBox([D.WEEKLY.map(x => {
       const qty = weeklyQty(x);
       return stockEl(x.img, w().done[x.id] ? qty : 0, qty, 'w-' + x.id, `${x.name} · 이번 주`);
-    }), now, C.nextWeeklyReset(now), 'weekLeft', 'weekAt', 'status-week');
+    })], now, C.nextWeeklyReset(now), 'weekLeft', 'weekAt', 'status-week');
   }
 
   // ---- Weekly caps: one row in the same look as the monthly shops ----
@@ -251,6 +251,20 @@
     commit();
   }
 
+  // The − on a banner takes everything in that shop off the list at once; when all is off it becomes + and puts everything back.
+  function dropButton(g, on) {
+    const ids = g.items.map(i => i.id);
+    const label = on ? `${g.name} 모두 빼기` : `${g.name} 다시 넣기`;
+    return h('button', {
+      type: 'button', class: 'drop-btn' + (on ? '' : ' add'), dataset: { drop: g.id }, title: label, 'aria-label': label,
+      onclick: () => {
+        const rest = m().hidden.filter(x => !ids.includes(x));
+        m().hidden = on ? rest.concat(ids) : rest;
+        commit();
+      }
+    });
+  }
+
   function editRow(g, idx, groups) {
     const on = g.items.filter(i => !i.hidden).length;
     const arrow = (dir, label) => h('button', {
@@ -259,7 +273,7 @@
       onclick: () => moveGroup(groups, idx, dir)
     });
     return h('section', { class: 'shop editing' + (on ? '' : ' all-off'), dataset: { group: g.id } },
-      thumb(g, null, g.name),
+      h('div', { class: 'thumb-wrap' }, thumb(g, null, g.name), dropButton(g, on > 0)),
       h('div', { class: 'shop-body' },
         h('div', { class: 'shop-title' },
           h('b', { text: g.name }),
@@ -280,6 +294,11 @@
       }, 'btn tiny ghost'));
   }
 
+  // 1.67.0 (user): the edit button sits on the 월간 교환 ribbon; while editing, the bottom of the list has a second way out.
+  function editToggle(cls) {
+    return h('button', { type: 'button', class: 'btn' + cls + (editing ? ' primary' : ''), text: editing ? '편집 끝' : '배너 편집', onclick: () => { editing = !editing; render(); } });
+  }
+
   function render() {
     const host = document.getElementById('tab-monthly');
     if (!host || !app) return;
@@ -289,13 +308,12 @@
       h('h2', { class: 'ribbon' }, h('span', { text: '주간 교환' })),
       weeklyBar(),
       h('div', { class: 'weekly-list' }, weeklyRow()),
-      h('h2', { class: 'ribbon' }, h('span', { text: '월간 교환' })),
+      h('div', { class: 'ribbon has-tool' }, h('span', { role: 'heading', 'aria-level': '2', text: '월간 교환' }), editToggle(' ribbon-tool')),
       statusBar(groups),
       editing ? editHelp() : null,
-      h('div', { class: 'shops' + (editing ? ' is-editing' : '') }, rows.length ? rows : h('p', { class: 'empty', text: '표시할 교환소가 없어요. [편집]에서 꺼 둔 항목을 다시 켤 수 있어요.' })),
+      h('div', { class: 'shops' + (editing ? ' is-editing' : '') }, rows.length ? rows : h('p', { class: 'empty', text: '표시할 교환소가 없어요. [배너 편집]에서 꺼 둔 항목을 다시 켤 수 있어요.' })),
       h('div', { class: 'footer' },
-        h('button', { type: 'button', class: 'btn' + (editing ? ' primary' : ''), text: editing ? '편집 끝' : '편집', onclick: () => { editing = !editing; render(); } }),
-        editing ? null : confirmButton('이번 달 체크 지우기', '한 번 더 누르면 지워져요', () => {
+        editing ? editToggle('') : confirmButton('이번 달 체크 지우기', '한 번 더 누르면 지워져요', () => {
           m().progress = {};
           commit();
           toast('이번 달 체크를 모두 지웠어요');

@@ -8,7 +8,8 @@
     seed: { label: '시드', full: '소울 시드 (BP 1 회복)', img: 'img/item-seed.webp' },
     quartz: { label: '쿼츠', full: '신세계 쿼츠 (New World Quartz)', img: 'img/item-quartz.webp' },
     armilla: { label: '옵변권', full: '아티팩트 옵션 변경권 (Enigmatic Armilla)', img: 'img/item-armilla.webp' },
-    ticket: { label: 'SR 이상 티켓', full: 'SR 이상 티켓 (SR/SSR 티켓)', img: 'img/item-srticket.webp' },
+    ticket: { label: 'SR 티켓', full: 'SR 티켓 (SR 이상 확정)', img: 'img/item-srticket.webp' },
+    bonus: { label: '보너스 티켓', full: '보너스 티켓 (포인트샵)', img: 'img/item-bonus.webp' },
     other: { label: '기타', full: '직접 추가한 항목', img: '' }
   };
 
@@ -22,7 +23,7 @@
         { id: 'fp-half', kind: 'half', qty: 100, cost: '개당 10 FP · 전부 1,000 FP' },
         { id: 'fp-seed', kind: 'seed', qty: 200, cost: '개당 5 FP · 전부 1,000 FP' },
         // 1.66.0 (user): SR/SSR ticket, 2 a month at 1,000 FP each (gbf.wiki FP, 2026-12-31).
-        { id: 'fp-ticket', kind: 'ticket', qty: 2, label: 'SR 이상', cost: '장당 1,000 FP · 전부 2,000 FP' }
+        { id: 'fp-ticket', kind: 'ticket', qty: 2, label: 'SR 티켓', cost: '장당 1,000 FP · 전부 2,000 FP' }
       ]
     },
     {
@@ -80,9 +81,16 @@
       ]
     },
     {
+      // 1.67.0 (user): 포인트샵 보너스 티켓 5 a month; both pictures are the user's own screenshots.
+      id: 'point', name: '포인트샵', sub: '포인트샵 교환', img: 'img/shop-point.webp',
+      items: [
+        { id: 'point-bonus', kind: 'bonus', qty: 5, label: '보너스 티켓' }
+      ]
+    },
+    {
       // Login bonus calendar (changes every month since August 2025): nothing to count, just a check that it was looked at.
       // check: the chip shows only its name and adds nothing to the totals (qty 0).
-      // last: stays the bottom row, under shops the user adds in [편집] too (1.39.0, user: everything added goes above it).
+      // last: stays the bottom row, under shops the user adds in [배너 편집] too (1.39.0, user: everything added goes above it).
       id: 'dailybonus', name: '데일리 보너스', sub: '로그인 보너스 달력', img: 'img/shop-dailybonus.webp', last: true,
       items: [
         { id: 'dailybonus-check', kind: 'other', qty: 0, name: '누락 확인', check: true, cost: '이번 달 로그인 보너스를 빠짐없이 받았는지 확인' }

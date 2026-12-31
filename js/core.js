@@ -158,7 +158,7 @@
     });
   }
 
-  // The user's shop order (편집 ▲▼). A shop missing from the saved order (a new default) goes right before
+  // The user's shop order (배너 편집 ▲▼). A shop missing from the saved order (a new default) goes right before
   // the next shop that follows it in the default order, so new shops still land above 데일리 보너스.
   function orderGroups(base, order) {
     if (!Array.isArray(order) || !order.length) return base;
@@ -174,8 +174,8 @@
   }
 
   function remaining(groups) {
-    const left = { gold: 0, half: 0, seed: 0, quartz: 0, armilla: 0, ticket: 0, other: 0 };
-    const total = { gold: 0, half: 0, seed: 0, quartz: 0, armilla: 0, ticket: 0, other: 0 };
+    const left = { gold: 0, half: 0, seed: 0, quartz: 0, armilla: 0, ticket: 0, bonus: 0, other: 0 };
+    const total = Object.assign({}, left);
     for (const g of groups) {
       for (const i of g.items) {
         if (i.hidden) continue;

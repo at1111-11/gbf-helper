@@ -24,10 +24,10 @@ const PARTS = {
     assert.deepEqual([await stock('gold'), await stock('half'), await stock('seed'), await stock('quartz'), await stock('armilla')], ['0', '0', '0', '0', '0']);
     // 1.40.0 (user): 옵변권 is the fifth total in the monthly box
     await expect(page.locator('#tab-monthly > .status:not(.status-week) .stock.kind-armilla img')).toHaveAttribute('src', 'img/item-armilla.webp');
-    assert.deepEqual(await totals(), ['/2', '/1,010', '/1,700', '/40', '/20']);
+    assert.deepEqual(await totals(), ['/2', '/1,010', '/1,700', '/40', '/20', '/2', '/5']);
     // Order: 주간 교환 → weekly box → 월간 교환 → totals box → shops. Each total is one line ([icon] 0/2).
     assert.deepEqual(await page.locator('#tab-monthly > *').evaluateAll(els => els.slice(0, 6).map(e => e.classList[0])), ['ribbon', 'status', 'weekly-list', 'ribbon', 'status', 'shops']);
-    assert.deepEqual(await page.locator('#tab-monthly > .ribbon').allInnerTexts(), ['주간 교환', '월간 교환']);
+    assert.deepEqual(await page.locator('#tab-monthly > .ribbon > span').allInnerTexts(), ['주간 교환', '월간 교환']);
     assert.ok(await page.locator('.stock').evaluateAll(s => s.every(x => { const n = x.querySelector('.stock-num').getBoundingClientRect(), t = x.querySelector('small').getBoundingClientRect(); return Math.abs(n.top + n.height / 2 - (t.top + t.height / 2)) < 4; })), 'each total reads on one line');
     // Weekly: 아티팩트 50 (패스 75), FP 5,000 (2배 10,000), 보정석 100; checking marks it done; options stay after reload.
     const wq = () => page.locator('#tab-monthly .weekly .chip-qty').allInnerTexts();
@@ -73,21 +73,36 @@ const PARTS = {
             out.push(Math.abs(mid - (r.left + pad + r.right) / 2) <= 2 && reset.scrollWidth <= reset.clientWidth + 1 && box.contains(reset));
           }
           b.textContent = keep;
-          const s = [...box.querySelectorAll('.stock')].map(x => x.getBoundingClientRect()), left = box.querySelector('.status-left').getBoundingClientRect();
-          const gaps = [s[0].left - left.left].concat(s.slice(1).map((x, k) => x.left - s[k].right), [left.right - s[s.length - 1].right]);
-          out.push(Math.max(...gaps) - Math.min(...gaps) <= 2 && Math.min(...gaps) >= 0);
+          // 1.67.0: rows of cells — same edges on every row, equal small gaps, each total centered in its cell
+          const left = box.querySelector('.status-left').getBoundingClientRect();
+          for (const row of box.querySelectorAll('.stock-row')) {
+            const cells = [...row.children], s = cells.map(x => x.getBoundingClientRect());
+            const gaps = s.slice(1).map((x, k) => x.left - s[k].right);
+            out.push(Math.abs(s[0].left - left.left) <= 1 && Math.abs(s[s.length - 1].right - left.right) <= 1 && gaps.every(g => Math.abs(g - 4) <= 1));
+            out.push(cells.every((c, k) => { const a = c.firstElementChild.getBoundingClientRect(), z = c.lastElementChild.getBoundingClientRect(); return Math.abs((a.left - s[k].left) - (s[k].right - z.right)) <= 2 && a.left >= s[k].left; }));
+          }
         }
         return out.every(Boolean) && ![...document.querySelectorAll('.stock')].some(s => s.scrollWidth > s.clientWidth + 1);
       });
-      assert.ok(fit, `summary boxes: evenly spaced totals, centered countdown, nothing cut at ${w}px`);
+      assert.ok(fit, `summary boxes: equal cells, centered countdown, nothing cut at ${w}px`);
     }
     await page.setViewportSize({ width: 360, height: 760 });
-    assert.deepEqual(await page.locator('#tab-monthly .shop').evaluateAll(els => els.map(e => e.dataset.group).filter(g => g !== 'weekly')), ['fp', 'pendant', 'casino', 'skyleap', 'daily', 'treasure', 'sandbox', 'armilla', 'dailybonus']);
+    assert.deepEqual(await page.locator('#tab-monthly .shop').evaluateAll(els => els.map(e => e.dataset.group).filter(g => g !== 'weekly')), ['fp', 'pendant', 'casino', 'skyleap', 'daily', 'treasure', 'sandbox', 'armilla', 'point', 'dailybonus']);
     // 1.39.0 (user): 셰로샵 모래시계 → 아티팩트 옵변권 (2개 × 10회 = 20), above 데일리 보너스
-    // 1.66.0 (user): SR 이상 티켓 2 in the FP shop
+    // 1.66.0 (user): SR 티켓 2 in the FP shop (1.67.0: renamed from SR 이상, counted in the totals box with the new 보너스 티켓 5)
     const ticket = page.locator('#tab-monthly .chip-item[data-id="fp-ticket"]');
-    await expect(ticket).toHaveText('SR 이상×2');
+    await expect(ticket).toHaveText('SR 티켓×2');
     await expect(ticket.locator('.item-ico')).toHaveAttribute('src', 'img/item-srticket.webp');
+    const point = page.locator('#tab-monthly .shop[data-group="point"]');
+    await expect(point.locator('.shop-title b')).toHaveText('포인트샵');
+    await expect(point.locator('.shop-thumb img')).toHaveAttribute('src', 'img/shop-point.webp');
+    await expect(point.locator('.chip-item')).toHaveText('보너스 티켓×5');
+    await expect(point.locator('.item-ico')).toHaveAttribute('src', 'img/item-bonus.webp');
+    assert.deepEqual(await page.locator('#tab-monthly > .status:not(.status-week) .stock-row').evaluateAll(rows => rows.map(r => [...r.querySelectorAll('.stock-num')].map(n => n.dataset.kind))), [['gold', 'half', 'seed'], ['quartz', 'armilla', 'ticket', 'bonus']]);
+    await point.locator('.chip-item').click(); await ticket.click();
+    assert.deepEqual([await stock('ticket'), await stock('bonus')], ['2', '5']);
+    await point.locator('.chip-item').click(); await ticket.click();
+    assert.deepEqual([await stock('ticket'), await stock('bonus')], ['0', '0']);
     const armilla = page.locator('#tab-monthly .shop[data-group="armilla"]');
     await expect(armilla.locator('.shop-title b')).toHaveText('옵변권');
     await expect(armilla.locator('.shop-thumb img')).toHaveAttribute('src', 'img/shop-armilla.webp');
@@ -154,18 +169,18 @@ const PARTS = {
     await kindsOf('treasure-half').fill('300');
     await kindsOf('treasure-half').evaluate(e => e.blur());
     await expect(kindsOf('treasure-half')).toHaveValue('260');
-    assert.deepEqual(await totals(), ['/2', '/1,010', '/1,700', '/40', '/20'], 'typing without Enter changes nothing');
+    assert.deepEqual(await totals(), ['/2', '/1,010', '/1,700', '/40', '/20', '/2', '/5'], 'typing without Enter changes nothing');
     await kindsOf('treasure-half').fill('300');
     await kindsOf('treasure-half').press('Enter');
     await expect(kindsOf('treasure-half')).toHaveValue('300');
-    assert.deepEqual(await totals(), ['/2', '/1,050', '/1,700', '/40', '/20']);
+    assert.deepEqual(await totals(), ['/2', '/1,050', '/1,700', '/40', '/20', '/2', '/5']);
     await kindsOf('treasure-seed').fill('99');
     await kindsOf('treasure-seed').press('Enter');
     await expect(kindsOf('treasure-seed')).toHaveValue('13');
     await kindsOf('treasure-seed').fill('5');
     await kindsOf('treasure-seed').press('Enter');
     await expect(kindsOf('treasure-seed')).toHaveValue('5');
-    assert.deepEqual(await totals(), ['/2', '/1,050', '/1,300', '/40', '/20']);
+    assert.deepEqual(await totals(), ['/2', '/1,050', '/1,300', '/40', '/20', '/2', '/5']);
     for (const tip of await page.locator('#tab-monthly .tip').all()) await expect(tip).toBeHidden();
     // 1.66.0 (user): 옵변권 has its own "!"; near the bottom edge the note opens above the mark and stays on screen.
     const armillaMark = page.locator('[data-group="armilla"] .hint-mark'), armillaTip = armillaMark.locator('.tip');
@@ -199,8 +214,17 @@ const PARTS = {
     // 1.40.0 (user): [편집] edits the rows in place — only turn items off/on, set how many, and move a shop up/down.
     const shopIds = () => page.locator('#tab-monthly .shops .shop').evaluateAll(els => els.map(e => e.dataset.group));
     const defaultOrder = await shopIds();
-    await page.getByRole('button', { name: '편집', exact: true }).click();
-    assert.deepEqual(await page.locator('#tab-monthly > .ribbon').allInnerTexts(), ['주간 교환', '월간 교환'], 'same screen while editing');
+    // 1.67.0 (user): the button is on the 월간 교환 ribbon and is called 배너 편집
+    const editBtn = page.locator('.ribbon.has-tool .ribbon-tool');
+    await expect(editBtn).toHaveText('배너 편집');
+    await expect(page.locator('#tab-monthly .footer')).not.toContainText('편집');
+    const editBox = await boxes(page, '.ribbon-tool');
+    const jump = await page.evaluate(() => { const y = scrollY; const press = () => { document.querySelector('.ribbon-tool').click(); return scrollY - y; }; return [press(), press()]; });
+    assert.deepEqual(jump, [0, 0], 'the page does not jump when editing starts or ends');
+    await editBtn.click();
+    await expect(editBtn).toHaveText('편집 끝');
+    assert.deepEqual(await boxes(page, '.ribbon-tool'), editBox, 'the edit button keeps its place and size');
+    assert.deepEqual(await page.locator('#tab-monthly > .ribbon > span').allInnerTexts(), ['주간 교환', '월간 교환'], 'same screen while editing');
     await expect(page.locator('.edit-help')).toContainText('켜고 끄기');
     await expect(page.locator('form.add, .add-group, .edit-shop, #tab-monthly select')).toHaveCount(0);
     await expect(page.locator('[data-group="fp"] [data-move="up"]')).toBeDisabled();
@@ -212,18 +236,33 @@ const PARTS = {
     await page.locator('.edit-help').getByRole('button', { name: '한 번 더' }).click();
     assert.deepEqual(await shopIds(), defaultOrder, '되돌리기 puts the order back');
     await expect(page.locator('.edit-chip[data-id="skyleap-half"]')).not.toHaveClass(/off/);
+    // − on a banner takes everything in the shop off (also after one item was already off); + brings it all back
+    const drop = page.locator('[data-drop="skyleap"]');
+    const dropBox = await boxes(page, '[data-drop="skyleap"]');
+    await page.locator('[data-toggle="skyleap-half"]').click();
+    await expect(drop).toHaveAttribute('aria-label', '스카이립 모두 빼기');
+    await drop.click();
+    await expect(page.locator('[data-group="skyleap"] .edit-chip.off')).toHaveCount(2);
+    await expect(drop).toHaveAttribute('aria-label', '스카이립 다시 넣기');
+    assert.deepEqual(await boxes(page, '[data-drop="skyleap"]'), dropBox, '− and + have the same place and size');
+    await page.locator('#tab-monthly .footer').getByRole('button', { name: '편집 끝' }).click();
+    await expect(page.locator('#tab-monthly [data-group="skyleap"]')).toHaveCount(0);
+    await expect(page.locator('.drop-btn')).toHaveCount(0);
+    await editBtn.click();
+    await drop.click();
+    await expect(page.locator('[data-group="skyleap"] .edit-chip.off')).toHaveCount(0);
     // the real changes: 반홍 off, 옵변권 10, 옵변권 above 샌드박스
     await page.locator('[data-toggle="skyleap-half"]').click();
     await expect(page.locator('.edit-chip[data-id="skyleap-half"]')).toHaveClass(/off/);
     await expect(page.locator('.edit-chip[data-id="skyleap-half"]')).toBeVisible();
     await page.locator('input[data-qty="armilla-sand"]').fill('10');
     await page.locator('input[data-qty="armilla-sand"]').press('Enter');
-    assert.deepEqual(await totals(), ['/2', '/950', '/1,300', '/40', '/10'], 'off items and new numbers update the totals while editing');
+    assert.deepEqual(await totals(), ['/2', '/950', '/1,300', '/40', '/10', '/2', '/5'], 'off items and new numbers update the totals while editing');
     await page.locator('[data-group="armilla"] [data-move="up"]').click();
     const moved = await shopIds();
-    assert.deepEqual(moved.slice(-4), ['treasure', 'armilla', 'sandbox', 'dailybonus']);
+    assert.deepEqual(moved.slice(-5), ['treasure', 'armilla', 'sandbox', 'point', 'dailybonus']);
     await page.screenshot({ path: path.join(out, 'monthly-edit.png') });
-    await page.getByRole('button', { name: '편집 끝' }).click();
+    await editBtn.click();
     await expect(page.locator('[data-id="skyleap-half"]')).toHaveCount(0);
     await expect(page.locator('.move-btn, .edit-help')).toHaveCount(0);
     await expect(page.locator('[data-id="armilla-sand"] .chip-qty')).toHaveText('×10');
@@ -237,12 +276,12 @@ const PARTS = {
     await page.reload(); await ready();
     await expect(page.locator('[data-group="fp"] .chip-name')).toHaveText('<img src=x onerror=alert(1)>');
     const shopOrder = await page.locator('#tab-monthly .shops .shop').evaluateAll(els => els.map(e => e.querySelector('.shop-title b').textContent));
-    assert.deepEqual(shopOrder.slice(-4), ['옵변권', '샌드박스', '이벤트 교환', '데일리 보너스'], 'saved order kept; an old custom shop sits above 데일리 보너스');
+    assert.deepEqual(shopOrder.slice(-4), ['샌드박스', '포인트샵', '이벤트 교환', '데일리 보너스'], 'saved order kept; an old custom shop sits above 데일리 보너스');
     assert.equal(await page.locator('img[src="x"]').count(), 0);
     assert.equal(await stock('half'), '100'); // casino done
-    assert.deepEqual(await totals(), ['/2', '/950', '/1,300', '/40', '/10']); // skyleap 반홍 off, 옵변권 10
+    assert.deepEqual(await totals(), ['/2', '/950', '/1,300', '/40', '/10', '/2', '/5']); // skyleap 반홍 off, 옵변권 10
     assert.ok(!/\bnull\b|undefined/.test(await page.locator('main').innerText()), 'no stray null/undefined text');
-    checks.push('Edit in place: no add/delete UI; items turn off (stay faded while editing, gone after) and numbers change with the totals; ▲▼ moves a shop and is kept; 되돌리기 restores; old custom items still show as plain text above 데일리 보너스');
+    checks.push('Edit in place: no add/delete UI; items turn off (stay faded while editing, gone after) and numbers change with the totals; − on a banner empties the shop and + refills it; ▲▼ moves a shop and is kept; 되돌리기 restores; old custom items still show as plain text above 데일리 보너스');
     await page.screenshot({ path: path.join(out, 'monthly.png') });
     await page.setViewportSize({ width: 360, height: 760 });
 
