@@ -18,11 +18,13 @@
         { step: '*체크 사이트*에서 *テストを開始*(테스트 시작)을 눌러 지연 확인' }],
       notes: [['목록에 62Hz가 없을 때', '그래픽카드 제어판의 사용자 지정 해상도에서 62Hz 추가. 추가가 안 되는 모니터는 60Hz']] },
 
-    { title: '램디스크 (ImDisk Toolkit)', summary: '캐시를 램(R:)에 올려 로딩 단축',
-      links: [{ label: 'ImDisk 받기', url: 'https://sourceforge.net/projects/imdisk-toolkit/' }],
+    // 1.66.0 (user): AIM Toolkit instead of ImDisk Toolkit. Same author's successor with the same settings window, so every value is kept.
+    { title: '램디스크 (AIM Toolkit)', summary: '캐시를 램(R:)에 올려 로딩 단축',
+      links: [{ label: 'AIM 받기', url: 'https://sourceforge.net/projects/aim-toolkit/' }],
       items: [
-        { step: '64비트로 설치하고 `C:\\ramdisk escape` 폴더 만들기' },
-        { step: '바탕화면의 *Ram 디스크 구성*을 열어 아래처럼 맞추고 *확인*' },
+        { step: '받은 `AIMtk.zip`의 압축을 풀고 `install.bat`을 실행해 설치' },
+        { step: '`C:\\ramdisk escape` 폴더 만들기' },
+        { step: '바탕화면의 *Ram 디스크 구성*(RamDisk Configuration)을 열어 아래처럼 맞추고 *확인*' },
         { set: [
           ['기본 탭', [['크기', '1 GB'], ['드라이브 문자', 'R:'], ['파일 시스템', 'NTFS'], ['체크', ['Windows 시작 시 실행', 'TEMP 폴더 만들기']]]],
           ['기본 탭 맨 아래 → TEMP 변수 설정…', [['선택', 'Temp 변수 사용'], ['모두 설정 대상', 'R:\\Temp']]],
@@ -30,6 +32,8 @@
           ['데이터 탭', [['불러오기', 'C:\\ramdisk escape'], ['체크', ['시스템 종료 시 동기화', '보관 속성이 있는 파일만 복사', 'RamDisk에서 제거된 데이터 삭제']]]]] },
         { step: '빠른 시작 경고창이 뜨면 *종료 설정* → *빠른 시작 켜기* 해제' }],
       notes: [
+        ['ImDisk를 쓰던 경우', 'ImDisk를 먼저 제거하고 재부팅한 뒤 설치. AIM을 깐 뒤에 ImDisk를 제거했으면 AIM을 다시 설치'],
+        ['R:이 안 보일 때', '윈도우 업데이트 뒤 가끔 생김. *Ram 디스크 구성*을 열어 *확인*을 다시 누르기'],
         ['체크가 회색일 때', '창 위쪽 *현재 사용할 수 없는 설정 변경* 누르기'],
         ['경고창을 닫았을 때', '\'윈도우11 빠른 시작 켜기 해제\' 검색']] },
 

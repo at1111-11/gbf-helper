@@ -307,6 +307,7 @@ button.chip-item:hover { filter: brightness(1.08); }
   content: ""; position: absolute; top: -8px; left: calc(var(--arrow-x, 50%) - 7px);
   border: 7px solid transparent; border-top: 0; border-bottom: 7px solid #6b4826;
 }
+.tip.up::before { top: auto; bottom: -8px; border: 7px solid transparent; border-bottom: 0; border-top: 7px solid #6b4826; }
 .hint-mark:hover .tip, .hint-mark:focus-visible .tip { visibility: visible; opacity: 1; }
 
 /* Edit mode: the same shop rows, edited in place. Each chip gets a check box (on/off) and a number field;

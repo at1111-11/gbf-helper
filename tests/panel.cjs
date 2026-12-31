@@ -84,6 +84,10 @@ const PARTS = {
     await page.setViewportSize({ width: 360, height: 760 });
     assert.deepEqual(await page.locator('#tab-monthly .shop').evaluateAll(els => els.map(e => e.dataset.group).filter(g => g !== 'weekly')), ['fp', 'pendant', 'casino', 'skyleap', 'daily', 'treasure', 'sandbox', 'armilla', 'dailybonus']);
     // 1.39.0 (user): 셰로샵 모래시계 → 아티팩트 옵변권 (2개 × 10회 = 20), above 데일리 보너스
+    // 1.66.0 (user): SR 이상 티켓 2 in the FP shop
+    const ticket = page.locator('#tab-monthly .chip-item[data-id="fp-ticket"]');
+    await expect(ticket).toHaveText('SR 이상×2');
+    await expect(ticket.locator('.item-ico')).toHaveAttribute('src', 'img/item-srticket.webp');
     const armilla = page.locator('#tab-monthly .shop[data-group="armilla"]');
     await expect(armilla.locator('.shop-title b')).toHaveText('옵변권');
     await expect(armilla.locator('.shop-thumb img')).toHaveAttribute('src', 'img/shop-armilla.webp');
@@ -161,19 +165,31 @@ const PARTS = {
     await kindsOf('treasure-seed').fill('5');
     await kindsOf('treasure-seed').press('Enter');
     await expect(kindsOf('treasure-seed')).toHaveValue('5');
-    assert.deepEqual(await totals(), ['/2', '/1,050', '/1,300', '/40', '/20']);    await expect(page.locator('.tip')).toBeHidden();
-    await page.locator('#tab-monthly .hint-mark').hover();
-    await expect(page.locator('.tip')).toBeVisible();
-    const markBox = await page.locator('#tab-monthly .hint-mark').boundingBox();
-    await expect(page.locator('.tip')).toHaveText('코옵 → 호스트 퀘스트 → 아이템 → 트레져 → 리커버리 아이템으로 더 많은 반홍을 편리하게 교환할 수 있어요.');
-    const tipBox = await page.locator('.tip').boundingBox();
+    assert.deepEqual(await totals(), ['/2', '/1,050', '/1,300', '/40', '/20']);
+    for (const tip of await page.locator('#tab-monthly .tip').all()) await expect(tip).toBeHidden();
+    // 1.66.0 (user): 옵변권 has its own "!"; near the bottom edge the note opens above the mark and stays on screen.
+    const armillaMark = page.locator('[data-group="armilla"] .hint-mark'), armillaTip = armillaMark.locator('.tip');
+    await expect(armillaTip).toHaveText('셰로샵 → 파워업 (우측끝) → 아티팩트에 있어요. 필수 교환은 아니니 시계와 옵변권 여유에 따라 선택하세요.');
+    await armillaMark.evaluate(e => window.scrollBy(0, e.getBoundingClientRect().bottom - window.innerHeight + 10));
+    await armillaMark.hover();
+    await expect(armillaTip).toBeVisible();
+    const lowMark = await armillaMark.boundingBox(), lowTip = await armillaTip.boundingBox();
+    assert.ok(lowTip.y >= 0 && lowTip.y + lowTip.height <= lowMark.y, 'with no room below, the note opens above the "!"');
+    await page.mouse.move(5, 5);
+    const treasureMark = page.locator('[data-group="treasure"] .hint-mark'), treasureTip = treasureMark.locator('.tip');
+    await treasureMark.evaluate(e => window.scrollBy(0, e.getBoundingClientRect().top - window.innerHeight / 2));
+    await treasureMark.hover();
+    await expect(treasureTip).toBeVisible();
+    const markBox = await treasureMark.boundingBox();
+    await expect(treasureTip).toHaveText('코옵 → 호스트 퀘스트 → 아이템 → 트레져 → 리커버리 아이템으로 더 많은 반홍을 편리하게 교환할 수 있어요.');
+    const tipBox = await treasureTip.boundingBox();
     assert.ok(tipBox.x >= 0 && tipBox.x + tipBox.width <= 360, 'tooltip stays inside the panel');
     assert.ok(tipBox.y >= markBox.y + markBox.height && tipBox.y <= markBox.y + markBox.height + 14, 'the note opens right under the "!"');
     assert.ok(tipBox.x <= markBox.x && tipBox.x + tipBox.width >= markBox.x + markBox.width, 'the note spans the "!"');
     await page.setViewportSize({ width: 360, height: 900 });
     await page.screenshot({ path: path.join(out, 'monthly-tip.png') });
     await page.mouse.move(5, 5);
-    await expect(page.locator('.tip')).toBeHidden();
+    await expect(treasureTip).toBeHidden();
     await page.reload(); await ready();
     await expect(kindsOf('treasure-half')).toHaveValue('300');
     await expect(kindsOf('treasure-seed')).toHaveValue('5');
@@ -239,7 +255,7 @@ const PARTS = {
     await expect(page.locator('#toast')).toHaveText(/새 달이 시작돼서/);
     await expect(page.locator('[data-group="casino"] .count')).toHaveText('0/2');
     await expect(page.locator('[data-id="skyleap-half"]')).toHaveCount(0);
-    await expect(page.locator('[data-group="fp"] .chip-item')).toHaveCount(4);
+    await expect(page.locator('[data-group="fp"] .chip-item')).toHaveCount(5);
     await expect(kindsOf('treasure-half')).toHaveValue('300');
     checks.push('A new month clears every check with a notice; hidden items, custom items and the treasure kind count stay');
 
@@ -342,6 +358,9 @@ const PARTS = {
     await expect(page.locator('#st-step-base-0 .st-group dd')).toHaveText(['62Hz (31의 배수)', '60Hz (30의 배수)']);
     await expect(page.locator('#st-step-base-0 .st-link')).toHaveAttribute('href', 'https://eriri.net/gbf-delay/');
     await page.locator('#st-step-base-0').screenshot({ path: path.join(out, 'setting-hz.png') });
+    // 1.66.0 (user): AIM Toolkit replaced ImDisk Toolkit; the values stay the same
+    await expect(page.locator('#st-step-base-1 .st-title')).toHaveText('램디스크 (AIM Toolkit)');
+    await expect(page.locator('#st-step-base-1 .st-link')).toHaveAttribute('href', 'https://sourceforge.net/projects/aim-toolkit/');
     assert.deepEqual(await page.locator('#st-step-base-1 .st-group-name').allInnerTexts(), ['기본 탭', '기본 탭 맨 아래 → TEMP 변수 설정…', '고급 탭', '데이터 탭']);
     assert.deepEqual(await page.locator('.st-caution').allInnerTexts(), [
       '마우스 클릭 좌표를 건드리면 정지의 위험이 있으니 막 쓰면 안 돼요.',

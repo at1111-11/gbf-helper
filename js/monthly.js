@@ -159,7 +159,7 @@
         }
       }, input));
   }
-  // Yellow "!" that shows its note right under itself while hovered or focused.
+  // Yellow "!" that shows its note right under itself while hovered or focused (above itself when there is no room below).
   function hintMark(text) {
     const tip = h('span', { class: 'tip', role: 'tooltip', text });
     const mark = h('span', { class: 'hint-mark', tabindex: '0', 'aria-label': text }, '!', tip);
@@ -169,15 +169,15 @@
       const left = Math.max(8, Math.min(r.left + r.width / 2 - width / 2, document.documentElement.clientWidth - width - 8));
       tip.style.width = width + 'px';
       tip.style.left = left + 'px';
-      tip.style.top = (r.bottom + 7) + 'px';
+      const up = r.bottom + 7 + tip.offsetHeight > document.documentElement.clientHeight - 4;
+      tip.classList.toggle('up', up);
+      tip.style.top = (up ? r.top - 7 - tip.offsetHeight : r.bottom + 7) + 'px';
       tip.style.setProperty('--arrow-x', (r.left + r.width / 2 - left) + 'px');
     };
     mark.addEventListener('mouseenter', place);
     mark.addEventListener('focus', place);
     return mark;
   }
-
-  const TREASURE_TIP = '코옵 → 호스트 퀘스트 → 아이템 → 트레져 → 리커버리 아이템으로 더 많은 반홍을 편리하게 교환할 수 있어요.';
 
   function thumb(g, onclick, title) {
     return h('button', { type: 'button', class: 'shop-thumb' + (g.img ? '' : ' plain'), title, onclick },
@@ -197,7 +197,7 @@
       h('div', { class: 'shop-body' },
         h('div', { class: 'shop-title' },
           h('b', { text: g.name }),
-          g.id === 'treasure' ? hintMark(TREASURE_TIP) : null,
+          g.hint ? hintMark(g.hint) : null,
           h('span', { class: 'count' + (allDone ? ' done' : ''), text: `${done}/${items.length}` })),
         h('div', { class: 'chips' }, items.map(i => isTreasureItem(i) ? treasureChip(i) : chip(i)))),
     );

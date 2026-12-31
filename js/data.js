@@ -8,9 +8,11 @@
     seed: { label: '시드', full: '소울 시드 (BP 1 회복)', img: 'img/item-seed.webp' },
     quartz: { label: '쿼츠', full: '신세계 쿼츠 (New World Quartz)', img: 'img/item-quartz.webp' },
     armilla: { label: '옵변권', full: '아티팩트 옵션 변경권 (Enigmatic Armilla)', img: 'img/item-armilla.webp' },
+    ticket: { label: 'SR 이상 티켓', full: 'SR 이상 티켓 (SR/SSR 티켓)', img: 'img/item-srticket.webp' },
     other: { label: '기타', full: '직접 추가한 항목', img: '' }
   };
 
+  // hint: the note behind the "!" next to the shop name.
   // qty: amount per step. steps: how many separate trades make up the item (default 1).
   const GROUPS = [
     {
@@ -18,7 +20,9 @@
       items: [
         { id: 'fp-gold', kind: 'gold', qty: 1, cost: '1,000 FP' },
         { id: 'fp-half', kind: 'half', qty: 100, cost: '개당 10 FP · 전부 1,000 FP' },
-        { id: 'fp-seed', kind: 'seed', qty: 200, cost: '개당 5 FP · 전부 1,000 FP' }
+        { id: 'fp-seed', kind: 'seed', qty: 200, cost: '개당 5 FP · 전부 1,000 FP' },
+        // 1.66.0 (user): SR/SSR ticket, 2 a month at 1,000 FP each (gbf.wiki FP, 2026-12-31).
+        { id: 'fp-ticket', kind: 'ticket', qty: 2, label: 'SR 이상', cost: '장당 1,000 FP · 전부 2,000 FP' }
       ]
     },
     {
@@ -50,6 +54,7 @@
     },
     {
       id: 'treasure', name: '트레저 교환', sub: '트레저 종류마다', img: 'img/shop-treasure.webp',
+      hint: '코옵 → 호스트 퀘스트 → 아이템 → 트레져 → 리커버리 아이템으로 더 많은 반홍을 편리하게 교환할 수 있어요.',
       items: [
         // 반홍: the user writes the total (co-op host quests trade many more than 20 × 13).
         { id: 'treasure-half', kind: 'half', qty: 260, userTotal: true, cost: '트레저 10개당 1개 · 코옵 호스트 퀘스트 교환도 가능' },
@@ -69,6 +74,7 @@
     {
       // 1.39.0 (user): 셰로샵 트레저 교환 — 모래시계(Eternity Sand) 1개 → 아티팩트 옵변권 2개, 한 달 10번 (gbf.wiki Shop, 10/mo).
       id: 'armilla', name: '옵변권', sub: '셰로샵 모래시계 교환', img: 'img/shop-armilla.webp',
+      hint: '셰로샵 → 파워업 (우측끝) → 아티팩트에 있어요. 필수 교환은 아니니 시계와 옵변권 여유에 따라 선택하세요.',
       items: [
         { id: 'armilla-sand', kind: 'armilla', qty: 20, cost: '모래시계 1개당 2개 × 10회 · 셰로샵 트레저 교환' }
       ]
