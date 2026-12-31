@@ -337,7 +337,23 @@
     return plan(low);
   }
 
+  // ---- 기교 계산기 ----
+  // One skill's critical rate (%): its own rate × (1 + the aura it follows).
+  function tecSkillRate(skill, sl, auras) { return round4(skill.rate[sl] * (1 + (auras[skill.aura] || 0) / 100)); }
+
+  // picks: [{ skill, sl }]. Every skill adds up; the rate stops at 100% and each 1% over it adds 0.5% critical damage
+  // on top of the base +50%, up to +100%. average = the damage gain over many hits.
+  function tecTotal(picks, auras, fixed) {
+    const by = { optimus: 0, magna: 0, odious: 0, none: Math.max(0, fixed || 0) };
+    for (const p of picks) by[p.skill.aura] = round4(by[p.skill.aura] + tecSkillRate(p.skill, p.sl, auras));
+    const total = round4(by.optimus + by.magna + by.odious + by.none);
+    const rate = Math.min(100, total), over = round4(Math.max(0, total - 100));
+    const bonus = Math.min(100, 50 + over * 0.5);
+    return { by, total, rate, over, bonus, average: round4(rate * bonus / 100) };
+  }
+
   const core = {
+    tecSkillRate, tecTotal,
     gachaDraws, gachaChance, gachaAtLeast, drawsForChance,
     TOTAL_CAP, periodKey, nextReset, weekKey, nextWeeklyReset, normalizeWeekly, applyWeeklyReset, jstParts, formatLeft, emptyMonthly, normalizeMonthly,
     applyMonthlyReset, resolveGroups, orderGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, meatPlan, remaining, calcDrop, runsForChance, round4, findOption

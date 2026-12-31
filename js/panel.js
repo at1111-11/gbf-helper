@@ -59,6 +59,7 @@
     delete state.trehun.showOver;
     if (state.trehun.richard && state.trehun.minic) state.trehun.richard = false;
     state.gacha = root.GBF_GACHA.normalize(state.gacha);
+    state.tec = root.GBF_TEC.normalize(state.tec);
     state.gw = root.GBF_GW.normalize(state.gw);
     state.search = root.GBF_SEARCH.normalize(state.search);
     state.pattern = root.GBF_PATTERN.normalize(state.pattern);
@@ -117,6 +118,7 @@
     showTab(app.state.tab);
     root.GBF_MONTHLY.mount(app);
     root.GBF_GACHA.mount(app);
+    root.GBF_TEC.mount(app);
     root.GBF_TREHUN.mount(app);
     root.GBF_GW.mount(app);
     root.GBF_SEARCH.mount(app);
@@ -139,6 +141,7 @@
       showTab(app.state.tab);
       root.GBF_MONTHLY.render();
       root.GBF_GACHA.render();
+      root.GBF_TEC.render();
       root.GBF_TREHUN.render();
       root.GBF_GW.render();
       root.GBF_SEARCH.render();

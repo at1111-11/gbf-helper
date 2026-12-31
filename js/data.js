@@ -235,8 +235,52 @@
     { id: 'stone', label: '서불석', rate: 0.25 }
   ];
 
+  // 기교 계산기: critical rate (%) per skill level. Values: gbf.wiki Weapon Skills, checked against kamigame 技巧.
+  // 통상 and 방진 skills of the same size have the same numbers; they differ only in the aura that boosts them.
+  const TEC = {
+    slots: 12, maxTyped: 9999, levels: [10, 15, 20, 25],
+    auras: [
+      { id: 'optimus', name: '신석 가호', icon: 'sk-optimus-1', adds: [['5돌', 150], ['Lv230', 160], ['Lv250', 170], ['6룡 4돌', 40], ['부스트', 30], ['서폿', 20]] },
+      { id: 'magna', name: '마그나 가호', icon: 'ws-magna', adds: [['5돌', 140], ['Lv230', 150], ['Lv240', 160], ['Lv250', 170], ['부스트', 20], ['서폿', 10]] }
+    ],
+    frames: [{ id: 'optimus', name: '통상' }, { id: 'magna', name: '방진' }, { id: 'etc', name: '금기·세피라' }],
+    // aura: which aura multiplies it (none = never boosted)
+    skills: [
+      ['optimus', '기교(소)', 'sk-tec-1-1', [2, 3, 4]],
+      ['optimus', '기교(중)', 'sk-tec-1-2', [5, 6.5, 7.5]],
+      ['optimus', '기교(대)', 'ws-tec', [8, 10, 11]],
+      ['optimus', '기교 II(대)', 'sk-tec-3-3-2', [10, 12]],
+      ['optimus', '기교(특대)', 'sk-tec-1-4', [16, 20]],
+      ['optimus', '찰나(소)', 'sk-moment-1-1', [2, 3, 4]],
+      ['optimus', '찰나(중)', 'sk-moment-3', [5, 6.5, 7.5]],
+      ['optimus', '찰나(대)', 'ws-moment', [8, 10, 11]],
+      ['optimus', '찰나 II(대)', 'sk-moment-1-3-2', [10, 12]],
+      ['optimus', '극기(소)', 'sk-coki-1-1', [2, 3]],
+      ['optimus', '극기(중)', 'sk-coki-1', [5, 6.5, 7.5]],
+      ['optimus', '인계(소)', 'sk-jinkai-3-1', [2, 3]],
+      ['optimus', 'TA·기교(소)', 'sk-ta-tec-2-1', [2, 3]],
+      ['optimus', 'TA·기교(중)', 'sk-ta-tec-1-2', [5, 6.5]],
+      ['optimus', '회복·기교(대)', 'sk-tec-heal-limit-1-3', [8, 10]],
+      ['optimus', '공격·기교(중)', 'sk-blood-rage-3-2', [5, 6.5]],
+      ['magna', '기교(소)', 'sk-tec-m-1-1', [2, 3, 4]],
+      ['magna', '기교(대)', 'sk-tec-m-2-3', [8, 10, 11]],
+      ['magna', '찰나(소)', 'sk-moment-m-2-1', [2, 3, 4]],
+      ['magna', '찰나(중)', 'sk-moment-m-1', [5, 6.5, 7.5, 8.5]],
+      ['magna', '극기(소)', 'sk-coki-m-1-1', [2, 3]],
+      ['magna', '극기(중)', 'sk-coki-m-1', [5, 6.5, 7.5]],
+      ['magna', 'TA·기교(소)', 'sk-ta-tec-m-1-1', [2, 3]],
+      ['magna', '회복·기교(중)', 'sk-tec-heal-limit-m-1-2', [5, 6.5]],
+      ['magna', '반격·기교(중)', 'sk-will-m-5-1', [5, 6.5]],
+      ['etc', '찰나(중)', 'sk-moment-k-1-2', [6, 7.8], 'odious'],
+      ['etc', '회복·기교(중)', 'sk-tec-heal-limit-k-1-2', [6, 7.8], 'odious'],
+      ['etc', '세피라(특대)', 'sk-tec-arcarum-1-4', [20, 30], 'none']
+    ].map(([frame, name, icon, rates, aura]) => ({
+      id: icon, frame, name, icon, aura: aura || frame, rate: Object.fromEntries(rates.map((r, i) => [[10, 15, 20, 25][i], r]))
+    }))
+  };
+
   const data = {
-    GACHA, GACHA_EVENTS, GACHA_RATES,
+    TEC, GACHA, GACHA_EVENTS, GACHA_RATES,
     KINDS, GROUPS, WEEKLY, TREHUN_LEVELS, TEARS, WEAPONS, MY_STONES, FRIEND_STONES, PARTY_IMG,
     BOX_PRESETS, ITEM_RATE, TREASURE_KINDS_MAX, STELLAR, TREHUN_DEFAULTS, GW_STAGES, GW_MEAT, GW_ELEMENTS, GW_TESTS
   };
