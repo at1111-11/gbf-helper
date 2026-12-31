@@ -239,20 +239,23 @@
   // 통상 and 방진 skills of the same size have the same numbers; they differ only in the aura that boosts them.
   const TEC = {
     slots: 12, levels: [15, 20],
-    // 1.69.0 (user): picked by picture. ups: [label, aura %], def: the one picked first. 금주 MAX = with the 금주 weapons in the grid fully strengthened.
+    // 1.70.0 (user): only the summons people really use. kind = the aura it raises, plus = aura %.
     stones: [
-      { id: 'optimus', name: '장군', pic: 'agni', def: 1, ups: [['4돌', 140], ['5돌', 150], ['Lv230', 160], ['Lv250', 170]] },
-      { id: 'magna', name: '마그나', pic: 'colossus', def: 0, ups: [['5돌', 140], ['Lv230', 150], ['Lv240', 160], ['Lv250', 170]] },
-      { id: 'odious', name: '금주', pic: 'belmervolk', def: 2, ups: [['4돌', 100], ['4돌 MAX', 150], ['5돌', 120], ['5돌 MAX', 180]] }
+      { id: 'optimus170', kind: 'optimus', name: '장군', pic: 'agni', plus: 170 },
+      { id: 'optimus160', kind: 'optimus', name: '장군', pic: 'agni', plus: 160 },
+      { id: 'magna170', kind: 'magna', name: '마그나', pic: 'colossus', plus: 170 },
+      { id: 'odious180', kind: 'odious', name: '금주', pic: 'belmervolk', plus: 180 }
     ],
     // what else raises the 장군 / 마그나 aura: the sub summon and boost weapons
     extras: {
-      optimus: { sub: { name: '육룡석', pic: 'wilnas', ups: [['노돌', 10], ['3돌', 20], ['4돌', 40]] }, boost: { icon: 'wp-1040218900', per: 30, max: 3 } },
-      magna: { sub: { name: '창공의 쐐기', pic: 'wedge', ups: [['3돌', 20], ['4돌', 30]] }, boost: { icon: 'ws-magna', per: 20, max: 5 } }
+      optimus: { sub: { name: '육룡석', pic: 'wilnas', plus: 40 }, boost: { icon: 'wp-1040218900', per: 30, max: 3 } },
+      magna: { sub: { name: '창공의 쐐기', pic: 'wedge', plus: 30 }, boost: { icon: 'ws-magna', per: 20, max: 5 } }
     },
-    angel: { name: '천사 서폿', pic: 'michael', plus: 20 },
+    angel: { name: '천사', pic: 'michael', plus: 20 },
     frames: [{ id: 'optimus', name: '통상' }, { id: 'magna', name: '방진' }, { id: 'odious', name: '금주' }],
-    // [frame = the aura that multiplies it, name, icon, [SL15, SL20]]
+    sizes: ['소', '중', '대', 'II', '특대'],
+    rowIcons: ['sk-ta-tec-1-2', 'sk-moment-m-1'], // rows whose first picture is not the fire one
+    // [frame = the aura that multiplies it, name, icon, [SL15, SL20]]; the name gives its row (기교) and size (소) in the skill table
     skills: [
       ['optimus', '기교(소)', 'sk-tec-1-1', [3, 4]],
       ['optimus', '기교(중)', 'sk-tec-1-2', [6.5, 7.5]],
@@ -282,7 +285,7 @@
       ['odious', '찰나(중)', 'sk-moment-k-1-2', [7.8]],
       ['odious', '회복·기교(중)', 'sk-tec-heal-limit-k-1-2', [7.8]]
     ].map(([frame, name, icon, rates]) => ({
-      id: icon, frame, name, icon, rate: Object.fromEntries(rates.map((r, i) => [[15, 20][i], r]))
+      id: icon, frame, name, icon, row: name.replace(/( II)?\(.*$/, ''), size: / II\(/.test(name) ? 'II' : name.match(/\((.+)\)/)[1], rate: Object.fromEntries(rates.map((r, i) => [[15, 20][i], r]))
     }))
   };
 

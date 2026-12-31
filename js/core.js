@@ -338,16 +338,18 @@
   }
 
   // ---- 기교 계산기 ----
+  // s: { mine, friend: stone id or null, sub, angel: on / off, boost: { optimus, magna: count } }
+  const tecKind = (id, tec) => (tec.stones.find(x => x.id === id) || {}).kind || null;
   // The 장군 / 마그나 summon in use (mine first): 육룡석 / 쐐기 and boost weapons are the ones for it. null = none of the two.
-  function tecBase(s) { return [s.mine.kind, s.friend.kind].find(k => k === 'optimus' || k === 'magna') || null; }
+  function tecBase(s, tec) { return [s.mine, s.friend].map(id => tecKind(id, tec)).find(k => k === 'optimus' || k === 'magna') || null; }
 
   // Aura (%) per summon kind: both summons, then the sub summon, boost weapons and the angel support ability.
   function tecAuras(s, tec) {
-    const out = { optimus: 0, magna: 0, odious: 0 }, base = tecBase(s);
-    for (const x of [s.mine, s.friend]) if (x.kind) out[x.kind] += tec.stones.find(k => k.id === x.kind).ups[x.up][1];
+    const out = { optimus: 0, magna: 0, odious: 0 }, base = tecBase(s, tec);
+    for (const id of [s.mine, s.friend]) { const x = tec.stones.find(k => k.id === id); if (x) out[x.kind] += x.plus; }
     if (base) {
-      const x = tec.extras[base], sub = x.sub.ups[s.sub[base]];
-      out[base] += (sub ? sub[1] : 0) + s.boost[base] * x.boost.per;
+      const x = tec.extras[base];
+      out[base] += (s.sub ? x.sub.plus : 0) + s.boost[base] * x.boost.per;
       if (s.angel) for (const k of ['optimus', 'magna']) if (out[k]) out[k] += tec.angel.plus;
     }
     return out;
@@ -366,7 +368,7 @@
   }
 
   const core = {
-    tecBase, tecAuras, tecSkillRate, tecTotal,
+    tecKind, tecBase, tecAuras, tecSkillRate, tecTotal,
     gachaDraws, gachaChance, gachaAtLeast, drawsForChance,
     TOTAL_CAP, periodKey, nextReset, weekKey, nextWeeklyReset, normalizeWeekly, applyWeeklyReset, jstParts, formatLeft, emptyMonthly, normalizeMonthly,
     applyMonthlyReset, resolveGroups, orderGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, meatPlan, remaining, calcDrop, runsForChance, round4, findOption

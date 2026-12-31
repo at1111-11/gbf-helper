@@ -280,17 +280,22 @@ test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at l
   assert.equal(C.gachaAtLeast(0, 300, 1), 0);
 });
 
-test('기교 계산기 (1.69.0)', () => {
+test('기교 계산기 (1.70.0)', () => {
   const skill = id => D.TEC.skills.find(s => s.id === id);
   const at = (id, sl, auras) => C.tecSkillRate(skill(id), sl, auras);
-  // aura from the picked pictures: up = index into the stone's uncap buttons
-  const pick = (mine, friend, more) => C.tecAuras(Object.assign({ mine: { kind: mine[0], up: mine[1] }, friend: { kind: friend[0], up: friend[1] }, sub: { optimus: -1, magna: -1 }, boost: { optimus: 0, magna: 0 }, angel: false }, more), D.TEC);
-  const all = { sub: { optimus: 2, magna: 1 }, boost: { optimus: 1, magna: 5 }, angel: true };
-  assert.deepEqual(pick(['optimus', 1], ['optimus', 1]), { optimus: 300, magna: 0, odious: 0 });
-  assert.deepEqual(pick(['optimus', 1], ['optimus', 1], all), { optimus: 390, magna: 0, odious: 0 }); // 육룡석 4돌 40 + 부스트 30 + 서폿 20
-  assert.deepEqual(pick(['magna', 0], ['magna', 0], all), { optimus: 0, magna: 430, odious: 0 }); // 쐐기 4돌 30 + 부스트 100 + 서폿 20
-  assert.deepEqual(pick(['odious', 3], ['optimus', 1], all), { optimus: 240, magna: 0, odious: 180 });
-  assert.deepEqual(pick(['odious', 2], [null, 0], all), { optimus: 0, magna: 0, odious: 120 });
+  // aura from the picked slots; only these summons (user, 1.70.0)
+  assert.deepEqual(D.TEC.stones.map(s => s.name + s.plus), ['장군170', '장군160', '마그나170', '금주180']);
+  assert.deepEqual(Object.values(D.TEC.extras).map(e => e.sub.name + e.sub.plus), ['육룡석40', '창공의 쐐기30']);
+  const pick = (mine, friend, more) => C.tecAuras(Object.assign({ mine, friend, sub: false, boost: { optimus: 0, magna: 0 }, angel: false }, more), D.TEC);
+  const all = { sub: true, boost: { optimus: 1, magna: 5 }, angel: true };
+  assert.deepEqual(pick('optimus170', 'optimus160'), { optimus: 330, magna: 0, odious: 0 });
+  assert.deepEqual(pick('optimus170', 'optimus170', all), { optimus: 430, magna: 0, odious: 0 }); // 육룡석 40 + 부스트 30 + 서폿 20
+  assert.deepEqual(pick('magna170', 'magna170', all), { optimus: 0, magna: 490, odious: 0 }); // 쐐기 30 + 부스트 100 + 서폿 20
+  assert.deepEqual(pick('odious180', 'optimus160', all), { optimus: 250, magna: 0, odious: 180 });
+  assert.deepEqual(pick('odious180', null, all), { optimus: 0, magna: 0, odious: 180 });
+  // the skill table: every skill has its own cell
+  assert.ok(D.TEC.skills.every(s => D.TEC.sizes.includes(s.size) && s.row && !/[(]|II/.test(s.row)));
+  assert.equal(new Set(D.TEC.skills.map(s => [s.frame, s.row, s.size].join())).size, D.TEC.skills.length);
   const own = { optimus: 300, magna: 280, odious: 0 };
   // 장군 5돌 both sides (300%): 대 40, II 48, 소 12, 중 26, 특대 80
   assert.deepEqual(['ws-tec', 'sk-tec-3-3-2', 'sk-tec-1-1', 'sk-tec-1-2', 'sk-tec-1-4'].map(id => at(id, 15, own)), [40, 48, 12, 26, 80]);

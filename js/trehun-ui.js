@@ -21,45 +21,12 @@
   // 엣셀 / 캐릭터 are picture slots, D-비이 / 리베르 are on-off slots. Pressing a card or a slot opens a small picker right under
   // it (two presses, like a drop-down); it floats over the page, so nothing moves.
   const NONE = 'X';
-  let pop = null, popFor = null, popFill = null;
-
-  function closePop() {
-    if (!pop) return;
-    pop.remove();
-    popFor.setAttribute('aria-expanded', 'false');
-    pop = popFor = popFill = null;
-  }
-
-  // groupsOf() -> [{ label?, cols, options: [{v, text, sub?, img?}], get, set, keep? }] — keep: stays open after a pick (물방울 배율)
-  function openPop(anchor, title, groupsOf) {
-    if (popFor === anchor) { closePop(); return; }
-    closePop();
-    const host = document.getElementById('calc-trehun');
-    pop = h('div', { class: 'tc-pop', role: 'dialog', 'aria-label': title });
-    popFor = anchor;
-    popFill = () => pop.replaceChildren(h('div', { class: 'tc-pop-title', text: title }), ...groupsOf().map(g => h('div', { class: 'tc-pop-group' },
-      g.label ? h('div', { class: 'tc-pop-label', text: g.label }) : null,
-      h('div', { class: 'tc-pop-grid', style: `--cols:${g.cols}` }, g.options.map(o => h('button', {
-        type: 'button', class: 'tc-opt' + (o.img ? ' img' : ''), dataset: { v: String(o.v) }, 'aria-pressed': String(String(g.get()) === String(o.v)),
-        onclick: () => { g.set(o.v); changed(); if (g.keep) popFill(); else { closePop(); anchor.focus(); } }
-      }, ...(o.img // a picture option: name over its %, so a long name gets the whole width
-        ? [h('img', { src: o.img, alt: '' }), h('span', { class: 'tc-opt-txt' }, h('span', { class: 'tc-opt-main', text: o.text }), o.sub ? h('span', { class: 'tc-opt-sub', text: o.sub }) : null)]
-        : [h('span', { class: 'tc-opt-main', text: o.text }), o.sub ? h('span', { class: 'tc-opt-sub', text: o.sub }) : null])))))));
-    popFill();
-    host.append(pop);
-    anchor.setAttribute('aria-expanded', 'true');
-    const hr = host.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
-    const w = Math.min(hr.width, 300);
-    pop.style.width = w + 'px';
-    pop.style.left = Math.max(0, Math.min(hr.width - w, ar.left - hr.left + ar.width / 2 - w / 2)) + 'px';
-    pop.style.top = (ar.bottom - hr.top + 4) + 'px';
-    (pop.querySelector('.tc-opt[aria-pressed="true"]') || pop.querySelector('.tc-opt'))?.focus({ preventScroll: true });
-  }
+  const picker = root.GBF_UI.picker('calc-trehun', () => changed());
 
   // Buff card: icon, name, the chosen level and % (opens the level picker).
   function buff(key, name, icon, text, groups) {
     const val = h('b', { class: 'tc-buff-val' });
-    const btn = h('button', { type: 'button', class: 'tc-buff', dataset: { key }, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: () => openPop(btn, name, groups) },
+    const btn = h('button', { type: 'button', class: 'tc-buff', dataset: { key }, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: () => picker.open(btn, name, groups) },
       h('img', { class: 'tc-buff-ico', src: icon, alt: '' }),
       h('span', { class: 'tc-buff-text' }, h('span', { class: 'tc-buff-name', text: name }), val),
       h('span', { class: 'tc-caret', 'aria-hidden': 'true', text: '▾' }));
@@ -74,7 +41,7 @@
     const btn = h('button', {
       type: 'button', class: 'tc-slot', dataset: { key },
       ...(toggle ? { 'aria-pressed': 'false' } : { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }),
-      onclick: () => { if (toggle) { s()[key] = !s()[key]; changed(); } else openPop(btn, caption, groups); }
+      onclick: () => { if (toggle) { s()[key] = !s()[key]; changed(); } else picker.open(btn, caption, groups); }
     }, h('span', { class: 'tc-slot-cap', text: caption }), h('span', { class: 'tc-slot-frame' }, pic, pct), name);
     syncs.push(() => {
       const i = info();
@@ -189,7 +156,7 @@
   function render() {
     const host = document.getElementById('calc-trehun');
     if (!host || !app) return;
-    closePop();
+    picker.close();
     syncs = [];
     resultEl = h('div', { class: 'result', id: 'trehunResult', 'aria-live': 'polite' });
     host.replaceChildren(resultEl, shardInfo(), ...form(),
@@ -205,8 +172,6 @@
   root.GBF_TREHUN = {
     mount(appRef) {
       app = appRef;
-      document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !popFor.contains(e.target)) closePop(); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { const a = popFor; closePop(); a.focus(); } });
       render();
     },
     render,

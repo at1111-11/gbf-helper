@@ -102,5 +102,44 @@
       h('img', { src: icon.img, alt: '' })), icon.name, icon.lines);
   }
 
-  root.GBF_UI = { h, toast, num, confirmButton, tipIcon, bindTip, isTouch };
+  // Small picker that floats right under the pressed card or slot, inside its calculator (편성 화면 방식, 1.38.0): nothing on the page moves.
+  // open(anchor, title, groupsOf): groupsOf() -> [{ label?, cols, options: [{v, text, sub?, img?}], get, set, keep? }] — keep: stays open after a pick
+  function picker(hostId, changed) {
+    let pop = null, popFor = null;
+    function close() {
+      if (!pop) return;
+      pop.remove();
+      popFor.setAttribute('aria-expanded', 'false');
+      pop = popFor = null;
+    }
+    function open(anchor, title, groupsOf) {
+      if (popFor === anchor) { close(); return; }
+      close();
+      const host = document.getElementById(hostId);
+      pop = h('div', { class: 'tc-pop', role: 'dialog', 'aria-label': title });
+      popFor = anchor;
+      const fill = () => pop.replaceChildren(h('div', { class: 'tc-pop-title', text: title }), ...groupsOf().map(g => h('div', { class: 'tc-pop-group' },
+        g.label ? h('div', { class: 'tc-pop-label', text: g.label }) : null,
+        h('div', { class: 'tc-pop-grid', style: `--cols:${g.cols}` }, g.options.map(o => h('button', {
+          type: 'button', class: 'tc-opt' + (o.img ? ' img' : ''), dataset: { v: String(o.v) }, 'aria-pressed': String(String(g.get()) === String(o.v)),
+          onclick: () => { g.set(o.v); changed(); if (g.keep) fill(); else { close(); anchor.focus(); } }
+        }, ...(o.img // a picture option: name over its %, so a long name gets the whole width
+          ? [h('img', { src: o.img, alt: '' }), h('span', { class: 'tc-opt-txt' }, h('span', { class: 'tc-opt-main', text: o.text }), o.sub ? h('span', { class: 'tc-opt-sub', text: o.sub }) : null)]
+          : [h('span', { class: 'tc-opt-main', text: o.text }), o.sub ? h('span', { class: 'tc-opt-sub', text: o.sub }) : null])))))));
+      fill();
+      host.append(pop);
+      anchor.setAttribute('aria-expanded', 'true');
+      const hr = host.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+      const w = Math.min(hr.width, 300);
+      pop.style.width = w + 'px';
+      pop.style.left = Math.max(0, Math.min(hr.width - w, ar.left - hr.left + ar.width / 2 - w / 2)) + 'px';
+      pop.style.top = (ar.bottom - hr.top + 4) + 'px';
+      (pop.querySelector('.tc-opt[aria-pressed="true"]') || pop.querySelector('.tc-opt'))?.focus({ preventScroll: true });
+    }
+    document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !popFor.contains(e.target)) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { const a = popFor; close(); a.focus(); } });
+    return { open, close };
+  }
+
+  root.GBF_UI = { h, toast, num, confirmButton, picker, tipIcon, bindTip, isTouch };
 })(globalThis);
