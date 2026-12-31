@@ -30,7 +30,9 @@
           ['기본 탭 맨 아래 → TEMP 변수 설정…', [['선택', 'Temp 변수 사용'], ['모두 설정 대상', 'R:\\Temp']]],
           ['고급 탭', [['드라이브 레이블', 'RamDisk'], ['체크', ['빠른 포맷']]]],
           ['데이터 탭', [['불러오기', 'C:\\ramdisk escape'], ['체크', ['시스템 종료 시 동기화', '보관 속성이 있는 파일만 복사', 'RamDisk에서 제거된 데이터 삭제']]]]] },
-        { step: '빠른 시작 경고창이 뜨면 *종료 설정* → *빠른 시작 켜기* 해제' }],
+        { step: '빠른 시작 경고창이 뜨면 *종료 설정* → *빠른 시작 켜기* 해제' },
+        // 1.66.1: the helper service that saves at shutdown is only registered when this window closes (AIM source, seen on the user's PC).
+        { step: 'R:이 생기면 *종료*를 눌러 창 닫기. 창을 켜 둔 채 컴퓨터를 끄면 캐시가 저장되지 않음' }],
       notes: [
         ['ImDisk를 쓰던 경우', 'ImDisk를 먼저 제거하고 재부팅한 뒤 설치. AIM을 깐 뒤에 ImDisk를 제거했으면 AIM을 다시 설치'],
         ['R:이 안 보일 때', '윈도우 업데이트 뒤 가끔 생김. *Ram 디스크 구성*을 열어 *확인*을 다시 누르기'],

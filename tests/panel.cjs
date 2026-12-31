@@ -361,6 +361,8 @@ const PARTS = {
     // 1.66.0 (user): AIM Toolkit replaced ImDisk Toolkit; the values stay the same
     await expect(page.locator('#st-step-base-1 .st-title')).toHaveText('램디스크 (AIM Toolkit)');
     await expect(page.locator('#st-step-base-1 .st-link')).toHaveAttribute('href', 'https://sourceforge.net/projects/aim-toolkit/');
+    // 1.66.1: closing the window is what turns on saving at shutdown
+    await expect(page.locator('#st-step-base-1')).toContainText('종료를 눌러 창 닫기');
     assert.deepEqual(await page.locator('#st-step-base-1 .st-group-name').allInnerTexts(), ['기본 탭', '기본 탭 맨 아래 → TEMP 변수 설정…', '고급 탭', '데이터 탭']);
     assert.deepEqual(await page.locator('.st-caution').allInnerTexts(), [
       '마우스 클릭 좌표를 건드리면 정지의 위험이 있으니 막 쓰면 안 돼요.',
