@@ -601,6 +601,9 @@ button.chip-item:hover { filter: brightness(1.08); }
 .tq-gain b { min-width: 48px; text-align: right; color: #4a3020; font-variant-numeric: tabular-nums; }
 .tq-bar { grid-column: 1 / -1; margin-top: 3px; }
 .tq-result.sure .mult-bar { background: linear-gradient(90deg, #4c8f3a, #79bd5c); }
+.tq-pierce { color: var(--muted); }
+.tq-pierce.on { color: var(--gold); }
+#calc-tec .tc-opt { height: 38px; }
 .tq-party { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .tq-party .tc-slot { padding: 5px 1px 5px; }
 .tq-party .tc-slot:not(.empty) { border-color: rgba(243, 205, 109, .75); }
@@ -620,7 +623,7 @@ button.chip-item:hover { filter: brightness(1.08); }
 .tq-slot i { position: absolute; right: 2px; top: 0; font-size: 12px; font-style: normal; font-weight: 700; line-height: 13px; color: var(--muted); }
 .tq-slot.on:hover { border-color: #e07a68; }
 .tq-slot.on:hover i { color: #ff9a86; }
-/* 통상 / 방진 / 금주 and SL15 / SL20: two joined strips */
+/* 장군 / 마그나 / 금주 and SL15 / SL20: two joined strips */
 .tq-choices { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin: 9px 0 5px; }
 .tq-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-radius: 6px; overflow: hidden; border: 1px solid var(--frame); background: #120a05; }
 .tq-pick { min-width: 0; height: 28px; padding: 0; border: 0; font: inherit; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; color: var(--parch); background: none; }
@@ -653,7 +656,9 @@ button.chip-item:hover { filter: brightness(1.08); }
 }
 @media (max-width: 340px) {
   .tq-num { font-size: 22px; }
+  #calc-tec .tc-total { font-size: 11px; letter-spacing: -.3px; }
   .tq-party { gap: 3px; }
+  .tq-party .tc-slot-name { font-size: 10.5px; letter-spacing: -.3px; }
   .tq-party .tc-slot-cap { font-size: 9px; letter-spacing: -.4px; }
   .tq-party .tc-slot-frame { width: 40px; height: 40px; }
   .tq-row { grid-template-columns: 80px repeat(var(--sizes), minmax(0, 1fr)); gap: 3px; }

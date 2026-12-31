@@ -355,6 +355,9 @@
     return out;
   }
 
+  // Does 관파 work? One aura kind has to reach the line by itself.
+  function tecPierce(auras, tec) { return Math.max(...Object.values(auras)) >= tec.pierce; }
+
   // One skill's critical rate (%): its own rate × (1 + the aura it follows).
   function tecSkillRate(skill, sl, auras) { return round4(skill.rate[sl] * (1 + (auras[skill.frame] || 0) / 100)); }
 
@@ -368,7 +371,7 @@
   }
 
   const core = {
-    tecKind, tecBase, tecAuras, tecSkillRate, tecTotal,
+    tecKind, tecBase, tecAuras, tecPierce, tecSkillRate, tecTotal,
     gachaDraws, gachaChance, gachaAtLeast, drawsForChance,
     TOTAL_CAP, periodKey, nextReset, weekKey, nextWeeklyReset, normalizeWeekly, applyWeeklyReset, jstParts, formatLeft, emptyMonthly, normalizeMonthly,
     applyMonthlyReset, resolveGroups, orderGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, meatPlan, remaining, calcDrop, runsForChance, round4, findOption

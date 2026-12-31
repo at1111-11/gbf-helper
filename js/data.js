@@ -236,15 +236,17 @@
   ];
 
   // 기교 계산기: critical rate (%) per skill level. Values: gbf.wiki Weapon Skills, checked against kamigame 技巧.
-  // 통상 and 방진 skills of the same size have the same numbers; they differ only in the aura that boosts them.
+  // 장군 (통상) and 마그나 (방진) skills of the same size have the same numbers; they differ only in the aura that boosts them.
   const TEC = {
     slots: 12, levels: [15, 20],
-    // 1.70.0 (user): only the summons people really use. kind = the aura it raises, plus = aura %.
+    // Only the summons people really use (user, 1.70.0 / 1.71.0). kind = the aura it raises, up = level or uncap, plus = aura %.
+    // 금주: with the 금주 weapons in the grid fully strengthened.
     stones: [
-      { id: 'optimus170', kind: 'optimus', name: '장군', pic: 'agni', plus: 170 },
-      { id: 'optimus160', kind: 'optimus', name: '장군', pic: 'agni', plus: 160 },
-      { id: 'magna170', kind: 'magna', name: '마그나', pic: 'colossus', plus: 170 },
-      { id: 'odious180', kind: 'odious', name: '금주', pic: 'belmervolk', plus: 180 }
+      { id: 'optimus170', kind: 'optimus', name: '장군', up: '250', pic: 'agni', plus: 170 },
+      { id: 'optimus160', kind: 'optimus', name: '장군', up: '230', pic: 'agni', plus: 160 },
+      { id: 'odious180', kind: 'odious', name: '금주', up: '5돌', pic: 'belmervolk', plus: 180 },
+      { id: 'odious150', kind: 'odious', name: '금주', up: '4돌', pic: 'belmervolk', plus: 150 },
+      { id: 'magna170', kind: 'magna', name: '마그나', up: '', pic: 'colossus', plus: 170 }
     ],
     // what else raises the 장군 / 마그나 aura: the sub summon and boost weapons
     extras: {
@@ -252,7 +254,8 @@
       magna: { sub: { name: '창공의 쐐기', pic: 'wedge', plus: 30 }, boost: { icon: 'ws-magna', per: 20, max: 5 } }
     },
     angel: { name: '천사', pic: 'michael', plus: 20 },
-    frames: [{ id: 'optimus', name: '통상' }, { id: 'magna', name: '방진' }, { id: 'odious', name: '금주' }],
+    pierce: 280, // 관파 works from this aura (%); one kind has to reach it alone (js/glossary.js 관파 weapons)
+    frames: [{ id: 'optimus', name: '장군' }, { id: 'magna', name: '마그나' }, { id: 'odious', name: '금주' }],
     sizes: ['소', '중', '대', 'II', '특대'],
     rowIcons: ['sk-ta-tec-1-2', 'sk-moment-m-1'], // rows whose first picture is not the fire one
     // [frame = the aura that multiplies it, name, icon, [SL15, SL20]]; the name gives its row (기교) and size (소) in the skill table

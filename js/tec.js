@@ -1,5 +1,6 @@
 // 기교 계산기 (계산기 tab): summons × critical weapon skills = critical rate.
 // 1.70.0 (user: "더러우니까 이쁘게 정리"): laid out like the 극성기 calculator's party screen.
+// 1.71.0 (user): the weapon skills come right under the result plate, the auras after them.
 // 1) 가호: one row of five picture slots — 내 소환석 / 친구 소환석 and 부스트 open a small picker, 육룡석 (창공의 쐐기 for 마그나) and 천사 서폿 go on and off.
 // 2) 무기 스킬: a table, one row per skill and one column per size. Pressing a value puts the skill in one of 12 fixed slots,
 //    pressing a slot takes it out.
@@ -18,6 +19,7 @@
   const art = name => `img/tec/${name}.webp`;
   const skillOf = id => T.skills.find(s => s.id === id);
   const stoneOf = id => T.stones.find(s => s.id === id) || null;
+  const stoneName = x => `${x.name} ${x.up}`.trim();
   const auraName = kind => T.stones.find(s => s.kind === kind).name;
   const g = () => app.state.tec;
   const auras = () => C.tecAuras(g(), T);
@@ -31,9 +33,9 @@
     const src = s || {};
     const stone = v => {
       if (v === undefined) return T.stones[0].id;
-      if (v && typeof v === 'object') { // 1.69.0 kept { kind, up }: up 2 of 장군 was the 160% one
+      if (v && typeof v === 'object') { // 1.69.0 kept { kind, up }: up 2 of 장군 was the 160% one, up 0 / 1 of 금주 were 4돌
         const same = T.stones.filter(k => k.kind === v.kind);
-        return same.length ? (v.kind === 'optimus' && v.up === 2 ? 'optimus160' : same[0].id) : null;
+        return same.length ? (v.kind === 'optimus' && v.up === 2 ? 'optimus160' : v.kind === 'odious' && v.up < 2 ? 'odious150' : same[0].id) : null;
       }
       return stoneOf(v) ? v : null;
     };
@@ -104,15 +106,19 @@
 
   function stoneSlot(who, caption) {
     const group = (cols, options) => ({ cols, options, get: () => g()[who] || 'none', set: v => setStone(who, v === 'none' ? null : v) });
-    return slot(who, caption, () => { const x = stoneOf(g()[who]); return x ? { on: true, img: art(x.pic), pct: `${x.plus}%`, name: x.name } : { on: false, img: '', name: NONE }; },
-      btn => picker.open(btn, caption, () => [group(2, T.stones.map(x => ({ v: x.id, text: x.name, sub: `${x.plus}%`, img: art(x.pic) }))), group(1, [{ v: 'none', text: NONE }])]), true);
+    return slot(who, caption, () => { const x = stoneOf(g()[who]); return x ? { on: true, img: art(x.pic), pct: `${x.plus}%`, name: stoneName(x) } : { on: false, img: '', name: NONE }; },
+      btn => picker.open(btn, caption, () => [group(2, [...T.stones.map(x => ({ v: x.id, text: stoneName(x), sub: `${x.plus}%`, img: art(x.pic) })), { v: 'none', text: NONE }])]), true);
   }
 
   function auraCard() {
-    const total = h('span', { class: 'tc-total', id: 'tqAuras' });
+    const sum = h('span', { id: 'tqAuras' }), pierce = h('span', { class: 'tq-pierce', id: 'tqPierce' });
+    const total = h('span', { class: 'tc-total' }, sum, ' ', pierce);
     syncs.push(() => {
       const a = auras(), by = Object.keys(a).filter(k => a[k] > 0);
-      total.textContent = by.length ? by.map(k => `${auraName(k)} ${pct(a[k])}`).join(' · ') : '0%';
+      sum.textContent = by.length ? by.map(k => `${auraName(k)} ${pct(a[k])}`).join(' · ') : '0%';
+      const works = C.tecPierce(a, T);
+      pierce.textContent = works ? '[관파 적용중]' : '[관파 미적용]';
+      pierce.classList.toggle('on', works);
     });
     const flip = key => () => { g()[key] = !g()[key]; changed(); };
     const count = () => g().boost[base()] || 0;
@@ -161,7 +167,7 @@
     return btn;
   }
 
-  // One skill kind: 소 / 중 / 대 columns (통상 also has II and 특대), a row per skill.
+  // One skill kind: 소 / 중 / 대 columns (장군 also has II and 특대), a row per skill.
   function table(frame) {
     const skills = T.skills.filter(s => s.frame === frame);
     const sizes = T.sizes.filter((z, i) => i < 3 || skills.some(s => s.size === z));
@@ -197,7 +203,7 @@
     picker.close();
     syncs = [];
     const mark = () => h('img', { src: icon('ws-tec'), alt: '' });
-    box.replaceChildren(h('h2', { class: 'calc-title' }, mark(), h('span', { text: '기교 계산기' }), mark()), result(), auraCard(), skillCard());
+    box.replaceChildren(h('h2', { class: 'calc-title' }, mark(), h('span', { text: '기교 계산기' }), mark()), result(), skillCard(), auraCard());
     for (const fn of syncs) fn();
   }
 

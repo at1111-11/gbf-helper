@@ -896,10 +896,15 @@ const PARTS = {
       await expect(rate).toHaveText('0%');
       await expect(auras).toHaveText('장군 340%'); // 장군 170 on both sides to begin with
       await expect(tq.locator('.tc-slot-cap')).toHaveText(['내 소환석', '친구 소환석', '서브', '부스트', '서폿']);
-      await expect(tq.locator('.tc-slot-name')).toHaveText(['장군', '장군', '육룡석', 'X', '천사']);
+      await expect(tq.locator('.tc-slot-name')).toHaveText(['장군 250', '장군 250', '육룡석', 'X', '천사']);
+      // 1.71.0 (user): plate → 무기 스킬 → 가호, and the aura line says whether 관파 works (280%)
+      const pierce = page.locator('#tqPierce');
+      await expect(tq.locator('.tq-pick')).toHaveText(['장군', '마그나', '금주', 'SL15', 'SL20']);
+      assert.deepEqual(await tq.evaluate(e => [...e.children].slice(1, 4).map(c => c.matches('.tq-result') ? 'plate' : c.querySelector('.gc-card-head > span').textContent)), ['plate', '무기 스킬', '가호']);
+      await expect(tq.locator('.tc-total')).toHaveText('장군 340% [관파 적용중]');
       // the sizes older versions kept: 160 stays 160, everything else becomes the one that is left
-      assert.deepEqual(await page.evaluate(() => { const n = GBF_TEC.normalize({ mine: { kind: 'optimus', up: 2 }, friend: { kind: 'magna', up: 0 }, sub: { optimus: 1, magna: -1 }, boost: { optimus: 9, magna: 2 }, picks: [{ id: 'ws-tec', sl: 10 }] }); return [n.mine, n.friend, n.sub, n.boost, n.picks, GBF_TEC.normalize({ mine: { kind: null, up: 0 }, sub: { optimus: -1, magna: -1 } }).mine, GBF_TEC.normalize(GBF_TEC.normalize({ mine: 'odious180', sub: true })).sub]; }),
-        ['optimus160', 'magna170', true, { optimus: 0, magna: 2 }, [], null, true]);
+      assert.deepEqual(await page.evaluate(() => { const n = GBF_TEC.normalize({ mine: { kind: 'optimus', up: 2 }, friend: { kind: 'magna', up: 0 }, sub: { optimus: 1, magna: -1 }, boost: { optimus: 9, magna: 2 }, picks: [{ id: 'ws-tec', sl: 10 }] }); return [n.mine, n.friend, n.sub, n.boost, n.picks, GBF_TEC.normalize({ mine: { kind: 'odious', up: 1 } }).mine, GBF_TEC.normalize({ mine: { kind: null, up: 0 }, sub: { optimus: -1, magna: -1 } }).mine, GBF_TEC.normalize(GBF_TEC.normalize({ mine: 'odious180', sub: true })).sub]; }),
+        ['optimus160', 'magna170', true, { optimus: 0, magna: 2 }, [], 'odious150', null, true]);
       const watch = '#calc-tec .calc-title, #calc-tec .gc-card, #calc-tec .tc-slot, #calc-tec .tc-slot-frame, .tq-stack, .tq-slot, .tq-pick, .tq-cell, .tq-row, .tq-clear, #calc-trehun-sec';
       // the plate is sticky, so its parts are measured from its own corner
       const plate = () => page.locator('.tq-result').evaluate(b => { const o = b.getBoundingClientRect(); return [b, ...b.querySelectorAll('.tq-main, .tq-gain, .tq-bar')].map(e => { const r = e.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.width, r.height].map(Math.round).join(','); }); });
@@ -909,9 +914,9 @@ const PARTS = {
       await expect(rate).toHaveText('96.8%');
       await expect(page.locator('#tqMore')).toHaveText('합계 96.8% (3.2% 부족)');
       await expect(page.locator('#tqDamage')).toHaveText('발동 시 +50%평균 +48.4%');
-      // the picker: exactly the four summons and X, floating over the page
+      // the picker: exactly these summons and X, floating over the page
       await slot('mine').click();
-      await expect(pop.locator('.tc-opt')).toHaveText(['장군170%', '장군160%', '마그나170%', '금주180%', 'X']);
+      await expect(pop.locator('.tc-opt')).toHaveText(['장군 250170%', '장군 230160%', '금주 5돌180%', '금주 4돌150%', '마그나170%', 'X']);
       assert.deepEqual(await boxes(page, watch), before, 'the picker moves nothing');
       await page.keyboard.press('Escape'); await expect(pop).toHaveCount(0);
       // 육룡석 +40, boost ×2 (+60), angel support (+20)
@@ -937,6 +942,7 @@ const PARTS = {
       // the friend's alone: two kinds at once
       await choose('friend', 'optimus160');
       await expect(auras).toHaveText('장군 160% · 마그나 270%');
+      await expect(pierce).toHaveText('[관파 미적용]'); // 430% together, but no kind reaches 280% alone
       await skill('sk-moment-m-1').click();
       await expect(page.locator('#tqMore')).toHaveText(/^합계 81\.3%/); // 31.2 + 26 + 24.05
       await tq.locator('.tq-slot.on').first().click(); // pressing a picked slot takes it out
@@ -948,7 +954,8 @@ const PARTS = {
       await choose('mine', 'odious180'); await choose('friend', 'odious180');
       await expect(auras).toHaveText('금주 360%');
       for (const id of ['sub', 'boost', 'angel']) await expect(slot(id)).toBeDisabled();
-      await choose('friend', 'none'); await expect(auras).toHaveText('금주 180%');
+      await choose('friend', 'odious150'); await expect(auras).toHaveText('금주 330%'); await expect(name('friend')).toHaveText('금주 4돌');
+      await choose('friend', 'none'); await expect(pierce).toHaveText('[관파 미적용]'); await expect(auras).toHaveText('금주 180%');
       await choose('friend', 'magna170'); await expect(auras).toHaveText('마그나 270% · 금주 180%');
       assert.deepEqual(await boxes(page, watch), before, '기교 계산기 moved');
       assert.deepEqual(await plate(), plateBefore, '기교 계산기 result plate changed size');
@@ -961,7 +968,7 @@ const PARTS = {
         await choose('mine', mine);
         for (const width of [300, 360, 420, 480, 760]) {
           await page.setViewportSize({ width, height: 760 });
-          const cut = await tq.locator('.tq-main, .tq-label, .tq-num, .tq-gain, .tq-gain span, .mult-text, .tc-card-head span, .tc-slot, .tc-slot-cap, .tc-slot-name, .tq-slot, .tq-slot b, .tq-pick, .tq-table:not(.off) .tq-cell span, .tq-row-name, .tq-row-name span, .tq-head span, .tq-clear').evaluateAll(els => els.filter(e => {
+          const cut = await tq.locator('.tc-card-head, .tq-main, .tq-label, .tq-num, .tq-gain, .tq-gain span, .mult-text, .tc-card-head span, .tc-slot, .tc-slot-cap, .tc-slot-name, .tq-slot, .tq-slot b, .tq-pick, .tq-table:not(.off) .tq-cell span, .tq-row-name, .tq-row-name span, .tq-head span, .tq-clear').evaluateAll(els => els.filter(e => {
             const p = e.parentElement.getBoundingClientRect(), r = e.getBoundingClientRect();
             return e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || r.right > p.right + 1 || r.left < p.left - 1;
           }).map(e => e.className + ':' + e.textContent));
@@ -977,7 +984,7 @@ const PARTS = {
       await wipe.click(); await expect(wipe).toHaveText('한 번 더'); await wipe.click();
       await expect(tq.locator('.tq-slot.on')).toHaveCount(0);
       await expect(tq.locator('.tq-clear')).toHaveText('비우기');
-      checks.push('기교 계산기: 편성 칸 5개(장군 170·160 / 마그나 170 / 금주 180, 육룡석 40·쐐기 30, 부스트, 천사)로 가호 합산, 장군 340% × 기교 II + 기교(대) = 96.8%; 내 소환석을 바꾸면 친구·스킬 표가 따라감, SL15·20만, 12개까지, 옛 저장값 변환, 저장됨, 안 움직임, 300~760px');
+      checks.push('기교 계산기: 편성 칸 5개(장군 250·230 / 금주 5돌·4돌 / 마그나, 육룡석 40·쐐기 30, 부스트, 천사)로 가호 합산, 장군 340% × 기교 II + 기교(대) = 96.8%; 내 소환석을 바꾸면 친구·스킬 표가 따라감, SL15·20만, 12개까지, 옛 저장값 변환, 280%부터 [관파 적용중], 저장됨, 안 움직임, 300~760px');
     }
 
     // 1.53.0 (user): two buttons at the bottom of 고전장 open 고기 / 극성기 계산기 in the 계산기 tab
