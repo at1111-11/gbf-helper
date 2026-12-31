@@ -883,64 +883,80 @@ const PARTS = {
     await expect(page.locator('[data-mult="summer"]')).not.toHaveClass(/set/);
     checks.push('가챠 계산기: 보정석·단챠·10연 → 56연; banners from the fewest 보정석 up with 10연 (보정석 3,000) last, 4 a row; a banner press turns it on/off, only +1 stacks (×2 badge); 획득 확률 has its own draw count: 0.3%·300연 = 59.4 / 22.7 / 6.3 / 1.3 / 0.2% for 1~5장 이상, 수영복/소환석, 할로윈통합 0.2%, 서불석, typed rates; ×2 → ×3 → none per rate; typing keeps the cursor; nothing moves; remembered; fits at 300/360/480px; title icons; clear button');
 
-    // 1.68.0 (user) 기교 계산기: aura × picked critical skills; values and picks change text only, all remembered
+    // 1.69.0 (user) 기교 계산기: summons, boosts and support picked by picture, then the weapon skills; picks change colours and text only, all remembered
     {
-      const tq = page.locator('#calc-tec'), skill = id => tq.locator(`[data-skill="${id}"]`), rate = page.locator('#tqRate');
+      const tq = page.locator('#calc-tec'), skill = id => tq.locator(`[data-skill="${id}"]`), rate = page.locator('#tqRate'), auras = page.locator('#tqAuras');
       const press = async (key, v) => tq.locator(`[data-${key}="${v}"]`).click();
+      const stone = (who, kind) => tq.locator(`[data-stone="${who}"] [data-kind="${kind}"]`), extra = id => tq.locator(`[data-extra="${id}"] .tq-pic`);
+      const step = (box, text) => tq.locator(`[data-${box}] .tq-stack > :not(.off) .tq-step, [data-${box}] > .tq-steps .tq-step`).filter({ hasText: text });
       await settle(page, '#calc-tec img');
-      assert.ok(await tq.locator('img').evaluateAll(i => i.length > 30 && i.every(x => x.naturalWidth > 0)), 'skill icons load');
+      assert.ok(await tq.locator('img').evaluateAll(i => i.length === 40 && i.every(x => x.naturalWidth > 0)), 'summon and skill pictures load');
+      assert.equal(await tq.locator('input').count(), 0, 'nothing to type');
+      assert.ok(!/SL10|SL25|세피라|금기/.test(await tq.innerText()), 'SL15 / SL20 only, no 세피라');
       await expect(rate).toHaveText('0%');
-      const watch = '#calc-tec .calc-title, .tq-aura, #calc-tec .gc-num, .tq-add, .tq-slot, .tq-pick, .tq-skill, .tq-clear, #calc-trehun-sec';
+      await expect(auras).toHaveText('가호 장군 300%'); // 장군 5돌 on both sides to begin with
+      const watch = '#calc-tec .calc-title, .tq-pic, .tq-step, .tq-stack, .tq-slot, .tq-pick, .tq-skill, .tq-clear, #calc-trehun-sec';
       // the plate is sticky, so its parts are measured from its own corner
       const plate = () => page.locator('.tq-result').evaluate(b => { const o = b.getBoundingClientRect(); return [b, ...b.querySelectorAll('.tq-main, .tq-lines, .tq-line')].map(e => { const r = e.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.width, r.height].map(Math.round).join(','); }); });
       const before = await boxes(page, watch), plateBefore = await plate();
-      const plus = tq.locator('[data-aura="optimus"] .tq-add').first();
-      await plus.click(); await plus.click();
-      await expect(tq.locator('[data-tec="optimus"]')).toHaveValue('300');
       await expect(skill('ws-tec').locator('b')).toHaveText('40%');
       for (const id of ['sk-tec-3-3-2', 'ws-tec']) await skill(id).click();
       await expect(rate).toHaveText('88%');
       await expect(page.locator('#tqMore')).toHaveText('합계 88% (12% 부족)');
       await expect(page.locator('#tqDamage')).toHaveText('발동 시 +50% · 평균 +44%');
-      await skill('sk-tec-1-1').click();
-      await expect(rate).toHaveText('100%');
-      await expect(page.locator('#tqMore')).toHaveText('합계 100%');
-      await tq.locator('[data-tec="fixed"]').fill('20');
-      await expect(page.locator('#tqParts')).toHaveText('신석 100% + 고정 20%');
-      await expect(page.locator('#tqMore')).toHaveText('합계 120% (20% 초과)');
-      await expect(page.locator('#tqDamage')).toHaveText('발동 시 +60% · 평균 +60%');
+      // 육룡석 (a press = 4돌 +40), boost ×2 (+60), angel support (+20)
+      await extra('sub-optimus').click(); await expect(auras).toHaveText('가호 장군 340%');
+      await step('extra="sub-optimus"', '3돌').click(); await expect(auras).toHaveText('가호 장군 320%');
+      await extra('boost-optimus').click(); await step('extra="boost-optimus"', '2개').click(); await expect(auras).toHaveText('가호 장군 380%');
+      await extra('angel').click(); await expect(auras).toHaveText('가호 장군 400%');
+      await expect(page.locator('#tqMore')).toHaveText('합계 110% (10% 초과)');
+      await expect(page.locator('#tqDamage')).toHaveText('발동 시 +55% · 평균 +55%');
+      for (const id of ['sub-optimus', 'boost-optimus', 'angel']) { await extra(id).click(); await expect(extra(id)).toHaveAttribute('aria-pressed', 'false'); }
+      await expect(auras).toHaveText('가호 장군 300%');
       await press('sl', 20); // no SL20 for II skills
       await expect(skill('sk-tec-3-3-2')).toBeDisabled();
       await expect(skill('ws-tec').locator('b')).toHaveText('44%');
-      await press('frame', 'magna');
-      await expect(skill('ws-tec')).toBeHidden();
-      await tq.locator('[data-tec="magna"]').fill('280');
-      await press('sl', 15); await skill('sk-moment-m-1').click();
-      await expect(page.locator('#tqParts')).toHaveText('신석 100% + 마그나 24.7% + 고정 20%');
-      await tq.locator('.tq-slot.on').first().click(); // pressing a picked slot takes it out
-      await expect(tq.locator('.tq-slot.on')).toHaveCount(3);
-      await expect(page.locator('#tqParts')).toHaveText('신석 52% + 마그나 24.7% + 고정 20%');
-      for (let i = 0; i < 9; i++) await skill('sk-moment-m-1').click();
+      await press('sl', 15);
+      // changing my summon takes the friend's with it (장군 × 2 → 마그나 × 2) and opens its skills; the extras become the 마그나 ones
+      await stone('mine', 'magna').click();
+      await expect(auras).toHaveText('가호 마그나 280%');
+      await expect(stone('friend', 'magna')).toHaveAttribute('aria-pressed', 'true');
+      await expect(tq.locator('[data-frame="magna"]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(skill('ws-tec')).toBeHidden(); await expect(extra('sub-optimus')).toBeHidden();
+      await step('extra="boost-magna"', '5개').click(); await expect(auras).toHaveText('가호 마그나 380%');
+      await step('stone="mine"', 'Lv250').click(); await expect(auras).toHaveText('가호 마그나 410%');
+      // the friend's alone: two kinds at once
+      await stone('friend', 'optimus').click();
+      await expect(auras).toHaveText('가호 장군 150% · 마그나 270%');
       await skill('sk-moment-m-1').click();
+      await expect(page.locator('#tqMore')).toHaveText(/^합계 79/); // 30 + 25 + 24.05
+      await tq.locator('.tq-slot.on').first().click(); // pressing a picked slot takes it out
+      await expect(tq.locator('.tq-slot.on')).toHaveCount(2);
+      for (let i = 0; i < 11; i++) await skill('sk-moment-m-1').click();
       await expect(tq.locator('.tq-slot.on')).toHaveCount(12);
-      await tq.locator('[data-tec="odious"]').fill('12a.5x');
-      await expect(tq.locator('[data-tec="odious"]')).toHaveValue('12.5');
+      // 금주 on both sides: nothing else raises it
+      await stone('mine', 'odious').click(); await stone('friend', 'odious').click();
+      await expect(auras).toHaveText('가호 금주 240%');
+      await expect(extra('angel')).toBeDisabled();
+      await stone('friend', 'odious').click(); // pressing the picked one takes it off
+      await expect(auras).toHaveText('가호 금주 120%');
+      await stone('friend', 'magna').click(); await expect(auras).toHaveText('가호 마그나 240% · 금주 120%');
       assert.deepEqual(await boxes(page, watch), before, '기교 계산기 moved');
       assert.deepEqual(await plate(), plateBefore, '기교 계산기 result plate changed size');
       await page.reload(); await ready();
       await expect(tq.locator('.tq-slot.on')).toHaveCount(12);
-      await expect(tq.locator('[data-tec="optimus"]')).toHaveValue('300');
-      await expect(tq.locator('[data-frame="magna"]')).toHaveAttribute('aria-pressed', 'true');
-      await press('frame', 'etc'); await tq.locator('.tq-slot.on').last().click(); await skill('sk-moment-k-1-2').click(); // all four sources at once
-      await expect(page.locator('#tqParts')).toHaveText('신석 52% + 마그나 222.3% + 금기 8.8% + 고정 20%');
-      await press('frame', 'optimus');
-      for (const width of [300, 360, 420, 480, 760]) {
-        await page.setViewportSize({ width, height: 760 });
-        const cut = await page.locator('#calc-tec').locator('.tq-line, .tq-main, .tq-label, .tq-num, .gc-hold-name, .tq-zero, .tq-add, .tq-add span, .tq-slot, .tq-pick, .tq-skill, .tq-skill-name, .tq-clear').evaluateAll(els => els.filter(e => {
-          const p = e.parentElement.getBoundingClientRect(), r = e.getBoundingClientRect();
-          return e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || r.right > p.right + 1 || r.left < p.left - 1;
-        }).map(e => e.className + ':' + e.textContent));
-        assert.deepEqual(cut, [], `기교 계산기 fits at ${width}px`);
+      await expect(auras).toHaveText('가호 마그나 240% · 금주 120%');
+      await expect(tq.locator('[data-frame="odious"]')).toHaveAttribute('aria-pressed', 'true');
+      for (const mine of ['odious', 'magna', 'optimus']) { // each kind has its own buttons in the same place
+        if (await stone('mine', mine).getAttribute('aria-pressed') !== 'true') await stone('mine', mine).click();
+        for (const width of [300, 360, 420, 480, 760]) {
+          await page.setViewportSize({ width, height: 760 });
+          const cut = await page.locator('#calc-tec').locator('.tq-line, .tq-main, .tq-label, .tq-num, .tq-name, .tq-pic, .tq-pic span, .tq-step, .tq-step span, .tq-step b, .tq-slot, .tq-pick, .tq-skill, .tq-skill-name, .tq-clear').evaluateAll(els => els.filter(e => {
+            const p = e.parentElement.getBoundingClientRect(), r = e.getBoundingClientRect();
+            return e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || r.right > p.right + 1 || r.left < p.left - 1;
+          }).map(e => e.className + ':' + e.textContent));
+          assert.deepEqual(cut, [], `기교 계산기 (${mine}) fits at ${width}px`);
+        }
       }
       await page.setViewportSize({ width: 360, height: 760 });
       assert.ok(!/null|undefined|NaN/.test(await tq.innerText()), 'no null / NaN text');
@@ -949,7 +965,7 @@ const PARTS = {
       await wipe.click(); await expect(wipe).toHaveText('한 번 더'); await wipe.click();
       await expect(tq.locator('.tq-slot.on')).toHaveCount(0);
       await expect(tq.locator('.tq-clear')).toHaveText('비우기');
-      checks.push('기교 계산기: 신석 300% × 기교 II(대) + 기교(대) + 기교(소) = 100%, 고정 20% → 20% 초과 = 발동 시 +60%; 마그나 별도, 칸을 누르면 빠짐, 12개까지, 저장됨, 값이 바뀌어도 안 움직임, 300~760px');
+      checks.push('기교 계산기: 그림으로 장군·마그나·금주 / 육룡석·쐐기 / 부스트 / 천사 서폿을 골라 가호 합산, 장군 300% × 기교 II(대) + 기교(대) = 88%; 내 소환석을 바꾸면 친구·스킬 탭이 따라감, SL15·20만, 12개까지, 저장됨, 안 움직임, 300~760px');
     }
 
     // 1.53.0 (user): two buttons at the bottom of 고전장 open 고기 / 극성기 계산기 in the 계산기 tab

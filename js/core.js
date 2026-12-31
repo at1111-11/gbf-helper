@@ -338,22 +338,35 @@
   }
 
   // ---- 기교 계산기 ----
+  // The 장군 / 마그나 summon in use (mine first): 육룡석 / 쐐기 and boost weapons are the ones for it. null = none of the two.
+  function tecBase(s) { return [s.mine.kind, s.friend.kind].find(k => k === 'optimus' || k === 'magna') || null; }
+
+  // Aura (%) per summon kind: both summons, then the sub summon, boost weapons and the angel support ability.
+  function tecAuras(s, tec) {
+    const out = { optimus: 0, magna: 0, odious: 0 }, base = tecBase(s);
+    for (const x of [s.mine, s.friend]) if (x.kind) out[x.kind] += tec.stones.find(k => k.id === x.kind).ups[x.up][1];
+    if (base) {
+      const x = tec.extras[base], sub = x.sub.ups[s.sub[base]];
+      out[base] += (sub ? sub[1] : 0) + s.boost[base] * x.boost.per;
+      if (s.angel) for (const k of ['optimus', 'magna']) if (out[k]) out[k] += tec.angel.plus;
+    }
+    return out;
+  }
+
   // One skill's critical rate (%): its own rate × (1 + the aura it follows).
-  function tecSkillRate(skill, sl, auras) { return round4(skill.rate[sl] * (1 + (auras[skill.aura] || 0) / 100)); }
+  function tecSkillRate(skill, sl, auras) { return round4(skill.rate[sl] * (1 + (auras[skill.frame] || 0) / 100)); }
 
   // picks: [{ skill, sl }]. Every skill adds up; the rate stops at 100% and each 1% over it adds 0.5% critical damage
   // on top of the base +50%, up to +100%. average = the damage gain over many hits.
-  function tecTotal(picks, auras, fixed) {
-    const by = { optimus: 0, magna: 0, odious: 0, none: Math.max(0, fixed || 0) };
-    for (const p of picks) by[p.skill.aura] = round4(by[p.skill.aura] + tecSkillRate(p.skill, p.sl, auras));
-    const total = round4(by.optimus + by.magna + by.odious + by.none);
+  function tecTotal(picks, auras) {
+    const total = round4(picks.reduce((n, p) => n + tecSkillRate(p.skill, p.sl, auras), 0));
     const rate = Math.min(100, total), over = round4(Math.max(0, total - 100));
     const bonus = Math.min(100, 50 + over * 0.5);
-    return { by, total, rate, over, bonus, average: round4(rate * bonus / 100) };
+    return { total, rate, over, bonus, average: round4(rate * bonus / 100) };
   }
 
   const core = {
-    tecSkillRate, tecTotal,
+    tecBase, tecAuras, tecSkillRate, tecTotal,
     gachaDraws, gachaChance, gachaAtLeast, drawsForChance,
     TOTAL_CAP, periodKey, nextReset, weekKey, nextWeeklyReset, normalizeWeekly, applyWeeklyReset, jstParts, formatLeft, emptyMonthly, normalizeMonthly,
     applyMonthlyReset, resolveGroups, orderGroups, clampKinds, clampQty, kindsFor, korNum, parseTime, honorPerHour, compareSpeed, meatPlan, remaining, calcDrop, runsForChance, round4, findOption

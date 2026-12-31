@@ -1,6 +1,8 @@
-// 기교 계산기 (계산기 tab): summon auras × the critical-rate weapon skills in the grid = critical rate.
-// 1) 가호: typed %, or stacked with the preset buttons. 2) 무기 스킬: pressing a skill puts it in one of 12 fixed slots,
-//    pressing a slot takes it out. Sizes never depend on the values, so nothing moves.
+// 기교 계산기 (계산기 tab): summons × critical weapon skills = critical rate.
+// 1) 가호 (1.69.0, user): everything is picked by its real picture — 내 소환석 / 친구 소환석 (장군·마그나·금주), then
+//    육룡석 (장군) or 창공의 쐐기 (마그나), boost weapons and the angel support ability. The small buttons under a picture set its uncap or count.
+// 2) 무기 스킬: pressing a skill puts it in one of 12 fixed slots, pressing a slot takes it out.
+// Everything has a fixed size; the choices of the other summon kinds stay hidden in the same place, so nothing moves.
 (function (root) {
   const { h, num, toast, confirmButton } = root.GBF_UI;
   const D = root.GBF_DATA;
@@ -9,19 +11,32 @@
   let app = null;
   let syncs = [];
 
-  const AURAS = ['optimus', 'magna', 'odious'];
-  const FIELDS = [...AURAS, 'fixed'];
   const icon = name => `img/glossary/${name}.webp`;
   const skillOf = id => T.skills.find(s => s.id === id);
+  const stoneOf = id => T.stones.find(s => s.id === id);
   const g = () => app.state.tec;
-  const value = key => Math.min(T.maxTyped, Math.max(0, Number(g()[key]) || 0));
-  const auras = () => Object.fromEntries(AURAS.map(k => [k, value(k)]));
+  const auras = () => C.tecAuras(g(), T);
+  const pct = v => `${num(v, 1)}%`;
+  const rateOf = p => C.tecSkillRate(skillOf(p.id), p.sl, auras());
 
-  // picks: [{ id, sl }] in the order they were pressed. Unknown skills or levels are dropped.
+  // picks: [{ id, sl }] in the order they were pressed. Anything unknown (older versions had more levels and skills) is dropped.
   function normalize(s) {
     const src = s || {};
-    const out = { frame: T.frames.some(f => f.id === src.frame) ? src.frame : T.frames[0].id, sl: T.levels.includes(src.sl) ? src.sl : 15 };
-    for (const k of FIELDS) { const v = String(src[k] === undefined || src[k] === null ? '' : src[k]); out[k] = /^\d{0,4}(\.\d{0,2})?$/.test(v) ? v : ''; }
+    const within = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
+    const stone = (v, fallback) => {
+      if (v === undefined) return Object.assign({}, fallback);
+      const k = v && stoneOf(v.kind);
+      return k ? { kind: k.id, up: within(v.up, k.ups.length) ? v.up : k.def } : { kind: null, up: 0 };
+    };
+    const first = { kind: 'optimus', up: stoneOf('optimus').def };
+    const out = { mine: stone(src.mine, first), friend: stone(src.friend, first), sub: {}, boost: {}, angel: src.angel === true };
+    for (const [id, x] of Object.entries(T.extras)) {
+      const sub = (src.sub || {})[id], boost = (src.boost || {})[id];
+      out.sub[id] = within(sub, x.sub.ups.length) ? sub : -1;
+      out.boost[id] = within(boost, x.boost.max + 1) ? boost : 0;
+    }
+    out.frame = stoneOf(src.frame) ? src.frame : out.mine.kind || 'optimus';
+    out.sl = T.levels.includes(src.sl) ? src.sl : T.levels[0];
     out.picks = (Array.isArray(src.picks) ? src.picks : [])
       .filter(p => p && skillOf(p.id) && skillOf(p.id).rate[p.sl])
       .slice(0, T.slots).map(p => ({ id: p.id, sl: p.sl }));
@@ -29,13 +44,11 @@
   }
 
   function changed() { app.save(); for (const fn of syncs) fn(); }
-  const pct = v => `${num(v, 1)}%`;
-  const rateOf = p => C.tecSkillRate(skillOf(p.id), p.sl, auras());
 
   // Result plate; stays under the header while the calculator is on screen.
   function result() {
     const big = h('b', { class: 'tq-num', id: 'tqRate' });
-    const parts = h('span', { class: 'tq-line', id: 'tqParts' });
+    const parts = h('span', { class: 'tq-line', id: 'tqAuras' });
     const more = h('span', { class: 'tq-line', id: 'tqMore' });
     const dmg = h('span', { class: 'tq-line', id: 'tqDamage' });
     const fill = h('span', { class: 'tq-fill' });
@@ -44,13 +57,11 @@
       h('div', { class: 'tq-lines' }, parts, more, dmg),
       h('div', { class: 'tq-bar', 'aria-hidden': 'true' }, fill));
     syncs.push(() => {
-      const r = C.tecTotal(g().picks.map(p => ({ skill: skillOf(p.id), sl: p.sl })), auras(), value('fixed'));
+      const a = auras(), r = C.tecTotal(g().picks.map(p => ({ skill: skillOf(p.id), sl: p.sl })), a);
       big.textContent = pct(r.rate);
       box.classList.toggle('sure', r.rate >= 100);
-      const by = [['신석', r.by.optimus], ['마그나', r.by.magna], ['금기', r.by.odious], ['고정', r.by.none]].filter(x => x[1] > 0);
-      parts.textContent = by.length ? by.map(x => `${x[0]} ${pct(x[1])}`).join(' + ') : '-';
-      // a long line gets smaller text instead of being cut; the row height stays
-      parts.style.setProperty('--em', [...parts.textContent].reduce((n, ch) => n + (/[가-힣]/.test(ch) ? 1 : /[%+]/.test(ch) ? 0.9 : /\d/.test(ch) ? 0.64 : 0.32), 0).toFixed(1));
+      const by = T.stones.filter(s => a[s.id] > 0);
+      parts.textContent = '가호 ' + (by.length ? by.map(s => `${s.name} ${pct(a[s.id])}`).join(' · ') : '없음');
       more.textContent = `합계 ${pct(r.total)}` + (r.over > 0 ? ` (${pct(r.over)} 초과)` : r.rate < 100 ? ` (${pct(C.round4(100 - r.total))} 부족)` : '');
       dmg.textContent = `발동 시 +${pct(r.bonus)} · 평균 +${pct(r.average)}`;
       fill.style.width = `${r.rate}%`;
@@ -58,35 +69,67 @@
     return box;
   }
 
-  function field(key, label) {
-    const input = h('input', { class: 'gc-num', type: 'text', inputmode: 'decimal', maxlength: 7, placeholder: '0', 'aria-label': `${label} (%)`, dataset: { tec: key } });
-    input.addEventListener('input', () => {
-      const m = input.value.replace(',', '.').replace(/[^\d.]/g, '').match(/^\d{0,4}(\.\d{0,2})?/);
-      if (input.value !== m[0]) input.value = m[0];
-      g()[key] = m[0]; changed();
-    });
-    syncs.push(() => { if (document.activeElement !== input || Number(input.value || 0) !== Number(g()[key] || 0)) input.value = g()[key]; });
-    return h('span', { class: 'gc-hold-in' }, input, h('span', { class: 'gc-unit', text: '%' }));
+  // A picture to press, name on its lower edge. on(): is it picked?
+  function picture(cls, img, name, on, press, data) {
+    const btn = h('button', { type: 'button', class: `tq-pic ${cls}`, dataset: data || {}, onclick: () => { press(); changed(); } },
+      h('img', { src: img, alt: '' }), h('span', { text: name }));
+    syncs.push(() => btn.setAttribute('aria-pressed', String(!!on())));
+    return btn;
   }
 
-  // 신석 / 마그나: the typed total, with buttons that add one summon, boost weapon or support ability to it.
-  function auraBox(a) {
-    return h('div', { class: 'tq-aura', dataset: { aura: a.id } },
-      h('div', { class: 'tq-aura-head' },
-        h('span', { class: 'gc-hold-name' }, h('img', { src: icon(a.icon), alt: '' }), a.name), field(a.id, a.name),
-        h('button', { type: 'button', class: 'tq-zero', text: '비우기', 'aria-label': `${a.name} 비우기`, onclick: () => { g()[a.id] = ''; changed(); } })),
-      h('div', { class: 'tq-adds' }, a.adds.map(([name, plus]) => h('button', {
-        type: 'button', class: 'tq-add', 'aria-label': `${a.name} ${name} ${plus}% 더하기`,
-        onclick: () => { g()[a.id] = String(Math.min(T.maxTyped, C.round4(value(a.id) + plus))); changed(); }
-      }, h('span', { text: name }), h('b', { text: `+${plus}` })))));
+  // Small buttons under a picture: [[text, %]]. on(i): is it picked?
+  function steps(items, label, on, press) {
+    const btns = items.map(([text, plus], i) => h('button', { type: 'button', class: 'tq-step', dataset: { step: i }, 'aria-label': `${label} ${text} ${plus}%`, onclick: () => { press(i); changed(); } },
+      h('span', { text }), h('b', { text: String(plus) })));
+    syncs.push(() => btns.forEach((b, i) => b.setAttribute('aria-pressed', String(on(i)))));
+    return h('div', { class: 'tq-steps', role: 'group', 'aria-label': label }, btns);
+  }
+
+  // Shows one of several same-sized blocks in one place.
+  function stack(cls, blocks, current) {
+    syncs.push(() => { for (const [id, el] of blocks) el.classList.toggle('off', id !== current()); });
+    return h('div', { class: `tq-stack ${cls}` }, blocks.map(b => b[1]));
+  }
+
+  function setStone(who, kind) {
+    const s = g(), was = s[who].kind;
+    if (was === kind) { s[who] = { kind: null, up: 0 }; return; }
+    s[who] = { kind, up: stoneOf(kind).def };
+    if (who !== 'mine') return;
+    s.frame = kind; // the skill list follows my summon
+    if (s.friend.kind === was) s.friend = Object.assign({}, s.mine); // two of a kind stay two of a kind
+  }
+
+  function stoneRow(who, title) {
+    return h('div', { class: 'tq-stone', dataset: { stone: who } }, h('div', { class: 'tq-name', text: title }),
+      h('div', { class: 'tq-three' }, T.stones.map(s => picture('', `img/tec/${s.pic}.webp`, s.name, () => g()[who].kind === s.id, () => setStone(who, s.id), { kind: s.id }))),
+      stack('', T.stones.map(s => [s.id, steps(s.ups, `${title} ${s.name}`, i => g()[who].kind === s.id && g()[who].up === i, i => { g()[who].up = i; })]), () => g()[who].kind));
+  }
+
+  function extraRow() {
+    const base = () => C.tecBase(g());
+    const kinds = Object.entries(T.extras);
+    const subs = kinds.map(([id, x]) => [id, h('div', { class: 'tq-extra', dataset: { extra: `sub-${id}` } },
+      picture('', `img/tec/${x.sub.pic}.webp`, x.sub.name, () => g().sub[id] >= 0, () => { g().sub[id] = g().sub[id] >= 0 ? -1 : x.sub.ups.length - 1; }),
+      steps(x.sub.ups, x.sub.name, i => g().sub[id] === i, i => { g().sub[id] = g().sub[id] === i ? -1 : i; }))]);
+    const boosts = kinds.map(([id, x]) => [id, h('div', { class: 'tq-extra', dataset: { extra: `boost-${id}` } },
+      picture('tq-square', icon(x.boost.icon), '부스트', () => g().boost[id] > 0, () => { g().boost[id] = g().boost[id] ? 0 : 1; }),
+      steps(Array.from({ length: x.boost.max }, (_, i) => [`${i + 1}개`, (i + 1) * x.boost.per]), '부스트', i => g().boost[id] === i + 1, i => { g().boost[id] = g().boost[id] === i + 1 ? 0 : i + 1; }))]);
+    const toggle = () => { g().angel = !g().angel; };
+    const angel = h('div', { class: 'tq-extra', dataset: { extra: 'angel' } },
+      picture('', `img/tec/${T.angel.pic}.webp`, T.angel.name, () => g().angel, toggle), steps([['미카엘 등', T.angel.plus]], T.angel.name, () => g().angel, toggle));
+    const row = h('div', { class: 'tq-three tq-extras' }, stack('', subs, () => base() || 'optimus'), stack('', boosts, () => base() || 'optimus'), angel);
+    syncs.push(() => { row.classList.toggle('none', !base()); for (const b of row.querySelectorAll('button')) b.disabled = !base(); });
+    return row;
   }
 
   function auraCard() {
-    const small = (key, label, img) => h('label', { class: 'gc-hold' }, h('span', { class: 'gc-hold-name' }, h('img', { src: icon(img), alt: '' }), label), field(key, label));
     return h('div', { class: 'gc-card' }, h('div', { class: 'gc-card-head', text: '가호' }),
-      h('div', { class: 'tq-auras' }, T.auras.map(auraBox)),
-      h('div', { class: 'tq-small' }, small('odious', '금기 가호', 'sk-moment-k-1-2'), small('fixed', '가호 무관 기교', 'ws-tec')));
+      h('div', { class: 'tq-stones' }, stoneRow('mine', '내 소환석'), stoneRow('friend', '친구 소환석')),
+      h('div', { class: 'tq-name', text: '추가 가호' }), extraRow());
   }
+
+  const frameName = id => T.frames.find(f => f.id === id).name;
 
   function slot(i) {
     const btn = h('button', { type: 'button', class: 'tq-slot', onclick: () => { if (g().picks[i]) { g().picks.splice(i, 1); changed(); } } });
@@ -101,7 +144,6 @@
     });
     return btn;
   }
-  const frameName = id => T.frames.find(f => f.id === id).name;
 
   function skillTile(s) {
     const val = h('b'), count = h('span', { class: 'tq-count', 'aria-hidden': 'true' });
@@ -128,17 +170,11 @@
 
   function skillCard() {
     const clear = confirmButton('비우기', '한 번 더', () => { g().picks = []; changed(); render(); }, 'btn ghost danger tq-clear');
-    // every frame's tiles share one grid cell, so switching frames keeps the height
-    const panes = T.frames.map(f => {
-      const el = h('div', { class: 'tq-skills', dataset: { pane: f.id } }, T.skills.filter(s => s.frame === f.id).map(skillTile));
-      syncs.push(() => el.classList.toggle('off', g().frame !== f.id));
-      return el;
-    });
+    const panes = T.frames.map(f => [f.id, h('div', { class: 'tq-skills', dataset: { pane: f.id } }, T.skills.filter(s => s.frame === f.id).map(skillTile))]);
     return h('div', { class: 'gc-card' }, h('div', { class: 'gc-card-head tq-skill-head' }, h('span', { text: '무기 스킬' }), clear),
       h('div', { class: 'tq-slots' }, Array.from({ length: T.slots }, (_, i) => slot(i))),
-      choice(T.frames.map(f => [f.id, f.name]), 'frame', '스킬 종류', 'tq-frames'),
-      choice(T.levels.map(l => [l, `SL${l}`]), 'sl', '스킬 레벨', 'tq-levels'),
-      h('div', { class: 'tq-panes' }, panes));
+      h('div', { class: 'tq-choices' }, choice(T.frames.map(f => [f.id, f.name]), 'frame', '스킬 종류', 'tq-frames'), choice(T.levels.map(l => [l, `SL${l}`]), 'sl', '스킬 레벨', 'tq-levels')),
+      stack('tq-panes', panes, () => g().frame));
   }
 
   function render() {

@@ -280,25 +280,35 @@ test('가챠 계산기: 보정석 + 티켓 + events become draws; chance of at l
   assert.equal(C.gachaAtLeast(0, 300, 1), 0);
 });
 
-test('기교 계산기 (1.68.0)', () => {
+test('기교 계산기 (1.69.0)', () => {
   const skill = id => D.TEC.skills.find(s => s.id === id);
   const at = (id, sl, auras) => C.tecSkillRate(skill(id), sl, auras);
+  // aura from the picked pictures: up = index into the stone's uncap buttons
+  const pick = (mine, friend, more) => C.tecAuras(Object.assign({ mine: { kind: mine[0], up: mine[1] }, friend: { kind: friend[0], up: friend[1] }, sub: { optimus: -1, magna: -1 }, boost: { optimus: 0, magna: 0 }, angel: false }, more), D.TEC);
+  const all = { sub: { optimus: 2, magna: 1 }, boost: { optimus: 1, magna: 5 }, angel: true };
+  assert.deepEqual(pick(['optimus', 1], ['optimus', 1]), { optimus: 300, magna: 0, odious: 0 });
+  assert.deepEqual(pick(['optimus', 1], ['optimus', 1], all), { optimus: 390, magna: 0, odious: 0 }); // 육룡석 4돌 40 + 부스트 30 + 서폿 20
+  assert.deepEqual(pick(['magna', 0], ['magna', 0], all), { optimus: 0, magna: 430, odious: 0 }); // 쐐기 4돌 30 + 부스트 100 + 서폿 20
+  assert.deepEqual(pick(['odious', 3], ['optimus', 1], all), { optimus: 240, magna: 0, odious: 180 });
+  assert.deepEqual(pick(['odious', 2], [null, 0], all), { optimus: 0, magna: 0, odious: 120 });
   const own = { optimus: 300, magna: 280, odious: 0 };
-  // 신석 5돌 both sides (300%): 대 40, II 48, 소 12, 중 26, 특대 80
+  // 장군 5돌 both sides (300%): 대 40, II 48, 소 12, 중 26, 특대 80
   assert.deepEqual(['ws-tec', 'sk-tec-3-3-2', 'sk-tec-1-1', 'sk-tec-1-2', 'sk-tec-1-4'].map(id => at(id, 15, own)), [40, 48, 12, 26, 80]);
-  const total = (list, auras, fixed) => C.tecTotal(list.map(([id, sl]) => ({ skill: skill(id), sl })), auras, fixed);
-  assert.equal(total([['sk-tec-3-3-2', 15], ['ws-tec', 15], ['sk-tec-1-1', 15]], own, 0).total, 100);
+  const total = list => C.tecTotal(list.map(([id, sl]) => ({ skill: skill(id), sl })), own);
+  assert.equal(total([['sk-tec-3-3-2', 15], ['ws-tec', 15], ['sk-tec-1-1', 15]]).total, 100);
   // 방진 280%: 대 38 × 2 + 중 24.7 = 100.7 → the 0.7 over adds 0.35 critical damage
-  const m = total([['sk-tec-m-2-3', 15], ['sk-tec-m-2-3', 15], ['sk-moment-m-1', 15]], own, 0);
-  assert.deepEqual(m, { by: { optimus: 0, magna: 100.7, odious: 0, none: 0 }, total: 100.7, rate: 100, over: 0.7, bonus: 50.35, average: 50.35 });
-  // each skill follows its own aura only; 세피라 and the typed fixed rate follow none
-  assert.equal(at('sk-tec-arcarum-1-4', 15, own), 30);
+  assert.deepEqual(total([['sk-tec-m-2-3', 15], ['sk-tec-m-2-3', 15], ['sk-moment-m-1', 15]]), { total: 100.7, rate: 100, over: 0.7, bonus: 50.35, average: 50.35 });
+  // each skill follows its own aura only
   assert.equal(at('sk-moment-k-1-2', 15, own), 7.8);
   assert.equal(at('sk-moment-k-1-2', 15, { odious: 100 }), 15.6);
-  assert.deepEqual(total([], own, 20), { by: { optimus: 0, magna: 0, odious: 0, none: 20 }, total: 20, rate: 20, over: 0, bonus: 50, average: 10 });
-  assert.equal(total([], own, 500).bonus, 100, 'critical damage stops at +100%');
+  assert.deepEqual(total([]), { total: 0, rate: 0, over: 0, bonus: 50, average: 0 });
+  assert.equal(total(Array(6).fill(['sk-tec-1-4', 15])).bonus, 100, 'critical damage stops at +100%');
   assert.equal(new Set(D.TEC.skills.map(s => s.id)).size, D.TEC.skills.length);
-  for (const s of D.TEC.skills) assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'glossary', s.icon + '.webp')), s.icon);
+  assert.ok(D.TEC.skills.every(s => s.rate[15] && !s.name.includes('세피라') && Object.keys(s.rate).every(l => l === '15' || l === '20')), 'SL15 / SL20 only, no 세피라');
+  const file = (...p) => assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', ...p)), p.join('/'));
+  for (const s of D.TEC.skills) file('glossary', s.icon + '.webp');
+  for (const x of [...D.TEC.stones, ...Object.values(D.TEC.extras).map(e => e.sub), D.TEC.angel]) file('tec', x.pic + '.webp');
+  for (const e of Object.values(D.TEC.extras)) file('glossary', e.boost.icon + '.webp');
 });
 
 test('고기 계산기 (1.50.0)', () => {
