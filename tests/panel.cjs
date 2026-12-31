@@ -714,10 +714,10 @@ const PARTS = {
 
   async calc({ page, context, ready, checks, outside }) {
     await page.getByRole('tab', { name: '계산기' }).click();
-    assert.deepEqual(await page.locator('#tab-gacha .calc-title').allInnerTexts(), ['가챠 계산기', '고기 계산기', '기교 계산기', '극성기 계산기']); // 1.53.0 (user): all three in one tab
+    assert.deepEqual(await page.locator('#tab-gacha .calc-title').allInnerTexts(), ['가챠 계산기', '기교 계산기', '극성기 계산기', '고기 계산기']); // order: user, 1.72.0; 1.53.0 (user): all three in one tab
     // the ◆ beside each title became 보정석 / 극성핵 icons
     assert.deepEqual(await page.locator('#tab-gacha .calc-title img').evaluateAll(i => i.map(x => x.getAttribute('src'))),
-      ['img/item-crystal.webp', 'img/item-crystal.webp', 'img/gw/g-meat.webp', 'img/gw/g-clump.webp', 'img/glossary/ws-tec.webp', 'img/glossary/ws-tec.webp', 'img/item-stellar.jpg', 'img/item-stellar.jpg']);
+      ['img/item-crystal.webp', 'img/item-crystal.webp', 'img/glossary/ws-tec.webp', 'img/glossary/ws-tec.webp', 'img/item-stellar.jpg', 'img/item-stellar.jpg', 'img/gw/g-meat.webp', 'img/gw/g-clump.webp']);
     assert.deepEqual(await page.locator('#calc-gacha .gc-card-head').allInnerTexts(), ['보유 연차', '획득 확률']);
     // banners from the fewest 보정석 up, 10연 티켓 (서프라이즈, shown as 보정석 3,000) always last
     assert.deepEqual(await page.locator('.gc-ev-name').allInnerTexts(), ['단챠', '신멸전', '월초 플래티넘', '프리미엄 프라이데이', '십천중전기', '시나복각', '사상강림', '시나리오', '고전장', '10연']); // first three added 2026-12-09
@@ -897,17 +897,17 @@ const PARTS = {
       await expect(auras).toHaveText('장군 340%'); // 장군 170 on both sides to begin with
       await expect(tq.locator('.tc-slot-cap')).toHaveText(['내 소환석', '친구 소환석', '서브', '부스트', '서폿']);
       await expect(tq.locator('.tc-slot-name')).toHaveText(['장군 250', '장군 250', '육룡석', 'X', '천사']);
-      // 1.71.0 (user): plate → 무기 스킬 → 가호, and the aura line says whether 관파 works (280%)
+      // 1.72.0 (user): plate with the 12 weapons → 가호 → the skill table, and the aura line says whether 관파 works (280%)
       const pierce = page.locator('#tqPierce');
       await expect(tq.locator('.tq-pick')).toHaveText(['장군', '마그나', '금주', 'SL15', 'SL20']);
-      assert.deepEqual(await tq.evaluate(e => [...e.children].slice(1, 4).map(c => c.matches('.tq-result') ? 'plate' : c.querySelector('.gc-card-head > span').textContent)), ['plate', '무기 스킬', '가호']);
+      assert.deepEqual(await tq.evaluate(e => [...e.children].slice(1, 4).map(c => c.matches('.tq-top') ? [...c.children].map(k => k.className).join() : (c.querySelector('.gc-card-head > span') || c.querySelector('.gc-card-head')).textContent)), ['tq-result,tq-weapons', '가호', '스킬 고르기']);
       await expect(tq.locator('.tc-total')).toHaveText('장군 340% [관파 적용중]');
       // the sizes older versions kept: 160 stays 160, everything else becomes the one that is left
       assert.deepEqual(await page.evaluate(() => { const n = GBF_TEC.normalize({ mine: { kind: 'optimus', up: 2 }, friend: { kind: 'magna', up: 0 }, sub: { optimus: 1, magna: -1 }, boost: { optimus: 9, magna: 2 }, picks: [{ id: 'ws-tec', sl: 10 }] }); return [n.mine, n.friend, n.sub, n.boost, n.picks, GBF_TEC.normalize({ mine: { kind: 'odious', up: 1 } }).mine, GBF_TEC.normalize({ mine: { kind: null, up: 0 }, sub: { optimus: -1, magna: -1 } }).mine, GBF_TEC.normalize(GBF_TEC.normalize({ mine: 'odious180', sub: true })).sub]; }),
         ['optimus160', 'magna170', true, { optimus: 0, magna: 2 }, [], 'odious150', null, true]);
-      const watch = '#calc-tec .calc-title, #calc-tec .gc-card, #calc-tec .tc-slot, #calc-tec .tc-slot-frame, .tq-stack, .tq-slot, .tq-pick, .tq-cell, .tq-row, .tq-clear, #calc-trehun-sec';
+      const watch = '#calc-tec .calc-title, #calc-tec .gc-card, #calc-tec .tc-slot, #calc-tec .tc-slot-frame, .tq-stack, .tq-pick, .tq-cell, .tq-row, #calc-trehun-sec';
       // the plate is sticky, so its parts are measured from its own corner
-      const plate = () => page.locator('.tq-result').evaluate(b => { const o = b.getBoundingClientRect(); return [b, ...b.querySelectorAll('.tq-main, .tq-gain, .tq-bar')].map(e => { const r = e.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.width, r.height].map(Math.round).join(','); }); });
+      const plate = () => page.locator('.tq-top').evaluate(b => { const o = b.getBoundingClientRect(); return [b, ...b.querySelectorAll('.tq-result, .tq-main, .tq-gain, .tq-bar, .tq-weapons, .tq-slot, .tq-clear')].map(e => { const r = e.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.width, r.height].map(Math.round).join(','); }); });
       const before = await boxes(page, watch), plateBefore = await plate();
       await expect(skill('ws-tec')).toHaveText('44');
       for (const id of ['sk-tec-3-3-2', 'ws-tec']) await skill(id).click();
@@ -980,6 +980,11 @@ const PARTS = {
       assert.ok(!/null|undefined|NaN/.test(await tq.innerText()), 'no null / NaN text');
       await tq.screenshot({ path: path.join(out, 'tec.png') });
       if (process.env.TEC_SHOTS) { await slot('mine').click(); await tq.screenshot({ path: path.join(process.env.TEC_SHOTS, 'tec-pop.png') }); await page.keyboard.press('Escape'); }
+      // the weapons stay on screen while a skill is picked from the bottom row; in a low window only the plate does
+      const over = () => page.evaluate(() => { document.querySelector('.tq-table:not(.off) .tq-row:last-child').scrollIntoView({ block: 'end' }); const top = document.querySelector('.top').getBoundingClientRect().bottom, r = q => document.querySelector(q).getBoundingClientRect(); return [r('.tq-result').top >= top - 1, r('.tq-weapons').top >= top - 1, r('.tq-weapons').bottom < r('.tq-table:not(.off) .tq-row:last-child').top]; });
+      assert.deepEqual(await over(), [true, true, true], 'picked weapons stay in view');
+      await page.setViewportSize({ width: 360, height: 560 }); assert.deepEqual((await over()).slice(0, 2), [true, false], 'low window: only the plate stays');
+      await page.setViewportSize({ width: 360, height: 760 });
       const wipe = tq.locator('.tq-clear');
       await wipe.click(); await expect(wipe).toHaveText('한 번 더'); await wipe.click();
       await expect(tq.locator('.tq-slot.on')).toHaveCount(0);

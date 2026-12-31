@@ -1,6 +1,6 @@
 // 기교 계산기 (계산기 tab): summons × critical weapon skills = critical rate.
 // 1.70.0 (user: "더러우니까 이쁘게 정리"): laid out like the 극성기 calculator's party screen.
-// 1.71.0 (user): the weapon skills come right under the result plate, the auras after them.
+// 1.72.0 (user): the 12 picked weapons are joined to the result plate and stay on screen with it; then 가호, then the skill table.
 // 1) 가호: one row of five picture slots — 내 소환석 / 친구 소환석 and 부스트 open a small picker, 육룡석 (창공의 쐐기 for 마그나) and 천사 서폿 go on and off.
 // 2) 무기 스킬: a table, one row per skill and one column per size. Pressing a value puts the skill in one of 12 fixed slots,
 //    pressing a slot takes it out.
@@ -55,7 +55,7 @@
 
   function changed() { app.save(); for (const fn of syncs) fn(); }
 
-  // Result plate; stays under the header while the calculator is on screen.
+  // Result plate; stays under the header while the calculator is on screen, together with the picked weapons.
   function result() {
     const big = h('b', { class: 'tq-num', id: 'tqRate' });
     const hit = h('b'), mean = h('b');
@@ -187,12 +187,16 @@
     return h('div', { class: 'tq-choice', role: 'group', 'aria-label': label }, btns);
   }
 
-  function skillCard() {
+  function weapons() {
     const clear = confirmButton('비우기', '한 번 더', () => { g().picks = []; changed(); render(); }, 'btn ghost tq-clear');
+    return h('div', { class: 'tq-weapons' }, h('div', { class: 'gc-card-head tq-skill-head' }, h('span', { text: '무기 스킬' }), clear),
+      h('div', { class: 'tq-slots' }, Array.from({ length: T.slots }, (_, i) => weapon(i))));
+  }
+
+  function skillCard() {
     const panes = T.frames.map(f => [f.id, table(f.id)]);
     syncs.push(() => { for (const [id, el] of panes) el.classList.toggle('off', id !== g().frame); });
-    return h('div', { class: 'gc-card' }, h('div', { class: 'gc-card-head tq-skill-head' }, h('span', { text: '무기 스킬' }), clear),
-      h('div', { class: 'tq-slots' }, Array.from({ length: T.slots }, (_, i) => weapon(i))),
+    return h('div', { class: 'gc-card' }, h('div', { class: 'gc-card-head', text: '스킬 고르기' }),
       h('div', { class: 'tq-choices' }, choice(T.frames.map(f => [f.id, f.name]), 'frame', '스킬 종류'), choice(T.levels.map(l => [l, `SL${l}`]), 'sl', '스킬 레벨')),
       h('div', { class: 'tq-stack' }, panes.map(p => p[1])));
   }
@@ -203,7 +207,7 @@
     picker.close();
     syncs = [];
     const mark = () => h('img', { src: icon('ws-tec'), alt: '' });
-    box.replaceChildren(h('h2', { class: 'calc-title' }, mark(), h('span', { text: '기교 계산기' }), mark()), result(), skillCard(), auraCard());
+    box.replaceChildren(h('h2', { class: 'calc-title' }, mark(), h('span', { text: '기교 계산기' }), mark()), h('div', { class: 'tq-top' }, result(), weapons()), auraCard(), skillCard());
     for (const fn of syncs) fn();
   }
 
