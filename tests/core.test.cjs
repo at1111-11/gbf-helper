@@ -77,8 +77,8 @@ test('checklist totals and remaining amounts', () => {
   const m = C.normalizeMonthly({ progress: { 'fp-gold': 1, 'casino-seed': 1 } });
   const groups = C.resolveGroups(D.GROUPS, m, D.KINDS);
   const { left, total } = C.remaining(groups);
-  assert.deepEqual(total, { gold: 2, half: 1010, seed: 1700, quartz: 40, armilla: 20, ticket: 2, bonus: 5, other: 0 });
-  assert.deepEqual(left, { gold: 1, half: 1010, seed: 1500, quartz: 40, armilla: 20, ticket: 2, bonus: 5, other: 0 });
+  assert.deepEqual(total, { gold: 2, half: 1010, seed: 1700, quartz: 40, armilla: 21, ticket: 2, bonus: 5, other: 0 });
+  assert.deepEqual(left, { gold: 1, half: 1010, seed: 1500, quartz: 40, armilla: 21, ticket: 2, bonus: 5, other: 0 });
   assert.equal(groups.find(g => g.id === 'fp').items[0].name, '골드문');
 });
 
@@ -95,7 +95,7 @@ test('treasure trades: 반홍 total written by the user, 시드 = 50 × kinds', 
   assert.equal(set.half.qty, 300);
   assert.equal(set.seed.kinds, 5);
   assert.equal(set.seed.qty, 250);
-  assert.deepEqual(set.sum.total, { gold: 2, half: 450 + 300 + 300, seed: 1050 + 250, quartz: 40, armilla: 20, ticket: 2, bonus: 5, other: 0 });
+  assert.deepEqual(set.sum.total, { gold: 2, half: 450 + 300 + 300, seed: 1050 + 250, quartz: 40, armilla: 21, ticket: 2, bonus: 5, other: 0 });
   const done = pick({ userQty: { 'treasure-half': 300 }, progress: { 'treasure-half': 1 } });
   assert.equal(done.half.complete, true);
   assert.equal(done.sum.left.half, 450 + 300); // + 샌드박스 반홍 300
@@ -466,7 +466,8 @@ test('monthly shop order from [편집] ▲▼ (1.40.0)', () => {
   // a shop missing from an older saved order (a new default) lands before the next shop that follows it by default
   const old = moved.filter(id => id !== 'armilla');
   const got = ids({ order: old });
-  assert.equal(got.indexOf('armilla'), got.indexOf('point') - 1);
+  assert.equal(got.indexOf('armilla'), got.indexOf('solomon') - 1);
+  assert.equal(got.indexOf('solomon'), got.indexOf('point') - 1);
   assert.equal(got.indexOf('point'), got.indexOf('dailybonus') - 1);
   // unknown ids are dropped; an old custom shop goes above 데일리 보너스
   const withCustom = ids({ order: ['nope', ...old], custom: { groups: [{ id: 'g-1', name: 'x' }], items: {} } });

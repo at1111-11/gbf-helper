@@ -81,6 +81,13 @@
       ]
     },
     {
+      // 1.73.0 (user): 옵변권 1 a month in the 솔로모나스 shop. Its own row and banner (user); the picture is drawn with the Solomonis ring.
+      id: 'solomon', name: '솔로모나스', sub: '솔로모나스 상점', img: 'img/shop-solomon.webp',
+      items: [
+        { id: 'solomon-armilla', kind: 'armilla', qty: 1 }
+      ]
+    },
+    {
       // 1.67.0 (user): 포인트샵 보너스 티켓 5 a month; both pictures are the user's own screenshots.
       id: 'point', name: '포인트샵', sub: '포인트샵 교환', img: 'img/shop-point.webp',
       items: [
