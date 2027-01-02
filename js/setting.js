@@ -19,6 +19,7 @@
       notes: [['목록에 62Hz가 없을 때', '그래픽카드 제어판의 사용자 지정 해상도에서 62Hz 추가. 추가가 안 되는 모니터는 60Hz']] },
 
     // 1.66.0 (user): AIM Toolkit instead of ImDisk Toolkit. Same author's successor with the same settings window, so every value is kept.
+    // 1.72.1 (user): Windows' TEMP is no longer moved to R:. Other programs' installers followed it there and filled the 1 GB; the game cache only needs R:\Gbf.
     { title: '램디스크 (AIM Toolkit)', summary: '캐시를 램(R:)에 올려 로딩 단축',
       links: [{ label: 'AIM 받기', url: 'https://sourceforge.net/projects/aim-toolkit/' }],
       items: [
@@ -26,14 +27,15 @@
         { step: '`C:\\ramdisk escape` 폴더 만들기' },
         { step: '바탕화면의 *Ram 디스크 구성*(RamDisk Configuration)을 열어 아래처럼 맞추고 *확인*' },
         { set: [
-          ['기본 탭', [['크기', '1 GB'], ['드라이브 문자', 'R:'], ['파일 시스템', 'NTFS'], ['체크', ['Windows 시작 시 실행', 'TEMP 폴더 만들기']]]],
-          ['기본 탭 맨 아래 → TEMP 변수 설정…', [['선택', 'Temp 변수 사용'], ['모두 설정 대상', 'R:\\Temp']]],
+          ['기본 탭', [['크기', '1 GB'], ['드라이브 문자', 'R:'], ['파일 시스템', 'NTFS'], ['체크', ['Windows 시작 시 실행']]]],
           ['고급 탭', [['드라이브 레이블', 'RamDisk'], ['체크', ['빠른 포맷']]]],
           ['데이터 탭', [['불러오기', 'C:\\ramdisk escape'], ['체크', ['시스템 종료 시 동기화', '보관 속성이 있는 파일만 복사', 'RamDisk에서 제거된 데이터 삭제']]]]] },
         { step: '빠른 시작 경고창이 뜨면 *종료 설정* → *빠른 시작 켜기* 해제' },
         // 1.66.1: the helper service that saves at shutdown is only registered when this window closes (AIM source, seen on the user's PC).
         { step: 'R:이 생기면 *종료*를 눌러 창 닫기. 창을 켜 둔 채 컴퓨터를 끄면 캐시가 저장되지 않음' }],
       notes: [
+        ['TEMP 설정은 그대로', '*TEMP 폴더 만들기*와 *TEMP 변수 설정…*은 쓰지 않기. 다른 프로그램의 설치 파일까지 R:에 풀려 용량이 가득 참'],
+        ['이미 R:로 바꿨다면', '윈도우 검색 → *시스템 환경 변수 편집* → *환경 변수*에서 TEMP와 TMP를 되돌리고 재부팅. 위쪽(사용자)은 `%USERPROFILE%\\AppData\\Local\\Temp`, 아래쪽(시스템)은 `%SystemRoot%\\TEMP`'],
         ['ImDisk를 쓰던 경우', 'ImDisk를 먼저 제거하고 재부팅한 뒤 설치. AIM을 깐 뒤에 ImDisk를 제거했으면 AIM을 다시 설치'],
         ['R:이 안 보일 때', '윈도우 업데이트 뒤 가끔 생김. *Ram 디스크 구성*을 열어 *확인*을 다시 누르기'],
         ['체크가 회색일 때', '창 위쪽 *현재 사용할 수 없는 설정 변경* 누르기'],

@@ -387,7 +387,7 @@ const PARTS = {
     await page.locator('.rc-banner[data-target="rc-sec-setting"]').evaluate(b => b.click());
     await page.waitForTimeout(700);
     assert.ok(await page.evaluate(() => { const c = document.getElementById('rc-sec-setting').getBoundingClientRect(); const top = document.querySelector('.top').getBoundingClientRect().bottom; return c.top >= top - 1 && c.top < window.innerHeight; }), '브라우저 세팅 section is scrolled into view');
-    // 브라우저 세팅 (one plain layout for every card, user, 1.54.1): 4 setup steps + 4 extensions, TEMP 변수 설정 right after 기본 탭,
+    // 브라우저 세팅 (one plain layout for every card, user, 1.54.1): 4 setup steps + 4 extensions, no step that moves TEMP to R: (user, 1.72.1),
     // ban-risk cautions on Shortkeys and gbfdrop, copy buttons never move layout, no link points at the game
     await expect(page.locator('.st-intro')).toHaveCount(0);
     await expect(page.locator('.st-step')).toHaveCount(9);
@@ -402,7 +402,8 @@ const PARTS = {
     await expect(page.locator('#st-step-base-1 .st-link')).toHaveAttribute('href', 'https://sourceforge.net/projects/aim-toolkit/');
     // 1.66.1: closing the window is what turns on saving at shutdown
     await expect(page.locator('#st-step-base-1')).toContainText('종료를 눌러 창 닫기');
-    assert.deepEqual(await page.locator('#st-step-base-1 .st-group-name').allInnerTexts(), ['기본 탭', '기본 탭 맨 아래 → TEMP 변수 설정…', '고급 탭', '데이터 탭']);
+    assert.deepEqual(await page.locator('#st-step-base-1 .st-group-name').allInnerTexts(), ['기본 탭', '고급 탭', '데이터 탭']);
+    assert.ok(!(await page.locator('#st-step-base-1').innerText()).includes('R:\\Temp'), 'the guide must not move TEMP to R:');
     assert.deepEqual(await page.locator('.st-caution').allInnerTexts(), [
       '마우스 클릭 좌표를 건드리면 정지의 위험이 있으니 막 쓰면 안 돼요.',
       '몇 년째 문제없는 확장이지만 정지의 위험이 없다고 볼 수는 없어요.'
